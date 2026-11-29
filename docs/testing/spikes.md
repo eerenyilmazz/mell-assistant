@@ -17,6 +17,7 @@ Spike code lives in `spikes/<id>/` on a branch and is not merged into the produc
 | S7 | A coding agent can be sandboxed as specified | Phase 4, ADR 0014, OD-9, OD-10 | 1 day |
 | S8 | MCP over stdio with pinned definitions works with the official TypeScript SDK | Phase 2, ADR 0003 | ½ day |
 | S9 | Window control and media control work on Plasma Wayland | Phase 3–4 packs | ½ day |
+| S10 | Turkish STT and TTS are good and fast enough for a push-to-talk loop | Phase 3 voice loop v0, PLAN.md 11.1 | 1 day |
 
 ## S1 — Tool calls with a local model
 
@@ -100,6 +101,25 @@ Spike code lives in `spikes/<id>/` on a branch and is not merged into the produc
 - **Method:** Script each action from a Node process running as the user. Then repeat each after a Plasma restart.
 - **Pass:** every action works, and each failure is reported as an error, not silently ignored.
 - **If it fails:** drop window focus from the first Control pack and note it per pack (PLAN.md 9.8).
+
+## S10 — Turkish speech in and out
+
+- **Hypothesis:** A local engine pair gives usable Turkish push-to-talk on the host GPU:
+  - speech-to-text: whisper.cpp or faster-whisper with a multilingual Whisper model
+  - text-to-speech: Piper with a `tr_TR` voice, or another local Turkish model
+- **Method:**
+  - Record about 50 Turkish utterances on the host microphone: commands, questions, names of apps and projects, English technical terms mixed in.
+  - Measure word error rate, real-time factor and time from end of utterance to transcript.
+  - Read 20 typical replies through each TTS candidate; measure time to first audio and rate intelligibility and naturalness from 1 to 5.
+  - Repeat the best local pair against one cloud STT and one cloud TTS provider as a reference.
+  - Record each voice model's licence; some Turkish voices are non-commercial only.
+- **Pass:**
+  - word error rate ≤ 15% on commands and ≤ 20% overall
+  - transcript ≤ 1.5 s after end of a 5 s utterance
+  - TTS first audio ≤ 0.5 s, intelligibility ≥ 4
+  - licence allows personal use on the host
+  - GPU use leaves the default chat model loaded (PLAN.md 7.3)
+- **If it fails:** use the cloud engine for the v0 loop under data tiers (PLAN.md 7.6), with voice disabled in `work` unless its policy allows the provider; or keep voice in Phase 5 only and record the decision in an ADR.
 
 ## Reporting
 
