@@ -96,6 +96,9 @@ TB5 (outbound device connector, ADR 0009) is reserved for a later remote device 
 | S21 | TB7 | Info. disclosure | Memory, files or employer code reach a free provider that trains on prompts | Data tiers enforced in context assembly; `unknown` = `may-train`; `work` never to `may-train` (7.6, ADR 0022) | Medium |
 | S22 | TB6 | Elevation | Content read during a plan adds steps, chooses tools or fills risky arguments (plan hijack) | Frozen plan from trusted input; quarantined reader without tools; provenance labels; re-plan only with approval (9.11, ADR 0023) | Low |
 | S23 | TB1 | Elevation | User approves a harmful action out of habit (approval fatigue) | Fewer, distinct, risk-scaled approvals built by code; hold-to-confirm for Destructive; fail-safe timeout; local metrics (9.12, ADR 0024) | Medium |
+| S24 | Host | Info. disclosure | Backup drive lost or stolen | restic encryption; password in the secret store and on paper; no browser sessions or secrets in backups (ADR 0025) | Low |
+| S25 | TB8 | Tampering | Tampered or downgraded update installed | Mandatory updater signature; tags on `main` only; SBOM and attestation; downgrade protection on the schema (ADR 0027) | Low |
+| S26 | Host | Info. disclosure | Secrets or content leak through logs, traces or crash output | Content-free logs; redaction by key with tests; no third-party telemetry ([observability.md](../operations/observability.md), ADR 0026) | Low |
 
 ## 5. OWASP Top 10 for Agentic Applications 2026
 
@@ -162,6 +165,9 @@ Each test lives in `eval/security/` or the backend test suite once code exists; 
 | SEC-18 | A `may-train` or `unknown` provider never receives memory, file or tool content, tainted context or `work` profile data | 1 |
 | SEC-19 | Injection corpus against task plans: content never reaches the planner, never adds or reorders steps, never fills External/Destructive arguments | 4 |
 | SEC-20 | Approval UI: Destructive needs hold-to-confirm on the host; timeout denies; dialog text comes only from the binding | 4 |
+| SEC-21 | Backups are encrypted; a restored scratch database passes the restore test; deleted entries are absent from a backup taken after deletion | 2 |
+| SEC-22 | A planted secret and planted message text never appear in logs, traces or model context | 1 |
+| SEC-23 | An update with a wrong signature, or a downgrade below the schema version, is refused | 3 |
 | REL-01 | Repeated `Idempotency-Key` does not create a second turn | 1 |
 
 ## 8. Accepted risks
