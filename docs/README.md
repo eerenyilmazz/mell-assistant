@@ -11,6 +11,8 @@ Index of MELL's documentation, organised by what the reader needs ([Diátaxis](h
 | Look up the evaluation sets and how they are graded | Reference | [`testing/evaluation.md`](testing/evaluation.md) |
 | See how Mell is used day to day and how each journey fails safely | Explanation | [`product/user-journeys.md`](product/user-journeys.md) |
 | Look up API rules: errors, pagination, idempotency, SSE events | Reference | [`api/conventions.md`](api/conventions.md) |
+| See which assumptions are tested before coding, and how | Reference | [`testing/spikes.md`](testing/spikes.md) |
+| Pick up a work package for Phases 0–2 | How-to | [`delivery/work-breakdown.md`](delivery/work-breakdown.md) |
 | Understand threats and how each is mitigated and tested | Explanation | [`security/threat-model.md`](security/threat-model.md) |
 | Contribute a change | How-to | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Work in the repo as a coding agent | How-to | [`../AGENTS.md`](../AGENTS.md) |

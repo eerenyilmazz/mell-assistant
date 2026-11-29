@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.2-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.2"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.3-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.3"></a>
   <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="docs/security/threat-model.md"><img src="https://img.shields.io/badge/threat_model-STRIDE_%C2%B7_OWASP_Agentic-EEEAE2?style=flat-square&labelColor=111110" alt="Threat model: STRIDE and OWASP Agentic Top 10"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
@@ -184,7 +184,7 @@ Threats, mitigations and the tests that verify them are in the [threat model](do
 | Phase | Focus | State |
 | --- | --- | --- |
 | Planning | Plan, decision records, threat model, operations and evaluation specifications | Done |
-| 0 | Repository foundation, CI, Docker on loopback, host setup | Next |
+| 0 | Validation spikes, repository foundation, CI, Docker on loopback, host setup | Next |
 | 1–2 | v0.1: Turkish chat, provider registry, explicit memory, read-only device tools, Permission Engine | Planned |
 | 3–4 | Desktop shell, capability packs, browser, delegation to coding agents | Planned |
 | 5–8 | Voice, recipes and automation, Telegram, import, hardening | Planned |
@@ -213,6 +213,8 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans, delegation |
 | [User journeys](docs/product/user-journeys.md) | Eleven day-to-day journeys, what you see, and how each fails safely |
 | [API conventions](docs/api/conventions.md) | Authentication, errors, pagination, idempotency, SSE event catalogue |
+| [Validation spikes](docs/testing/spikes.md) | Nine experiments that test the riskiest assumptions before product code |
+| [Work breakdown](docs/delivery/work-breakdown.md) | Phase 0–2 work packages, order, roles and the phase-entry review |
 | [Glossary](docs/GLOSSARY.md) | Taint, approval binding, quarantined reader, data tier and other terms |
 | [Documentation index](docs/README.md) | Everything, organised by what you need |
 
