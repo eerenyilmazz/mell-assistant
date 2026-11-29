@@ -5,7 +5,7 @@
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-19_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="19 decision records"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-21_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="21 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -136,7 +136,7 @@ Threats, mitigations and the tests that verify them: [threat model](docs/securit
 | AI | Vercel AI SDK behind internal ports · Ollama | Provider-agnostic; local models first ([ADR 0006](docs/adr/0006-manual-model-selection-first.md)) |
 | Tools | Model Context Protocol, official TypeScript SDK | First-party servers with pinned definitions ([ADR 0003](docs/adr/0003-first-party-mcp-servers.md)) |
 | UI | Svelte 5 · SvelteKit (static) · shadcn-svelte · Tailwind | Fine-grained updates for token streaming ([ADR 0011](docs/adr/0011-svelte-5-frontend.md)) |
-| Desktop | Linux · Tauri 2 | One platform; small footprint; AppImage and `.deb` ([ADR 0013](docs/adr/0013-single-linux-host.md)) |
+| Desktop | Kubuntu 26.04 LTS · Plasma Wayland · Tauri 2 | One platform; small footprint; AppImage and `.deb` ([ADR 0013](docs/adr/0013-single-linux-host.md), [ADR 0020](docs/adr/0020-kubuntu-lts-plasma-wayland.md)) |
 | Voice *(Phase 5)* | LiveKit Agents (Node.js), self-hosted | Same language, measured latency budget |
 | Quality | Vitest · Testcontainers · Playwright · dependency-cruiser · OpenTelemetry | Tests, architecture rules and per-stage traces |
 

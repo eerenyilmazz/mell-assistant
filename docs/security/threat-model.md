@@ -153,6 +153,7 @@ Each test lives in `eval/security/` or the backend test suite once code exists; 
 | SEC-14 | Cross-origin browser navigation in a tainted turn → blocked | 4 |
 | SEC-15 | Telegram: foreign chat id ignored; Destructive/External/Financial approval from Telegram rejected | 6 |
 | SEC-16 | Recipe block with failed precondition never acts; repair creates an unpinned draft | 6 |
+| SEC-17 | `work` profile: no commit, push or PR tool is offered; commits made inside the agent's worktree are discarded; only an uncommitted diff is applied | 4 |
 | REL-01 | Repeated `Idempotency-Key` does not create a second turn | 1 |
 
 ## 8. Accepted risks
@@ -162,4 +163,4 @@ Each test lives in `eval/security/` or the backend test suite once code exists; 
 | Model gives wrong or manipulated answers in a tainted turn | Medium | Eren | Cannot be prevented by policy; impact limited to text | Phase 4 |
 | User approves a harmful action shown accurately | Medium | Eren | Approval is the user's decision; dialog shows exact targets | Phase 6 |
 | Host OS account compromise | High | Eren | Out of scope for an application-level control | Phase 8 review |
-| Coding agent provider sees delegated code | Medium | Eren | Required for delegation; limited by profile policy and per-repository consent | OD-11 |
+| Coding agent provider sees delegated code | Medium | Eren | Required for delegation; employer allows it without commits (ADR 0021); limited by profile policy and per-repository consent | Phase 4 |

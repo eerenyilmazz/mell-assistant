@@ -30,3 +30,5 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0017 | [Proactive tasks: heartbeat and schedules](0017-proactive-tasks.md) | accepted |
 | 0018 | [Telegram as the remote channel](0018-telegram-channel.md) | accepted |
 | 0019 | [Profiles separate work and personal](0019-profiles.md) | accepted |
+| 0020 | [Kubuntu 26.04 LTS with Plasma on Wayland](0020-kubuntu-lts-plasma-wayland.md) | accepted |
+| 0021 | [No commits by Mell in the work profile](0021-no-commits-in-work-profile.md) | accepted |

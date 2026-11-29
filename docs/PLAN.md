@@ -6,7 +6,7 @@
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
-| Changes v0.8  | Orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
+| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
 | Changes v0.6  | Open-ended capabilities: capability packs, catalog and Control action class (9.8, 9.2, ADR 0012); phases 3–4 re-scoped; `capabilities` table |
 | Changes v0.5.3 | UI design direction: calm command surface with an editorial thread and context column; design tokens; anti-patterns to avoid (16, 16.6) |
@@ -175,7 +175,7 @@ The original plan included a custom `mell-device-agent` protocol per OS. This pl
 
 Up to v0.6 a MacBook was the second device; it was removed in v0.7 (ADR 0013). The outbound-connector design in ADR 0009 stays the rule for any remote device added later, together with Section 12 items 3–4.
 
-The Linux adapter uses standard desktop interfaces; each capability pack declares what works under Wayland and X11 (OD-8):
+The Linux adapter uses standard desktop interfaces on Kubuntu 26.04 LTS with Plasma on Wayland (ADR 0020):
 
 | Need | Interface |
 | --- | --- |
@@ -183,6 +183,7 @@ The Linux adapter uses standard desktop interfaces; each capability pack declare
 | Media control (Spotify desktop, browsers) | MPRIS over the D-Bus session bus |
 | Volume and mute | PipeWire (`wpctl`) |
 | Secrets (OAuth tokens) | Secret Service API (GNOME Keyring or KWallet) |
+| Window switching and focus | KWin scripting over D-Bus |
 | System status | `/proc`, `/sys` and `nvidia-smi` |
 
 ### 6.4 Trust Boundaries
@@ -426,9 +427,10 @@ A **profile** separates areas of life more strongly than memory scopes (ADR 0019
 
 - no cloud models
 - delegation only after per-repository, per-provider consent
+- **no commits, pushes or pull requests** by Mell or delegated agents; agent commits are discarded and only the diff is applied, as uncommitted changes after a Write approval (ADR 0021)
 - channel notifications without content
 
-Whether the employer allows its code or tickets in Mell at all is OD-11.
+The employer allows its code in Mell (OD-11, answered 2026-11-29) on the condition that Mell does not commit.
 
 ### 6.12 Channels and Proactive Tasks
 
@@ -786,7 +788,7 @@ A **capability pack** is a first-party MCP server (or a set of tools inside one)
 | Action class per tool | `pause/next/volume` → Control; `youtube.open` → Launch; `media.play(query)` → Control with free text |
 | Output schema and taint | Structured-only (no taint) or free-text (taints the turn), per 9.3 |
 | Credentials | OAuth tokens in the Secret Service store, referenced by id; never in the database or prompts |
-| Platforms | Where it runs: Linux, and Wayland and/or X11 (OD-8) |
+| Platforms | Where it runs: Linux host, Plasma on Wayland (ADR 0020) |
 | Phase | When it ships |
 
 Adding an ability means adding or extending a pack, pinning its tool definitions (9.6) and reviewing its action classes in the PR (19). The interface does not change; the thread shows receipts for whatever ran.
@@ -1417,7 +1419,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - PostgreSQL + pgvector via Docker Compose; Drizzle baseline migration.
 - Local single-user authentication (session cookie, CSRF protection) and origin validation.
 - Network-binding startup self-check.
-- Host setup documented: full-disk encryption, NVIDIA driver, Docker with loopback-only ports.
+- Host setup documented: Kubuntu 26.04 LTS with Plasma on Wayland (ADR 0020), full-disk encryption, NVIDIA driver, Docker with loopback-only ports.
 - Health endpoint; CI with typecheck, lint, tests, dependency audit and secret scanning; supply-chain settings from Section 6.8.
 
 **Exit:** `docker compose up` and backend start cleanly; health returns `UP`; unauthenticated request is rejected; architecture tests pass in CI.
@@ -1450,7 +1452,8 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 
 - Tauri 2 packaging for Linux (AppImage and `.deb`).
 - Capability packs: apps and URLs, system controls (Control class) through the Linux adapter (6.3); `capabilities` table and per-pack pre-approval.
-- Supported desktop session(s) decided (OD-8) and declared per pack.
+- Packs declare and test their behaviour on Plasma Wayland; window control through KWin scripting (ADR 0020).
+- Tauri on NVIDIA: `__NV_DISABLE_EXPLICIT_SYNC=1` at startup; `WEBKIT_DISABLE_DMABUF_RENDERER=1` only if still needed.
 - Tested restore from backup.
 
 **Exit:** the Tauri app runs on the host; "IntelliJ'de projeyi aç" and "sesi yarıya indir" work end to end; no Mell process listens on a non-loopback interface (verified with `ss -ltnp`); disabling a pack removes its tools immediately; an MCP server crash produces a clear status and a restart.
@@ -1664,12 +1667,12 @@ Rules:
 | R-14 | Developer less experienced in Node backend than in Java | Medium | NestJS mirrors Spring concepts; strict TypeScript; small scope; tests first |
 | R-15 | Approved action differs from executed action (TOCTOU) | High | Approval binding and re-verification at execution (9.4) |
 | R-16 | Injected instructions via file names or contents in an allowed directory | High | Content-based taint (9.3); no trusted-directory exception |
-| R-17 | Linux desktop differences (Wayland limits, distribution changes) break Control tools | Medium | Standard interfaces (6.3); OD-8 fixes one session; contract tests per pack |
+| R-17 | Linux desktop differences (Wayland limits, Plasma changes) break Control tools | Medium | Standard interfaces (6.3); one distribution and session (ADR 0020); contract tests per pack |
 | R-18 | Delegated coding agent acts beyond its task (commands, network, secrets) | High | Sandbox, worktree, no credentials, diff-only output, isolated mode when tainted (6.10) |
 | R-19 | Signed-in sessions in the Mell browser profile are stolen or misused | High | Dedicated profile, allow-list, disk encryption, External class for interactions (9.9) |
 | R-20 | A recipe drifts or is repaired into something the user did not approve | Medium | Preconditions; repaired block is a new version needing approval (9.10) |
 | R-21 | Telegram account takeover or content exposure through Telegram | Medium | Owner chat id, PIN, class limits, no `work`/`sensitive` content (6.12) |
-| R-22 | Employer code or tickets processed against company policy | High | `work` profile defaults; OD-11 answered before Phase 4 |
+| R-22 | Employer code or tickets processed against company policy | Medium | Employer allows use without commits (OD-11); `work` profile enforces no commits and per-repository consent (ADR 0021) |
 | R-23 | Delegation and browser features grow the scope before the core is done | High | Phase 2 gate; delegation and browser only from Phase 4 |
 
 ## 18. Open Decisions
@@ -1683,10 +1686,10 @@ Rules:
 | OD-5 | ~~Frontend framework~~ — **closed**: Svelte 5 (6.7.1, ADR 0011). | — |
 | OD-6 | Final embedding model, from the recall test (Sec. 14.3). | Phase 2 |
 | OD-7 | Reuse an existing chat front end (e.g. Open WebUI) during early phases, or keep a minimal custom UI from the start. | Phase 1 |
-| OD-8 | Linux distribution and desktop session (Wayland or X11) for the host. | Phase 0 |
+| OD-8 | ~~Linux distribution and session~~ — **closed**: Kubuntu 26.04 LTS, Plasma on Wayland (ADR 0020). | — |
 | OD-9 | Sandbox for delegated coding agents: bubblewrap, `systemd-run` with restrictions, or a container. | Phase 4 |
 | OD-10 | Claude Code through the Agent SDK package or the `claude -p` CLI; Codex through `codex exec` or its SDK. | Phase 4 |
-| OD-11 | Does the employer allow its code and tickets in Mell, locally and with which providers? | Phase 4 |
+| OD-11 | ~~Employer policy~~ — **answered**: code may be used; Mell must not commit (ADR 0021). | — |
 | OD-12 | Plain Playwright or Stagehand on top of it for the browser pack (licence and dependency review). | Phase 4 |
 
 ## 19. Engineering Rules
@@ -1771,6 +1774,8 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0017](adr/0017-proactive-tasks.md) | Proactive tasks: heartbeat and schedules |
 | [0018](adr/0018-telegram-channel.md) | Telegram as the remote channel |
 | [0019](adr/0019-profiles.md) | Profiles separate work and personal |
+| [0020](adr/0020-kubuntu-lts-plasma-wayland.md) | Kubuntu 26.04 LTS with Plasma on Wayland |
+| [0021](adr/0021-no-commits-in-work-profile.md) | No commits by Mell in the work profile |
 
 ## Appendix A. References
 
