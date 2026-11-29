@@ -2,10 +2,12 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8.1 — for review                            |
+| Status        | Draft v0.8.3 — for review                            |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.8.3 | Validation spikes S1–S9 at the start of Phase 0; work breakdown for Phases 0–2 with a phase-entry review rule; documentation consistency check in CI (19) |
+| Changes v0.8.2 | API conventions (errors, pagination, idempotency, SSE event catalogue) and user journeys added; non-CRUD endpoints become sub-resources (13.2) |
 | Changes v0.8.1 | Repository layout (20) aligned with the evaluation sets and the operations and testing documents; README rewritten |
 | Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); operations specs for data lifecycle, secrets, releases and observability, and evaluation sets (ADRs 0025–0027, `docs/operations/`, `docs/testing/`); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
@@ -1401,22 +1403,21 @@ Column types are indicative; exact types, indexes and constraints are finalised 
 | DELETE | `/api/memories/{id}`                     | 2     |
 | GET    | `/api/memories/export`                   | 2     |
 | GET    | `/api/tools`                             | 2     |
-| POST   | `/api/tools/{id}/approve-definition`     | 2     |
+| POST   | `/api/tools/{id}/definition-approval`    | 2     |
 | GET    | `/api/approvals/pending`                 | 2     |
-| POST   | `/api/approvals/{id}/approve`            | 2     |
-| POST   | `/api/approvals/{id}/reject`             | 2     |
+| POST   | `/api/approvals/{id}/decision`           | 2     |
 | GET    | `/api/activity`                          | 2     |
-| POST   | `/api/turns/{id}/cancel`                 | 1     |
+| POST   | `/api/turns/{id}/cancellation`           | 1     |
 | GET    | `/api/devices`                           | 2     |
 | POST   | `/api/devices/pair`                      | later (ADR 0009) |
 | DELETE | `/api/devices/{id}` (revoke)             | later (ADR 0009) |
 | GET    | `/api/plans/{id}`                        | 4     |
 | GET    | `/api/delegations/{id}` (diff, summary, log) | 4 |
 | GET    | `/api/recipes`                           | 6     |
-| POST   | `/api/recipes/{id}/run`                  | 6     |
+| POST   | `/api/recipes/{id}/runs`                 | 6     |
 | GET    | `/api/schedules`                         | 6     |
 
-All mutating endpoints accept `Idempotency-Key`; all endpoints accept and echo `X-Correlation-Id` (6.9).
+All mutating endpoints accept `Idempotency-Key`; all endpoints accept and echo `X-Correlation-Id` (6.9). Authentication, error codes, pagination, concurrency, the SSE event catalogue and compatibility rules: [api/conventions.md](api/conventions.md). How the endpoints serve the user: [product/user-journeys.md](product/user-journeys.md).
 
 Chat responses stream via SSE. WebSocket is introduced only when bidirectional real-time traffic is required (voice, device status).
 
@@ -1502,6 +1503,8 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 
 ### Phase 0 — Foundation
 
+- Validation spikes S1–S9 before dependent work ([testing/spikes.md](testing/spikes.md)); results recorded, and changed decisions recorded as ADRs.
+- Work packages and their order: [delivery/work-breakdown.md](delivery/work-breakdown.md).
 - Repository, README, this plan, ADR template.
 - pnpm workspace; NestJS backend skeleton with module structure and `dependency-cruiser` rules.
 - PostgreSQL + pgvector via Docker Compose; Drizzle baseline migration.
@@ -1510,7 +1513,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - Host setup documented: Kubuntu 26.04 LTS with Plasma on Wayland (ADR 0020), full-disk encryption, NVIDIA driver, Docker with loopback-only ports.
 - Health endpoint; CI with typecheck, lint, tests, dependency audit and secret scanning; supply-chain settings from Section 6.8.
 
-**Exit:** `docker compose up` and backend start cleanly; health returns `UP`; unauthenticated request is rejected; architecture tests pass in CI.
+**Exit:** every spike has a report and, where needed, an ADR; `docker compose up` and backend start cleanly; health returns `UP`; unauthenticated request is rejected; architecture tests pass in CI.
 
 ### Phase 1 — Core Chat (v0.1-alpha)
 
@@ -1782,11 +1785,11 @@ Rules:
 | OD-6 | Final embedding model, from the recall test (Sec. 14.3). | Phase 2 |
 | OD-7 | Reuse an existing chat front end (e.g. Open WebUI) during early phases, or keep a minimal custom UI from the start. | Phase 1 |
 | OD-8 | ~~Linux distribution and session~~ — **closed**: Kubuntu 26.04 LTS, Plasma on Wayland (ADR 0020). | — |
-| OD-9 | Sandbox for delegated coding agents: bubblewrap, `systemd-run` with restrictions, or a container. | Phase 4 |
-| OD-10 | Claude Code through the Agent SDK package or the `claude -p` CLI; Codex through `codex exec` or its SDK. | Phase 4 |
+| OD-9 | Sandbox for delegated coding agents: bubblewrap, `systemd-run` with restrictions, or a container. Decided by spike S7. | Phase 0 |
+| OD-10 | Claude Code through the Agent SDK package or the `claude -p` CLI; Codex through `codex exec` or its SDK. Decided by spike S7. | Phase 0 |
 | OD-11 | ~~Employer policy~~ — **answered**: code may be used; Mell must not commit (ADR 0021). | — |
 | OD-12 | Plain Playwright or Stagehand on top of it for the browser pack (licence and dependency review). | Phase 4 |
-| OD-13 | Node library for the Secret Service API behind `SecretStorePort` (ADR 0026). | Phase 1 |
+| OD-13 | Node library for the Secret Service API behind `SecretStorePort` (ADR 0026). Decided by spike S5. | Phase 0 |
 
 ## 19. Engineering Rules
 
@@ -1809,6 +1812,8 @@ MELL-specific rules that the playbook does not cover:
 6. Every turn-level operation carries the correlation id (6.9).
 7. The data model is changed in three places at once: the table list and ER diagram (13.1), the schema notes (10.7) and the migration.
 8. Supply-chain controls in Section 6.8 are mandatory, not advisory.
+9. Before each phase starts, its ADRs and plan sections are re-reviewed against spike results and what earlier phases learned; decisions that no longer hold are superseded by new ADRs ([delivery/work-breakdown.md](delivery/work-breakdown.md), section 5).
+10. `scripts/check-docs.py` runs in CI and keeps ADR indexes, badges and ids consistent.
 
 ## 20. Repository Layout
 
@@ -1841,7 +1846,10 @@ mell-assistant/
 │   ├── adr/                   decision records (playbook ADR format)
 │   ├── security/              threat model
 │   ├── operations/            data lifecycle, secrets, releases, observability
-│   ├── testing/               evaluation-set specification
+│   ├── testing/               evaluation sets and validation spikes
+│   ├── delivery/              work breakdown and phase-entry review
+│   ├── api/                   API conventions (OpenAPI generated from Phase 1)
+│   ├── product/               user journeys
 │   └── benchmarks/
 ├── scripts/
 ├── AGENTS.md                  instructions for coding agents
