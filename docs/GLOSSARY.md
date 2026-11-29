@@ -11,6 +11,7 @@ Terms as used in MELL's documentation. Plan sections are in parentheses.
 | **Confirmed (memory)** | A memory entry the user created or explicitly confirmed; the only kind injected as fact (10.3). |
 | **Control (action class)** | Structured state changes in the user's own apps and accounts — play, pause, volume — automatic once a pack is pre-approved (9.2, 9.8). |
 | **Correlation id** | Identifier assigned to a turn and propagated to every model call, tool call, approval, log line and span it causes (6.9). |
+| **Data tier** | What a model provider may receive, from its terms: `local`, `no-train`, `may-train` or `unknown`; enforced when the context is built (7.6). |
 | **Delegate (action class)** | Handing a task to an external coding agent (Claude Code, Codex) that can read, write and run commands; explicit approval every time, isolated mode in tainted turns (6.10). |
 | **Device connector** | Process on a non-host device that opens an outbound, authenticated connection to the backend and carries MCP messages for that device's MCP server (6.3). Not used in v0.x: the host is the only device (ADR 0013). |
 | **Heartbeat** | Periodic background check against a user-edited checklist that reports only when something needs attention (6.12). |

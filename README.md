@@ -5,7 +5,7 @@
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-21_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="21 decision records"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-22_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="22 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -77,7 +77,7 @@ Catalog, rules and phases: plan sections [9.8 Capabilities](docs/PLAN.md#98-capa
 | **One host, one source of truth** | One Linux machine; the backend holds all state, credentials and policy ([ADR 0013](docs/adr/0013-single-linux-host.md)). |
 | **Nothing listens that doesn't have to** | Ollama and PostgreSQL bind to loopback; device MCP servers open no port at all. |
 | **Modular monolith** | NestJS modules with enforced boundaries — no microservices to operate. |
-| **Replaceable models** | All model access goes through internal ports; local by default, cloud opt-in. |
+| **Any model, free or paid** | Every provider plugs in as configuration; a data tier decides what each may see, so free models never get your memory or files. Local by default. |
 
 <details>
 <summary><b>Request flow (sequence diagram)</b></summary>
@@ -133,7 +133,7 @@ Threats, mitigations and the tests that verify them: [threat model](docs/securit
 | Language | TypeScript (`strict`), end-to-end | One language for backend, UI, MCP servers and desktop shell ([ADR 0001](docs/adr/0001-typescript-end-to-end-nestjs-monolith.md)) |
 | Backend | Node.js LTS · NestJS · Zod | Modules, DI and guards that mirror the layered design |
 | Data | PostgreSQL · pgvector · Drizzle | Facts, vectors and Turkish full-text in one store ([ADR 0002](docs/adr/0002-postgresql-pgvector-single-store.md)) |
-| AI | Vercel AI SDK behind internal ports · Ollama | Provider-agnostic; local models first ([ADR 0006](docs/adr/0006-manual-model-selection-first.md)) |
+| AI | Vercel AI SDK behind internal ports · Ollama · any OpenAI-compatible provider | Local first; every provider with a data tier ([ADR 0006](docs/adr/0006-manual-model-selection-first.md), [ADR 0022](docs/adr/0022-multi-provider-models-with-data-tiers.md)) |
 | Tools | Model Context Protocol, official TypeScript SDK | First-party servers with pinned definitions ([ADR 0003](docs/adr/0003-first-party-mcp-servers.md)) |
 | UI | Svelte 5 · SvelteKit (static) · shadcn-svelte · Tailwind | Fine-grained updates for token streaming ([ADR 0011](docs/adr/0011-svelte-5-frontend.md)) |
 | Desktop | Kubuntu 26.04 LTS · Plasma Wayland · Tauri 2 | One platform; small footprint; AppImage and `.deb` ([ADR 0013](docs/adr/0013-single-linux-host.md), [ADR 0020](docs/adr/0020-kubuntu-lts-plasma-wayland.md)) |

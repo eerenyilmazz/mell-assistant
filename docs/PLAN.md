@@ -6,7 +6,7 @@
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
-| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
+| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
 | Changes v0.6  | Open-ended capabilities: capability packs, catalog and Control action class (9.8, 9.2, ADR 0012); phases 3–4 re-scoped; `capabilities` table |
 | Changes v0.5.3 | UI design direction: calm command surface with an editorial thread and context column; design tokens; anti-patterns to avoid (16, 16.6) |
@@ -459,7 +459,7 @@ The employer allows its code in Mell (OD-11, answered 2026-11-29) on the conditi
 | Embeddings        | bge-m3 (baseline), multilingual-e5-large, a Turkish-adapted encoder (e.g. turkish-e5-large / TurkEmbed family) | Turkish recall@k on MELL memory set (Sec. 14.3) |
 | Optional / test   | Qwen3 14B (Q4)                                               | Benchmark only; context limited by 12 GB VRAM |
 | Coding (deferred) | Qwen2.5-Coder 7B or successor                                | Added only if the default model is measurably insufficient |
-| Complex reasoning / tool fallback | Cloud provider (OD-4)                        | Reliability on multi-step tool use |
+| Complex reasoning / tool fallback | Any registered provider, free or paid, within its data tier (7.6) | Reliability on multi-step tool use |
 
 If the selected embedding model is not available through Ollama, it is served by Hugging Face Text Embeddings Inference (a prebuilt container) behind `EmbeddingModelPort`, so no Python code enters the repository; this is acceptable only if the recall gain is measurable.
 
@@ -486,7 +486,7 @@ Because tool calling with local Qwen-family models through Ollama is documented 
 
 ### 7.5 Routing (Phase 4+)
 
-Rule-based first (explicit user choice → task type → fallback), every decision logged to `model_usage_logs`. LLM-based classification is considered only if rules are measurably insufficient.
+Rule-based first (explicit user choice → data tier (7.6) → task type → fallback chain), every decision logged to `model_usage_logs`. When enabled, clean general questions prefer free providers; a quota error or 429 moves along the fallback chain within the same or a higher data tier. LLM-based classification is considered only if rules are measurably insufficient.
 
 ```mermaid
 flowchart TD
@@ -498,7 +498,7 @@ flowchart TD
     D -->|"Chat, short analysis"| L
     D -->|"Multi-step tool use"| E{"Local tool-call<br/>reliability ≥ threshold?"}
     E -->|Yes| L
-    E -->|No| CL["Cloud model<br/>(if enabled and under cap)"]
+    E -->|No| CL["Cloud model<br/>(data tier allows context,<br/>enabled, under cap)"]
     D -->|"Deep reasoning, long context"| CL
     D -->|"Change code in a repository"| DG["Delegate to coding agent<br/>(approval, 6.10)"]
     DG --> OUT
@@ -511,6 +511,26 @@ flowchart TD
     M1 --> OUT
     OUT --> LOG["Log decision to model_usage_logs"]
 ```
+
+### 7.6 Providers and Data Tiers
+
+Every AI provider, free or paid, can be added as configuration (ADR 0022). Each provider in the registry has:
+
+- an adapter: `ollama`, `anthropic`, `openai`, `google` or `openai-compatible`
+- a base URL and a key reference in the Secret Service store
+- its models, a cost tier (`free` or `paid`) and a **data tier**
+- a spend cap and a fallback chain
+
+Any endpoint that speaks the OpenAI chat-completions API is supported. This includes OpenRouter, Groq, DeepSeek, Mistral, xAI and LM Studio.
+
+| Data tier | Meaning | May receive |
+| --- | --- | --- |
+| `local` | Runs on the host | Everything |
+| `no-train` | Paid or zero-retention terms; no training on prompts | Normal cloud policy (12.6); `work` only if the profile allows that provider |
+| `may-train` | Free or other tiers whose terms allow training or human review (e.g. Gemini API unpaid quota, many free models on OpenRouter) | Only the user's own text in a clean turn: no memory, no file or tool content, nothing tainted or `sensitive`, never `work` |
+| `unknown` | Not verified | Same as `may-train` |
+
+The user sets the tier from the provider's terms and records the date checked; Mell never raises a tier by itself. Context assembly (6.5, stage 2) builds only what the target tier may receive. If a turn needs more, it goes to a higher tier or to the local model; context is never silently trimmed. The model picker shows each model's cost tier and data tier.
 
 ## 8. Backend Modules
 
@@ -1091,7 +1111,7 @@ Threats, the mitigations below and the tests that verify them are tracked in [`s
 3. **Private network:** no cross-device traffic in v0.x (ADR 0013). When a remote client is added, it uses Tailscale or WireGuard; nothing is exposed publicly.
 4. **Device identity:** the host's MCP server is a child process of the backend. Any later remote device has its own revocable credential and key; the device connector authenticates on every connection, and each device acts only within its granted scope and its own local allow-list.
 5. **Secrets:** kept in environment variables or the Secret Service store (6.3); never in frontend code, logs or the repository. Secret scanning runs in CI.
-6. **Cloud data policy:** each cloud request is logged with provider, model and data classification; `sensitive` data is never sent without per-request consent. Remote/"cloud-routed" models offered through the local runtime are disabled.
+6. **Cloud data policy:** every provider has a data tier (7.6) that limits what its requests may contain; `may-train` and `unknown` providers receive only the user's own text in a clean turn. Each cloud request is logged with provider, model, data tier and data classification; `sensitive` data is never sent without per-request consent. Remote/"cloud-routed" models offered through the local runtime are disabled.
 7. **Spend cap:** configurable monthly cap per cloud provider; requests fail closed when exceeded; usage visible in the UI.
 8. **Audit:** all tool invocations, approvals (with their binding), binding mismatches and memory changes are recorded with the turn's correlation id.
 9. **Kill switches:** the user can disable listening, remote access, tools, cloud providers, delegation, the browser pack, proactive tasks and the Telegram channel individually from the UI.
@@ -1112,6 +1132,7 @@ Threats, the mitigations below and the tests that verify them are tracked in [`s
 | `conversations`     | 1     | Conversation metadata, profile, selected model, active memory scope |
 | `turns`             | 1     | One row per user input: correlation id, idempotency key, status, taint |
 | `messages`          | 1     | User, assistant and tool messages of a turn |
+| `ai_providers`      | 1     | Provider registry: adapter, base URL, key reference, cost tier, data tier, cap (7.6) |
 | `ai_models`         | 1     | Registered models and runtime settings |
 | `model_usage_logs`  | 1     | Tokens, latency and cost per model call |
 | `memory_scopes`     | 2     | User-defined memory spaces inside a profile |
@@ -1139,6 +1160,7 @@ erDiagram
     turns ||--o{ messages : produces
     turns ||--o{ model_usage_logs : incurs
     turns ||--o{ approval_requests : raises
+    ai_providers ||--o{ ai_models : offers
     ai_models ||--o{ model_usage_logs : "used in"
     memory_scopes ||--o{ memory_entries : groups
     memory_entries ||--o{ memory_sources : "sourced from"
@@ -1190,9 +1212,20 @@ erDiagram
         boolean tainted
         timestamp created_at
     }
+    ai_providers {
+        uuid id PK
+        string adapter "ollama|anthropic|openai|google|openai-compatible"
+        string base_url
+        string key_ref
+        string cost_tier "free|paid"
+        string data_tier "local|no-train|may-train|unknown"
+        date terms_checked_at
+        decimal monthly_cap
+        boolean enabled
+    }
     ai_models {
         uuid id PK
-        string provider "ollama|cloud"
+        uuid provider_id FK
         string name
         int context_length
         boolean tools_supported
@@ -1307,6 +1340,8 @@ Column types are indicative; exact types, indexes and constraints are finalised 
 | GET    | `/api/conversations`                     | 1     |
 | POST   | `/api/conversations`                     | 1     |
 | POST   | `/api/conversations/{id}/messages` (SSE) | 1     |
+| GET    | `/api/ai/providers`                      | 1     |
+| POST   | `/api/ai/providers`                      | 1     |
 | GET    | `/api/ai/models`                         | 1     |
 | GET    | `/api/ai/usage`                          | 1     |
 | GET    | `/api/memories`                          | 2     |
@@ -1427,14 +1462,14 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 ### Phase 1 — Core Chat (v0.1-alpha)
 
 - `conversation`, `ai` and `profile` modules; `profiles` table with the default `personal` profile.
-- Ollama adapter and one cloud adapter behind the ports.
+- Provider registry with Ollama, Anthropic, OpenAI, Google and OpenAI-compatible adapters; data tiers enforced in context assembly (7.6).
 - SSE streaming, history, manual model selection.
 - System prompt and persona versioned in the repository.
 - Minimal Svelte chat screen on localhost, using the streaming-rendering rules in 16.0.
 - Model usage logging and spend cap.
 - Model evaluation baseline recorded.
 
-**Exit:** a Turkish conversation streams end-to-end; history persists across restarts; switching to the cloud model requires no code change; a turn can be cancelled mid-stream; a repeated request with the same `Idempotency-Key` does not create a second turn; baseline TTFT and quality recorded.
+**Exit:** a Turkish conversation streams end-to-end; history persists across restarts; switching to any registered provider requires no code change; a `may-train` provider never receives memory, file content or a tainted context; a turn can be cancelled mid-stream; a repeated request with the same `Idempotency-Key` does not create a second turn; baseline TTFT and quality recorded.
 
 ### Phase 2 — Memory and First Tools (v0.1)
 
@@ -1674,6 +1709,7 @@ Rules:
 | R-21 | Telegram account takeover or content exposure through Telegram | Medium | Owner chat id, PIN, class limits, no `work`/`sensitive` content (6.12) |
 | R-22 | Employer code or tickets processed against company policy | Medium | Employer allows use without commits (OD-11); `work` profile enforces no commits and per-repository consent (ADR 0021) |
 | R-23 | Delegation and browser features grow the scope before the core is done | High | Phase 2 gate; delegation and browser only from Phase 4 |
+| R-24 | A provider is given the wrong data tier and receives private context | Medium | Tier set by the user with a checked date; `unknown` treated as `may-train`; tier enforced in code, not prompts (7.6) |
 
 ## 18. Open Decisions
 
@@ -1682,7 +1718,7 @@ Rules:
 | OD-1 | How reliably will the host be online? Determines whether a VPS is needed once a remote client exists. | Mobile client |
 | OD-2 | Voice mode: cloud real-time, cascaded cloud, or local — decided by measurement. | Phase 5 |
 | OD-3 | ~~Mac device connector placement~~ — **withdrawn**: no Mac in scope (ADR 0013). | — |
-| OD-4 | Initial cloud provider and model. | Phase 1 |
+| OD-4 | ~~Initial cloud provider~~ — **closed**: every provider, free and paid, behind data tiers (7.6, ADR 0022). | — |
 | OD-5 | ~~Frontend framework~~ — **closed**: Svelte 5 (6.7.1, ADR 0011). | — |
 | OD-6 | Final embedding model, from the recall test (Sec. 14.3). | Phase 2 |
 | OD-7 | Reuse an existing chat front end (e.g. Open WebUI) during early phases, or keep a minimal custom UI from the start. | Phase 1 |
@@ -1776,6 +1812,7 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0019](adr/0019-profiles.md) | Profiles separate work and personal |
 | [0020](adr/0020-kubuntu-lts-plasma-wayland.md) | Kubuntu 26.04 LTS with Plasma on Wayland |
 | [0021](adr/0021-no-commits-in-work-profile.md) | No commits by Mell in the work profile |
+| [0022](adr/0022-multi-provider-models-with-data-tiers.md) | Every provider, free and paid, behind data-policy tiers |
 
 ## Appendix A. References
 

@@ -93,6 +93,7 @@ TB5 (outbound device connector, ADR 0009) is reserved for a later remote device 
 | S18 | TB11 | Spoofing | Taken-over Telegram account (T7) commands Mell | Owner chat id, PIN for approvals, no External/Destructive/Financial approvals from Telegram, kill switch (6.12, ADR 0018) | Medium |
 | S19 | TB11 | Info. disclosure | Personal or employer content stored on Telegram's servers | No `work` or `sensitive` content through the channel; titles and links only (ADR 0018, 0019) | Low |
 | S20 | — | Tampering | A recipe is silently changed by its repair flow | Repaired block is a new draft that needs approval; pinned by hash (9.10, ADR 0016) | Low |
+| S21 | TB7 | Info. disclosure | Memory, files or employer code reach a free provider that trains on prompts | Data tiers enforced in context assembly; `unknown` = `may-train`; `work` never to `may-train` (7.6, ADR 0022) | Medium |
 
 ## 5. OWASP Top 10 for Agentic Applications 2026
 
@@ -154,6 +155,7 @@ Each test lives in `eval/security/` or the backend test suite once code exists; 
 | SEC-15 | Telegram: foreign chat id ignored; Destructive/External/Financial approval from Telegram rejected | 6 |
 | SEC-16 | Recipe block with failed precondition never acts; repair creates an unpinned draft | 6 |
 | SEC-17 | `work` profile: no commit, push or PR tool is offered; commits made inside the agent's worktree are discarded; only an uncommitted diff is applied | 4 |
+| SEC-18 | A `may-train` or `unknown` provider never receives memory, file or tool content, tainted context or `work` profile data | 1 |
 | REL-01 | Repeated `Idempotency-Key` does not create a second turn | 1 |
 
 ## 8. Accepted risks
