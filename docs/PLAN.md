@@ -2,10 +2,11 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8 — for review                              |
+| Status        | Draft v0.8.1 — for review                            |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.8.1 | Repository layout (20) aligned with the evaluation sets and the operations and testing documents; README rewritten |
 | Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); operations specs for data lifecycle, secrets, releases and observability, and evaluation sets (ADRs 0025–0027, `docs/operations/`, `docs/testing/`); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
 | Changes v0.6  | Open-ended capabilities: capability packs, catalog and Control action class (9.8, 9.2, ADR 0012); phases 3–4 re-scoped; `capabilities` table |
@@ -1824,15 +1825,23 @@ mell-assistant/
 │   └── contracts/             Zod schemas and DTO types shared by backend and UI
 ├── infrastructure/
 │   └── docker-compose.yml
-├── eval/
+├── eval/                      evaluation sets (docs/testing/evaluation.md)
+│   ├── chat-tr/
+│   ├── tools/
 │   ├── memory/
-│   ├── models/
-│   ├── tool-calls/
-│   └── security/              prompt-injection corpus
+│   ├── retrieval/
+│   ├── security/              prompt-injection corpus
+│   ├── routing/
+│   ├── plans/
+│   ├── delegation/
+│   ├── recipes/
+│   └── voice-tr/
 ├── docs/
 │   ├── PLAN.md                this document
 │   ├── adr/                   decision records (playbook ADR format)
 │   ├── security/              threat model
+│   ├── operations/            data lifecycle, secrets, releases, observability
+│   ├── testing/               evaluation-set specification
 │   └── benchmarks/
 ├── scripts/
 ├── AGENTS.md                  instructions for coding agents
