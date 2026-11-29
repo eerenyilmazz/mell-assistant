@@ -1,5 +1,7 @@
 # Contributing
 
+Mell is proprietary software; see [`LICENSE`](LICENSE). Contributions are accepted only from people who have the owner's written permission. Pull requests from others are closed without review. Issues that report problems in the design or documentation are welcome.
+
 Mell follows [agent-playbook](https://github.com/eerenyilmazz/agent-playbook). Its git, documentation and review rules apply in full; this file only adds what is specific to this repository.
 
 ## Workflow
@@ -14,13 +16,14 @@ Mell follows [agent-playbook](https://github.com/eerenyilmazz/agent-playbook). I
 
 ```bash
 npx --yes markdownlint-cli2@0.24.2 "**/*.md"
+python3 scripts/check-docs.py
 ```
 
 CI additionally checks links with lychee. Mermaid diagrams must parse with Mermaid 11; check them in the GitHub preview or with the Mermaid Live Editor before opening the PR.
 
 ## Changing the plan
 
-- `docs/PLAN.md` is versioned in its header (`Draft v0.N`). A content change bumps the version, updates the *Changes* line and adds a `CHANGELOG.md` entry.
+- `docs/PLAN.md` is versioned in its header (`Draft v0.N` or `v0.N.M`). A content change bumps the version, updates the *Changes* line and adds a `CHANGELOG.md` entry.
 - A change to a decision recorded in an ADR requires a new ADR that supersedes it.
 - The data model is edited in the table list, the ER diagram and the schema notes together.
 

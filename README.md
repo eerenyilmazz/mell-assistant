@@ -271,7 +271,7 @@ See [Non-Goals](docs/PLAN.md#42-non-goals-v01): microservices, model training, t
 
 ## License
 
-Not licensed yet. Until a license is added, all rights are reserved by the author.
+Copyright (c) 2026 Eren Yılmaz. All rights reserved. The source is publicly visible for evaluation only; see [`LICENSE`](LICENSE). To request permission to use any part of it, contact [@eerenyilmazz](https://github.com/eerenyilmazz).
 
 ---
 
