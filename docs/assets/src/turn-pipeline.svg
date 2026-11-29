@@ -1,47 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="t d">
   <title id="t">Mell turn pipeline</title>
-  <desc id="d">Seven stages for every input: intake, context, generate, policy, execute, respond, record. Tool proposals loop from generate through policy and execute back to generate; results return as untrusted data.</desc>
+  <desc id="d">Seven stages: intake, context, generate, policy, execute, respond, record. Tool results return to the model as untrusted data and taint the turn.</desc>
   <style>
-    .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-    .sans  { font-family: 'Instrument Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
-    .mono  { font-family: 'Geist Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace; }
-    .t1 { fill: #EEEAE2; } .t2 { fill: #A39E93; } .t3 { fill: #6E6A62; } .acc { fill: #FF5A1F; }
-    .n { font-size: 12px; letter-spacing: 1.4px; }
-    .h { font-size: 26px; }
-    .s { font-size: 13.5px; }
+    .s { font-family: 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+    .t1 { fill: #1F2328; } .t2 { fill: #59636E; } .t3 { fill: #818B98; }
+    .b { fill: #0969DA; } .g { fill: #1A7F37; } .r { fill: #CF222E; } .a { fill: #9A6700; }
+    .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w6 { font-weight: 600; }
   </style>
-  <rect width="1280" height="300" rx="14" fill="#111110"/>
-  <text x="48" y="48" class="mono t3" style="font-size:11px;letter-spacing:1.6px">ONE TURN = ONE INPUT</text>
-  <path d="M48 70H1232" stroke="#2A2825"/>
-
-  <!-- columns at x = 48 + i*172 -->
-  <g>
-    <text x="48"  y="104" class="mono t3 n">01</text><text x="48"  y="140" class="serif t1 h">Intake</text>
-    <text x="48"  y="166" class="sans t2 s">auth, correlation id,</text><text x="48" y="186" class="sans t2 s">idempotency key</text>
-
-    <text x="220" y="104" class="mono t3 n">02</text><text x="220" y="140" class="serif t1 h">Context</text>
-    <text x="220" y="166" class="sans t2 s">history, memory,</text><text x="220" y="186" class="sans t2 s">taint per block</text>
-
-    <text x="392" y="104" class="mono t3 n">03</text><text x="392" y="140" class="serif t1 h">Generate</text>
-    <text x="392" y="166" class="sans t2 s">model with allowed</text><text x="392" y="186" class="sans t2 s">tools, max 4 steps</text>
-
-    <text x="564" y="104" class="mono acc n">04</text><text x="564" y="140" class="serif t1 h">Policy</text>
-    <text x="564" y="166" class="sans t2 s">allow, deny or</text><text x="564" y="186" class="sans t2 s">bound approval</text>
-    <rect x="564" y="76" width="140" height="2" fill="#FF5A1F"/>
-
-    <text x="736" y="104" class="mono t3 n">05</text><text x="736" y="140" class="serif t1 h">Execute</text>
-    <text x="736" y="166" class="sans t2 s">tool call on the</text><text x="736" y="186" class="sans t2 s">target device</text>
-
-    <text x="908" y="104" class="mono t3 n">06</text><text x="908" y="140" class="serif t1 h">Respond</text>
-    <text x="908" y="166" class="sans t2 s">stream to the UI,</text><text x="908" y="186" class="sans t2 s">cancellable</text>
-
-    <text x="1080" y="104" class="mono t3 n">07</text><text x="1080" y="140" class="serif t1 h">Record</text>
-    <text x="1080" y="166" class="sans t2 s">messages, usage,</text><text x="1080" y="186" class="sans t2 s">audit, candidates</text>
-  </g>
-  <g stroke="#2A2825"><path d="M206 96V196M378 96V196M550 96V196M722 96V196M894 96V196M1066 96V196"/></g>
-
-  <!-- loop -->
-  <path d="M800 210V246H456V214" fill="none" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="5 5"/>
-  <path d="M451 220L456 212L461 220" fill="none" stroke="#FF5A1F" stroke-width="1.5"/>
-  <text x="628" y="272" text-anchor="middle" class="mono t2" style="font-size:12px">tool loop · results return as untrusted data and may taint the turn</text>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C959F"/></marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969DA"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="299" rx="8" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="48" y="48" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">TURN PIPELINE  ·  EVERY MESSAGE, SAME SEVEN STAGES</text>
+  <rect x="48" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="64" y="118" class="m b w5" font-size="12" text-anchor="start">1</text>
+  <text x="64" y="142" class="s t1 w6" font-size="16" text-anchor="start">Intake</text>
+  <text x="64" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">auth · idempotency</text>
+  <path d="M206 134H221" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="222" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="238" y="118" class="m b w5" font-size="12" text-anchor="start">2</text>
+  <text x="238" y="142" class="s t1 w6" font-size="16" text-anchor="start">Context</text>
+  <text x="238" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">memory · taint</text>
+  <path d="M380 134H395" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="396" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="412" y="118" class="m b w5" font-size="12" text-anchor="start">3</text>
+  <text x="412" y="142" class="s t1 w6" font-size="16" text-anchor="start">Generate</text>
+  <text x="412" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">model · tools</text>
+  <path d="M554 134H569" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="570" y="92" width="158" height="84" rx="6" fill="#DDF4FF" stroke="#0969DA" stroke-width="1"/>
+  <text x="586" y="118" class="m b w5" font-size="12" text-anchor="start">4</text>
+  <text x="586" y="142" class="s b w6" font-size="16" text-anchor="start">Policy</text>
+  <text x="586" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">class · approval</text>
+  <path d="M728 134H743" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="744" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="760" y="118" class="m b w5" font-size="12" text-anchor="start">5</text>
+  <text x="760" y="142" class="s t1 w6" font-size="16" text-anchor="start">Execute</text>
+  <text x="760" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">bound MCP call</text>
+  <path d="M902 134H917" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="918" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="934" y="118" class="m b w5" font-size="12" text-anchor="start">6</text>
+  <text x="934" y="142" class="s t1 w6" font-size="16" text-anchor="start">Respond</text>
+  <text x="934" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">SSE stream</text>
+  <path d="M1076 134H1091" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="1092" y="92" width="158" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="1108" y="118" class="m b w5" font-size="12" text-anchor="start">7</text>
+  <text x="1108" y="142" class="s t1 w6" font-size="16" text-anchor="start">Record</text>
+  <text x="1108" y="162" class="m t2 w4" font-size="10.5" text-anchor="start">activity log</text>
+  <path d="M823.0 176V216H475.0V178" fill="none" stroke="#8C959F" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+  <text x="649.0" y="236" class="s t2 w4" font-size="13" text-anchor="middle">tool result returns as untrusted data and taints the turn</text>
+  <text x="48" y="272" class="s t2 w4" font-size="13" text-anchor="start">The model decides what to say; code decides what is allowed to happen. From Phase 4, multi-step requests use a frozen plan.</text>
 </svg>

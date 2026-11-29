@@ -1,43 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="t d">
-  <title id="t">Three principles of Mell</title>
-  <desc id="d">Governed memory: every fact has a source and a state, nothing changes silently. Permission-gated actions: the model proposes, deterministic code decides. Local and Turkish-first: local models, chosen by Turkish evaluation; cloud is opt-in.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" role="img" aria-labelledby="t d">
+  <title id="t">Mell design principles</title>
+  <desc id="d">Three principles: governed memory, permission first, local and measured.</desc>
   <style>
-    .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-    .sans  { font-family: 'Instrument Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
-    .mono  { font-family: 'Geist Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace; }
-    .t1 { fill: #EEEAE2; } .t2 { fill: #A39E93; } .t3 { fill: #6E6A62; } .acc { fill: #FF5A1F; }
+    .s { font-family: 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+    .t1 { fill: #1F2328; } .t2 { fill: #59636E; } .t3 { fill: #818B98; }
+    .b { fill: #0969DA; } .g { fill: #1A7F37; } .r { fill: #CF222E; } .a { fill: #9A6700; }
+    .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w6 { font-weight: 600; }
   </style>
-  <rect width="1280" height="300" rx="14" fill="#111110"/>
-  <path d="M427 40V260M853 40V260" stroke="#2A2825"/>
-
-  <g transform="translate(48 0)">
-    <text x="0" y="62" class="mono acc" style="font-size:12px;letter-spacing:1.6px">01 · MEMORY</text>
-    <text x="0" y="112" class="serif t1" style="font-size:38px">Governed memory</text>
-    <g class="sans t2" style="font-size:16px">
-      <text x="0" y="152">Every fact keeps its source and state.</text>
-      <text x="0" y="178">Scoped spaces; nothing is overwritten</text>
-      <text x="0" y="200">or forgotten silently.</text>
-      <text x="0" y="226">Inspect, export or delete all of it.</text>
-    </g>
-  </g>
-  <g transform="translate(475 0)">
-    <text x="0" y="62" class="mono acc" style="font-size:12px;letter-spacing:1.6px">02 · ACTIONS</text>
-    <text x="0" y="112" class="serif t1" style="font-size:38px">Permission first</text>
-    <g class="sans t2" style="font-size:16px">
-      <text x="0" y="152">The model proposes; code decides.</text>
-      <text x="0" y="178">Untrusted content limits what a turn</text>
-      <text x="0" y="200">may do. Approvals bind to exact targets.</text>
-      <text x="0" y="226">Every step lands in an audit log.</text>
-    </g>
-  </g>
-  <g transform="translate(901 0)">
-    <text x="0" y="62" class="mono acc" style="font-size:12px;letter-spacing:1.6px">03 · LOCAL</text>
-    <text x="0" y="112" class="serif t1" style="font-size:38px">Yours, in Turkish</text>
-    <g class="sans t2" style="font-size:16px">
-      <text x="0" y="152">Local models on your own GPU,</text>
-      <text x="0" y="174">chosen by Turkish evaluation sets.</text>
-      <text x="0" y="200">Cloud is opt-in, filtered and capped.</text>
-      <text x="0" y="226">Ask for anything; capabilities grow.</text>
-    </g>
-  </g>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C959F"/></marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969DA"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="329" rx="8" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="48" y="48" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">DESIGN PRINCIPLES</text>
+  <rect x="48.0" y="68" width="378.6666666666667" height="230" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="72.0" y="106" class="m b w5" font-size="13" text-anchor="start">01</text>
+  <text x="72.0" y="140" class="s t1 w6" font-size="22" text-anchor="start">Governed memory</text>
+  <text x="72.0" y="178" class="s t2 w4" font-size="15" text-anchor="start">Every fact has a source, a scope</text>
+  <text x="72.0" y="202" class="s t2 w4" font-size="15" text-anchor="start">and a revision history.</text>
+  <text x="72.0" y="226" class="s t2 w4" font-size="15" text-anchor="start">View, edit, export and truly delete.</text>
+  <path d="M72.0 262H402.6666666666667" stroke="#D1D9E0"/>
+  <text x="72.0" y="284" class="m t3 w4" font-size="12" text-anchor="start">ADR 0005 · 0025</text>
+  <rect x="450.6666666666667" y="68" width="378.6666666666667" height="230" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="474.6666666666667" y="106" class="m b w5" font-size="13" text-anchor="start">02</text>
+  <text x="474.6666666666667" y="140" class="s t1 w6" font-size="22" text-anchor="start">Permission first</text>
+  <text x="474.6666666666667" y="178" class="s t2 w4" font-size="15" text-anchor="start">The model proposes; code decides.</text>
+  <text x="474.6666666666667" y="202" class="s t2 w4" font-size="15" text-anchor="start">Taint, frozen plans and bound</text>
+  <text x="474.6666666666667" y="226" class="s t2 w4" font-size="15" text-anchor="start">approvals live outside the model.</text>
+  <path d="M474.6666666666667 262H805.3333333333334" stroke="#D1D9E0"/>
+  <text x="474.6666666666667" y="284" class="m t3 w4" font-size="12" text-anchor="start">ADR 0004 · 0010 · 0023</text>
+  <rect x="853.3333333333334" y="68" width="378.6666666666667" height="230" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="877.3333333333334" y="106" class="m b w5" font-size="13" text-anchor="start">03</text>
+  <text x="877.3333333333334" y="140" class="s t1 w6" font-size="22" text-anchor="start">Local and measured</text>
+  <text x="877.3333333333334" y="178" class="s t2 w4" font-size="15" text-anchor="start">Local models by default; any cloud</text>
+  <text x="877.3333333333334" y="202" class="s t2 w4" font-size="15" text-anchor="start">model only within its data tier.</text>
+  <text x="877.3333333333334" y="226" class="s t2 w4" font-size="15" text-anchor="start">Chosen on Turkish evaluation sets.</text>
+  <path d="M877.3333333333334 262H1208.0" stroke="#D1D9E0"/>
+  <text x="877.3333333333334" y="284" class="m t3 w4" font-size="12" text-anchor="start">ADR 0006 · 0022</text>
 </svg>

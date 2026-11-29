@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- README graphics redesigned in a formal technical style (light neutral surfaces, one blue accent, IBM Plex Sans and Mono) with English-only text; README examples in English. Plan v0.8.5: UI design tokens updated to match (16).
 - Plan v0.8.4 (editorial): product name written as "Mell" in the plan, threat model, glossary, docs index, CONTRIBUTING and SECURITY; Windows path in the Activity sketch replaced; sketch alignment fixed. Accepted ADRs 0001–0005 and 0012 keep their original wording because accepted ADRs are immutable.
 - Plan v0.8.3: validation spikes S1–S9 (`docs/testing/spikes.md`), Phase 0–2 work breakdown with phase-entry review (`docs/delivery/work-breakdown.md`), engineering rules 9–10, OD-9/OD-10/OD-13 moved to Phase 0 spikes; `scripts/check-docs.py` added to CI.
 - Plan v0.8.2: API conventions (`docs/api/conventions.md`) and user journeys (`docs/product/user-journeys.md`); non-CRUD endpoints become sub-resources: `turns/{id}/cancellation`, `approvals/{id}/decision`, `tools/{id}/definition-approval`, `recipes/{id}/runs`.

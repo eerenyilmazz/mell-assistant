@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Mell — remembers responsibly, acts only with permission" width="100%">
+  <img src="docs/assets/banner.svg" alt="Mell, personal AI assistant: remembers responsibly, acts only with permission. Every request passes the Permission Engine before an action runs." width="100%">
 </p>
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.4-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.4"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.5-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.5"></a>
   <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="docs/security/threat-model.md"><img src="https://img.shields.io/badge/threat_model-STRIDE_%C2%B7_OWASP_Agentic-EEEAE2?style=flat-square&labelColor=111110" alt="Threat model: STRIDE and OWASP Agentic Top 10"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
@@ -40,7 +40,7 @@
 
 ## Overview
 
-Mell is a personal assistant that runs on your own Linux machine. You talk to it in Turkish or English; it remembers what you ask it to remember, works with your apps, files, sites and code, and asks before it does anything that matters.
+Mell is a personal assistant that runs on your own Linux machine. You talk to it in Turkish or English. It remembers what you ask it to remember, works with your apps, files, sites and code, and asks before it does anything that matters.
 
 Most assistants either forget everything or remember things nobody asked for. Agents that can touch files tend to trust whatever text they read. Mell takes the opposite defaults:
 
@@ -48,17 +48,17 @@ Most assistants either forget everything or remember things nobody asked for. Ag
 | --- | --- |
 | **Governed memory** | Every fact has a source, a confirmation state, a scope and a revision history. You can see, edit, export and truly delete it. |
 | **Permission first** | The model proposes; code decides. Policy, taint tracking and approvals live outside the model and cannot be talked around. |
-| **Local and Turkish-first** | Local models by default; any cloud model only within a data tier you set. Models are chosen on Turkish evaluation sets, not on English benchmarks. |
+| **Local and measured** | Local models by default; any cloud model only within a data tier you set. Models are chosen on Turkish evaluation sets, not on English benchmarks. |
 | **Everything recorded** | Every tool call, approval and memory change is in a content-free activity log you can read. |
 
 <p align="center">
-  <img src="docs/assets/features.svg" alt="Three principles: governed memory, permission first, local and Turkish-first" width="100%">
+  <img src="docs/assets/features.svg" alt="Design principles: governed memory, permission first, local and measured" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/assets/ui-preview.svg" alt="Concept of the Mell command surface: an editorial thread with tool receipts, a delete blocked by policy and an approval bound to launching IntelliJ IDEA; a context column with memory in use, system, devices and safeguards; a command bar in listening state" width="100%">
+  <img src="docs/assets/ui-preview.svg" alt="Concept of the Mell interface: a thread with tool receipts, a delete blocked by policy and an approval bound to launching IntelliJ IDEA; a context column with memory in use, system status and safeguards" width="100%">
   <br>
-  <sub><i>Concept of the command surface: what you asked, what Mell did, and the one decision it needs from you.</i></sub>
+  <sub><i>Interface concept: what you asked, what Mell did, and the one decision it needs from you.</i></sub>
 </p>
 
 ## Capabilities
@@ -79,19 +79,19 @@ Mell is an **orchestrator**. It plans a request, checks every step against polic
 
 ### Ask for anything
 
-| You say | Mell does | Policy |
+| You say (in Turkish or English) | Mell does | Policy |
 | --- | --- | --- |
-| "Spotify'dan biraz lo-fi aç" | Starts playback through the media pack | Control, automatic once you allow the pack |
-| "IntelliJ'de Mell projesini aç" | Launches the IDE with the project | Launch |
-| "Sesi yarıya indir" | Sets system volume | Control |
-| "Şu sayfaya gir, maddeyi açıkla, sonra ~/work/api'de düzelt" | Shows a frozen task plan, reads the page through a tool-less reader, explains it, then hands the fix to a coding agent and returns a diff | Launch · Read · Delegate (approved) |
-| "Her sabah 9'da CI ve PR durumunu Telegram'dan yaz" | Schedules a background check that only reports | Read; background runs cannot act |
-| "İndirilenler'deki eski PDF'leri sil" | Lists the files, then stops: deleting after reading untrusted file names needs a clean, approved turn | Destructive |
+| "Play some lo-fi on Spotify." | Starts playback through the media pack | Control, automatic once you allow the pack |
+| "Open the Mell project in IntelliJ." | Launches the IDE with the project | Launch |
+| "Set the volume to half." | Sets system volume | Control |
+| "Open this ticket, explain it, then fix it in ~/work/api." | Shows a frozen task plan, reads the page through a tool-less reader, explains it, then hands the fix to a coding agent and returns a diff | Launch · Read · Delegate (approved) |
+| "Every morning at 9, send me the CI and pull request status on Telegram." | Schedules a background check that only reports | Read; background runs cannot act |
+| "Delete the old PDFs in Downloads." | Lists the files, then stops: deleting after reading untrusted file names needs a clean, approved turn | Destructive |
 
 ## Architecture
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" alt="Architecture: one Linux host with UI, NestJS backend, Ollama, PostgreSQL and a device MCP server over stdio; optional cloud model" width="100%">
+  <img src="docs/assets/architecture.svg" alt="Architecture: one Linux host with the UI, the NestJS backend and its modules, Ollama, PostgreSQL, device and browser MCP servers and a sandboxed coding agent; cloud model providers, Telegram and coding-agent providers are external and opt-in" width="100%">
 </p>
 
 | Decision | In practice |
@@ -144,7 +144,7 @@ sequenceDiagram
 An agent that combines private data, untrusted content and a way to send data out can be turned against its user. Mell is designed so that a prompt injection, at worst, produces a wrong answer, never a harmful action.
 
 <p align="center">
-  <img src="docs/assets/security-model.svg" alt="Lethal trifecta with external communication blocked while a turn is tainted, and six defence layers" width="100%">
+  <img src="docs/assets/security-model.svg" alt="Lethal trifecta with external communication removed while a turn is tainted, and eight defence layers" width="100%">
 </p>
 
 | Layer | Control | Reference |
