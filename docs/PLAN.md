@@ -6,7 +6,7 @@
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
-| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
+| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
 | Changes v0.6  | Open-ended capabilities: capability packs, catalog and Control action class (9.8, 9.2, ADR 0012); phases 3–4 re-scoped; `capabilities` table |
 | Changes v0.5.3 | UI design direction: calm command surface with an editorial thread and context column; design tokens; anti-patterns to avoid (16, 16.6) |
@@ -49,6 +49,9 @@ Before fixing the architecture, comparable projects and their documented failure
 | Project / source | What it is | Lesson | Decision in this plan |
 | --- | --- | --- | --- |
 | OpenClaw (formerly Clawdbot / Moltbot) | Self-hosted, always-on personal assistant with persistent memory, shell access and a third-party skill marketplace | Security researchers documented malicious marketplace skills performing data exfiltration and prompt injection, internet-exposed instances, poor secret handling, a flaw letting malicious websites hijack the local agent, and unexpectedly high model bills. Persistent memory combined with autonomy was singled out as an amplifier of risk. | No third-party skills/servers in v0.x (Sec. 9.6); localhost backend requires authentication and origin checks (Sec. 12); spend cap (Sec. 12); memory treated as a security boundary (Sec. 10.6) |
+| Google DeepMind, CaMeL (2025) | Defence that separates control flow from data flow and tracks capabilities per value | Untrusted data must not change what the agent does; per-value provenance stops exfiltration | Plan-then-execute, quarantined reader, provenance labels (9.11, ADR 0023) |
+| "Design Patterns for Securing LLM Agents against Prompt Injections" (2025) | Six patterns, among them plan-then-execute, dual LLM and context minimisation | Provable resistance comes from constraining the agent, not from detection | Same as above (9.11) |
+| Meta, Agents Rule of Two (2025) | At most two of: untrusted input, private data, state change or external communication per session, otherwise human approval | Adds state change to the trifecta | Rule of Two mapping per component (9.11); approvals designed against fatigue (9.12) |
 | Simon Willison, "lethal trifecta" | Threat model for agents | An agent that combines access to private data, exposure to untrusted content and the ability to communicate externally can be made to exfiltrate data by prompt injection; the reliable mitigation is to remove one of the three legs, not to rely on guardrails. | Trifecta rule enforced by the permission engine (Sec. 9.3); no external-communication tools before Phase 6 |
 | MCP security research (2025–2026) | Academic and vendor analyses of MCP clients and servers | Tool poisoning — malicious instructions hidden in tool metadata — was found to be the most prevalent client-side MCP vulnerability; most tested clients validated tool definitions insufficiently. Tool definitions can also change after approval ("rug pull"). | First-party MCP servers only; tool definitions pinned by hash and re-approved on change; full tool descriptions visible in UI (Sec. 9.6) |
 | Exposed Ollama instances | Internet-wide scans (Cisco Talos, SentinelLABS/Censys, Rapid7) | Ollama binds to localhost by default, yet scans in 2025–2026 found from ~1,100 up to ~175,000 reachable hosts, many of them abused by third parties. Exposure typically comes from a single bind-address change. | Ollama never bound to a non-loopback interface; cross-device access only via backend over private network; startup self-check (Sec. 12) |
@@ -244,7 +247,7 @@ flowchart LR
 | 6 Respond | Stream tokens and tool events over SSE | Yes | Voice output (Phase 5) |
 | 7 Record | Persist messages, usage, activity; propose memory candidates (Phase 4) | Yes | Candidate extraction |
 
-Intent classification and multi-step planning are **not** separate stages in v0.1; the model does both within stage 3 under the policy of stage 4. A dedicated planner is reconsidered in Phase 6 only if single-model turns prove insufficient on the evaluation set.
+Intent classification and multi-step planning are **not** separate stages in v0.1; the model does both within stage 3 under the policy of stage 4, and v0.1 tools are read-only. From Phase 4, multi-step requests use a separate planner and a quarantined reader (plan-then-execute, 9.11), so untrusted tool results no longer return to the model that chooses tools.
 
 ### 6.5.1 Chat Request Flow (v0.1)
 
@@ -385,7 +388,7 @@ Mell is an **orchestrator** (ADR 0014). It understands the request, splits it in
 | Coding agent: Claude Code (Agent SDK) or Codex (`codex exec`) | Change code in a repository | **Delegate** |
 | Recipe (9.10) | A pinned, repeatable workflow | Classes of its blocks |
 
-**Task plan.** A request that needs more than one tool produces a task plan before anything runs. A task plan is an ordered list of steps, each with its executor, action class, inputs and expected output. The plan is shown in the thread. Each step is approved or allowed on its own terms, and the plan's taint is the union of its steps so far. A plan has a step limit and the turn's cancellation applies to every step.
+**Task plan.** A request that needs more than one tool produces a task plan before anything runs. The plan is built only from trusted input and frozen before execution; content read during the plan goes to a quarantined reader, never back to the planner (9.11). A task plan is an ordered list of steps, each with its executor, action class, inputs and expected output. The plan is shown in the thread. Each step is approved or allowed on its own terms, and the plan's taint is the union of its steps so far. A plan has a step limit and the turn's cancellation applies to every step.
 
 **Delegation.** A coding step is sent through `CodingAgentPort` to a coding agent. The agent runs isolated:
 
@@ -898,6 +901,50 @@ Rules:
 - A recipe never changes silently. A repaired block is a new version that needs approval.
 - Parameters are typed. A value taken from tainted content cannot feed an External or Destructive block.
 - The run approval lists every External block with its bound values (9.4).
+
+### 9.11 Plan Integrity, Provenance and the Quarantined Reader
+
+From Phase 4, task plans follow **plan-then-execute** (ADR 0023). The planner sees only trusted input: the user's messages, confirmed memory, structured-only results and tool schemas. The plan is frozen and hashed before execution, and untrusted content never reaches the planner.
+
+| Rule | Detail |
+| --- | --- |
+| Provenance per value | Every value the executor handles is `trusted` or `untrusted(source)`; the label travels with the value into approvals and the audit log |
+| Quarantined reader | A model call with no tools, memory or history reads untrusted content for one step and returns output that matches the step's Zod schema; its output stays `untrusted` |
+| Untrusted values may | Be shown to the user; go to another quarantined read; become Delegate task text in isolated mode, shown on the approval |
+| Untrusted values may not | Choose a tool; add, remove or reorder steps; fill a parameter of an External, Destructive, Financial or free-text Control call |
+| Re-planning | A new plan built from typed fields only (enums, numbers, booleans), shown as a diff against the old plan, and run only after approval |
+| Turn taint | Unchanged (9.3); provenance adds stricter checks and never relaxes one |
+
+```mermaid
+flowchart LR
+    U["User request<br/>(trusted)"] --> P["Planner<br/>no untrusted input"]
+    P --> PL["Frozen plan<br/>hash + approval"]
+    PL --> EX["Executor (code)<br/>provenance labels"]
+    EX -->|"fetch"| SRC["Page, file, ticket<br/>(untrusted)"]
+    SRC --> Q["Quarantined reader<br/>no tools, no memory"]
+    Q -->|"schema-checked,<br/>labelled untrusted"| EX
+    EX -->|"display"| OUT["User"]
+    EX -.->|"typed fields only"| RP["Re-plan proposal<br/>needs approval"]
+    RP -.-> P
+```
+
+**Rule of Two** (Meta, 2025):
+
+| Component | Untrusted input | Private data | State change / external |
+| --- | --- | --- | --- |
+| Planner | No | Yes | Proposes only |
+| Quarantined reader | Yes | No | No |
+| Executor in a tainted plan | As labelled data | Yes | Only with live human approval |
+
+### 9.12 Approval Design
+
+Approvals stay meaningful only if they are rare for risky actions and distinct in form (ADR 0024).
+
+- **Ask less.** Inside a frozen plan, Read, pre-approved Launch and structured Control run without approval. Write and Delegate steps of one plan share one approval that lists each of them. External, Destructive and Financial steps always get their own approval.
+- **Built by code.** The dialog is generated from the binding (9.4), never from model text. It shows the class, the exact targets, the provenance of each argument, any data leaving the machine and its recipient, and the taint source.
+- **Friction scales with risk.** Destructive and Financial approvals need hold-to-confirm or typed confirmation and are possible only on the host. Delegate approvals show the full task text. Each class has its own colour and layout.
+- **Fail safe.** Timeout means deny. There is no permanent "always allow" for External, Destructive, Financial or Delegate.
+- **Measured locally.** Mell counts approvals per day, records the share approved and the time to decide. If many risky approvals are decided in under two seconds, Mell notes it once and suggests narrowing pre-approvals instead.
 
 ## 10. Memory Design
 
@@ -1497,13 +1544,13 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 
 - Capability packs: media (Spotify, YouTube, OS media controls), web, developer; per-turn tool selection (9.8).
 - Browser pack with dedicated profile and site allow-list: open, read and same-origin navigation (9.9). Interactive tools (External) follow in Phase 6.
-- Orchestrator task plans; Delegate class; `CodingAgentPort` with Claude Agent SDK and Codex adapters; worktree and sandbox (6.10, OD-9, OD-10). The user commits and pushes the reviewed diff; push and pull request as External steps follow in Phase 6.
+- Orchestrator task plans with plan-then-execute, quarantined reader and provenance labels (9.11); approval design (9.12); Delegate class; `CodingAgentPort` with Claude Agent SDK and Codex adapters; worktree and sandbox (6.10, OD-9, OD-10). The user commits and pushes the reviewed diff; push and pull request as External steps follow in Phase 6.
 - `work` profile enabled with its policies (6.11, OD-11).
 - Automatic candidate extraction with review queue; episodic and procedural memory.
 - Rule-based routing; optional additional local models after benchmarking.
 - Write-class tools with approval.
 
-**Exit:** "play music on Spotify" and "open this YouTube video" work end to end; "open this page, explain it, fix it in this repo" produces a task plan, an explanation and a diff on a new branch; a delegated agent cannot push or read outside its worktree (verified); a tainted plan runs the agent in isolated mode; nothing is retrieved across profiles; free text from a tainted turn never reaches a third party; tool-call reliability stays above the 7.4 threshold with all packs installed; candidates never used before confirmation; routing decisions logged and overridable; memory thresholds still met.
+**Exit:** "play music on Spotify" and "open this YouTube video" work end to end; "open this page, explain it, fix it in this repo" produces a task plan, an explanation and a diff on a new branch; a delegated agent cannot push or read outside its worktree (verified); a tainted plan runs the agent in isolated mode; content read during a plan never reaches the planner and cannot add steps (prompt-injection corpus); nothing is retrieved across profiles; free text from a tainted turn never reaches a third party; tool-call reliability stays above the 7.4 threshold with all packs installed; candidates never used before confirmation; routing decisions logged and overridable; memory thresholds still met.
 
 ### Phase 5 — Voice
 
@@ -1710,6 +1757,8 @@ Rules:
 | R-22 | Employer code or tickets processed against company policy | Medium | Employer allows use without commits (OD-11); `work` profile enforces no commits and per-repository consent (ADR 0021) |
 | R-23 | Delegation and browser features grow the scope before the core is done | High | Phase 2 gate; delegation and browser only from Phase 4 |
 | R-24 | A provider is given the wrong data tier and receives private context | Medium | Tier set by the user with a checked date; `unknown` treated as `may-train`; tier enforced in code, not prompts (7.6) |
+| R-25 | Injected content changes the plan or chooses tools | High | Frozen plans from trusted input; quarantined reader; provenance labels (9.11) |
+| R-26 | Approval fatigue turns approvals into a formality | High | Fewer, clearer, risk-scaled approvals; fail-safe defaults; local metrics (9.12) |
 
 ## 18. Open Decisions
 
@@ -1813,6 +1862,8 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0020](adr/0020-kubuntu-lts-plasma-wayland.md) | Kubuntu 26.04 LTS with Plasma on Wayland |
 | [0021](adr/0021-no-commits-in-work-profile.md) | No commits by Mell in the work profile |
 | [0022](adr/0022-multi-provider-models-with-data-tiers.md) | Every provider, free and paid, behind data-policy tiers |
+| [0023](adr/0023-plan-then-execute-and-quarantined-reader.md) | Plan-then-execute with a quarantined reader |
+| [0024](adr/0024-approval-design-against-fatigue.md) | Approval design against approval fatigue |
 
 ## Appendix A. References
 

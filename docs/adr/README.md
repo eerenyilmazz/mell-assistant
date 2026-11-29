@@ -33,3 +33,5 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0020 | [Kubuntu 26.04 LTS with Plasma on Wayland](0020-kubuntu-lts-plasma-wayland.md) | accepted |
 | 0021 | [No commits by Mell in the work profile](0021-no-commits-in-work-profile.md) | accepted |
 | 0022 | [Every provider, free and paid, behind data-policy tiers](0022-multi-provider-models-with-data-tiers.md) | accepted |
+| 0023 | [Plan-then-execute with a quarantined reader](0023-plan-then-execute-and-quarantined-reader.md) | accepted |
+| 0024 | [Approval design against approval fatigue](0024-approval-design-against-fatigue.md) | accepted |

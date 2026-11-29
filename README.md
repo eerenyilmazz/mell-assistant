@@ -5,7 +5,7 @@
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-22_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="22 decision records"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-24_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="24 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -118,7 +118,7 @@ Every message goes through the same seven deterministic stages. The model decide
 
 ## Security model
 
-Mell holds personal data and can act on your machines, so security is part of the core design. The key idea: an agent with private data, untrusted content and a way to send data out can be turned against its user — so Mell removes the third capability whenever untrusted content is in play.
+Mell holds personal data and can act on your machines, so security is part of the core design. The key idea: an agent with private data, untrusted content and a way to send data out can be turned against its user — so Mell removes the third capability whenever untrusted content is in play. For multi-step tasks it also freezes the plan before reading anything untrusted, and a separate tool-less model reads pages and files, so injected text cannot add steps ([plan 9.11](docs/PLAN.md#911-plan-integrity-provenance-and-the-quarantined-reader)).
 
 <p align="center">
   <img src="docs/assets/security-model.svg" alt="Lethal trifecta with external communication blocked while a turn is tainted, and six defence layers" width="100%">

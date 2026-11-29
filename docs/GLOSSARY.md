@@ -21,9 +21,13 @@ Terms as used in MELL's documentation. Plan sections are in parentheses.
 | **MCP** | Model Context Protocol; the standard protocol MELL uses between the backend and device tool servers (6.3). |
 | **Permission Engine** | Deterministic code that decides whether a proposed tool call is allowed, denied or needs approval; the model never decides (9.1). |
 | **Pinned tool definition** | A tool's name, description and schema approved by the user and stored with a hash; a changed hash disables the tool (9.6). |
+| **Plan-then-execute** | Pattern where the plan is built only from trusted input and frozen before execution, so content read later cannot change it (9.11). |
 | **Profile** | Top-level isolation such as `personal` or `work`, owning conversations, memory scopes, packs, sites, repositories and cloud, delegation and channel policies (6.11). |
+| **Provenance label** | Per-value marker, `trusted` or `untrusted(source)`, that decides where a value may flow (9.11). |
+| **Quarantined reader** | A model call with no tools, memory or history that reads untrusted content for one plan step and returns schema-checked, untrusted output (9.11). |
 | **Recipe** | A reviewed, pinned, parameterised workflow stored as data and replayed deterministically, with AI blocks where judgement is needed (9.10). |
 | **Resolved scope** | The concrete targets of an action as shown to the user, for example absolute paths with size and modification time (9.4). |
+| **Rule of Two** | Meta's guideline that an agent session should have at most two of untrusted input, private data and state change or external communication, otherwise a human approves (9.11). |
 | **Scope (memory)** | A user-defined memory space such as a project; retrieval uses the active scope plus `global` (10.2). |
 | **Structured-only tool** | A tool whose outputs are all typed values produced by first-party code; its results do not taint a turn (9.3). |
 | **Superseded (memory)** | A memory entry replaced by a newer one; kept for history and never injected as current (10.4). |
