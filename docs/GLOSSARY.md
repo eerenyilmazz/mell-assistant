@@ -1,6 +1,6 @@
 # Glossary
 
-Terms as used in MELL's documentation. Plan sections are in parentheses.
+Terms as used in Mell's documentation. Plan sections are in parentheses.
 
 | Term | Meaning |
 | --- | --- |
@@ -18,7 +18,7 @@ Terms as used in MELL's documentation. Plan sections are in parentheses.
 | **Hybrid retrieval** | Memory search that combines vector similarity and full-text search, fused by reciprocal rank fusion, after metadata filtering (10.9). |
 | **Isolated mode** | How a delegated agent runs in a tainted turn: no web or network tools besides its model API, task text exactly as approved (6.10). |
 | **Lethal trifecta** | The combination of access to private data, exposure to untrusted content and the ability to communicate externally, which enables data exfiltration through prompt injection (3.1). |
-| **MCP** | Model Context Protocol; the standard protocol MELL uses between the backend and device tool servers (6.3). |
+| **MCP** | Model Context Protocol; the standard protocol Mell uses between the backend and device tool servers (6.3). |
 | **Permission Engine** | Deterministic code that decides whether a proposed tool call is allowed, denied or needs approval; the model never decides (9.1). |
 | **Pinned tool definition** | A tool's name, description and schema approved by the user and stored with a hash; a changed hash disables the tool (9.6). |
 | **Plan-then-execute** | Pattern where the plan is built only from trusted input and frozen before execution, so content read later cannot change it (9.11). |
@@ -36,4 +36,4 @@ Terms as used in MELL's documentation. Plan sections are in parentheses.
 | **Tool poisoning** | Malicious instructions hidden in a tool's metadata, such as its description (3.1). |
 | **TTFT** | Time to first token: delay between sending a request to a model and receiving its first output token (7.2). |
 | **Turn pipeline** | The seven fixed stages every turn passes through: intake, context build, generate, policy, execute, respond, record (6.5). |
-| **Turn** | One user input and everything MELL does in response; the unit of correlation, taint, cancellation and audit (6.5). |
+| **Turn** | One user input and everything Mell does in response; the unit of correlation, taint, cancellation and audit (6.5). |

@@ -1,10 +1,10 @@
 # Documentation
 
-Index of MELL's documentation, organised by what the reader needs ([Diátaxis](https://diataxis.fr/)): learn, do a task, look up a fact, or understand why.
+Index of Mell's documentation, organised by what the reader needs ([Diátaxis](https://diataxis.fr/)): learn, do a task, look up a fact, or understand why.
 
 | Need | Type | Documents |
 | --- | --- | --- |
-| Understand what MELL is and why it is designed this way | Explanation | [`PLAN.md`](PLAN.md) — scope, prior art, architecture, security model, memory design, phases |
+| Understand what Mell is and why it is designed this way | Explanation | [`PLAN.md`](PLAN.md) — scope, prior art, architecture, security model, memory design, phases |
 | Look up a decision and its rationale | Reference | [`adr/`](adr/) — Architecture Decision Records |
 | Look up a term | Reference | [`GLOSSARY.md`](GLOSSARY.md) |
 | Understand how Mell is operated: data lifecycle, secrets, releases, observability | Explanation | [`operations/`](operations/README.md) |
@@ -17,7 +17,7 @@ Index of MELL's documentation, organised by what the reader needs ([Diátaxis](h
 | Contribute a change | How-to | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Work in the repo as a coding agent | How-to | [`../AGENTS.md`](../AGENTS.md) |
 | Report a vulnerability | How-to | [`../SECURITY.md`](../SECURITY.md) |
-| Run MELL locally | Tutorial | Added in Phase 0 |
+| Run Mell locally | Tutorial | Added in Phase 0 |
 
 ## Planned documents
 

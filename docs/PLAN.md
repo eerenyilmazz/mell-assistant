@@ -1,11 +1,12 @@
-# MELL — Project Plan
+# Mell — Project Plan
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8.3 — for review                            |
+| Status        | Draft v0.8.4 — for review                            |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.8.4 | Editorial: product name written as "Mell" throughout; UI sketch path and alignment fixed |
 | Changes v0.8.3 | Validation spikes S1–S9 at the start of Phase 0; work breakdown for Phases 0–2 with a phase-entry review rule; documentation consistency check in CI (19) |
 | Changes v0.8.2 | API conventions (errors, pagination, idempotency, SSE event catalogue) and user journeys added; non-CRUD endpoints become sub-resources (13.2) |
 | Changes v0.8.1 | Repository layout (20) aligned with the evaluation sets and the operations and testing documents; README rewritten |
@@ -21,9 +22,9 @@
 
 ## 1. Purpose
 
-This document defines the scope, architecture, delivery phases and engineering rules for **MELL**, a personal AI assistant platform. It is the single reference for what will be built, in what order, what is explicitly out of scope, and why.
+This document defines the scope, architecture, delivery phases and engineering rules for **Mell**, a personal AI assistant platform. It is the single reference for what will be built, in what order, what is explicitly out of scope, and why.
 
-MELL is not intended to be a voice-enabled chatbot. The long-term goal is a personal assistant that:
+Mell is not intended to be a voice-enabled chatbot. The long-term goal is a personal assistant that:
 
 - maintains a persistent, user-controlled memory with provenance;
 - selects among local and cloud language models per task;
@@ -34,7 +35,7 @@ The guiding principle is **a small, reliable, secure core first**. Voice, multi-
 
 ## 2. Positioning
 
-Mature open-source chat front ends for local models already exist (see Section 3.1). Re-implementing a general chat UI is therefore not where MELL adds value. MELL's differentiators are:
+Mature open-source chat front ends for local models already exist (see Section 3.1). Re-implementing a general chat UI is therefore not where Mell adds value. Mell's differentiators are:
 
 1. **Governed memory** — every fact has a source, a confirmation state, a validity window and a scope; the user can inspect, export and delete all of it.
 2. **Permissioned device actions** — actions on the user's machines are decided by a deterministic policy engine outside the model, with full audit.
@@ -65,7 +66,7 @@ Before fixing the architecture, comparable projects and their documented failure
 | Mycroft AI → OpenVoiceOS | Open-source voice assistant company, shut down in 2023 | Ran out of funds and was damaged by patent litigation; the community fork survived. Building a full voice stack is expensive even for a funded team. | Voice assembled from existing components; no custom hardware; deferred to Phase 5 (Sec. 11) |
 | openWakeWord, Home Assistant, Porcupine | Wake-word engines | openWakeWord's standard training pipeline is English-oriented; non-English wake words require extra effort and still produce false activations. Turkish is not among Porcupine's published languages. | Push-to-talk / hotkey first; Turkish wake word is a separate, late, measured experiment (Sec. 11) |
 | Voice agent latency guides (Twilio, ElevenLabs, NVIDIA) | Production voice-agent benchmarks | Sub-second end-to-end latency is the common target; the budget is dominated by end-of-utterance detection and LLM time-to-first-token. | Explicit latency budget and per-stage tracing in Phase 5 (Sec. 11.2) |
-| Open WebUI, LibreChat | Self-hosted chat front ends | Both are mature, actively maintained, work with Ollama and support tools/MCP. | Chat UI kept minimal; MELL does not compete on chat UX (Sec. 2) |
+| Open WebUI, LibreChat | Self-hosted chat front ends | Both are mature, actively maintained, work with Ollama and support tools/MCP. | Chat UI kept minimal; Mell does not compete on chat UX (Sec. 2) |
 | Turkish embedding research (TR-MTEB, TurkColBERT, TurkEmbed) | Turkish retrieval benchmarks and models | Turkish-specific and Turkish-adapted encoders exist and are benchmarked separately from English-centric models. | Embedding chosen by a Turkish recall test across several candidates (Sec. 7.2, 14.3) |
 | npm / PyPI supply-chain worms (Shai-Hulud family, 2025–2026) | Self-propagating malware in package registries | Repeated waves compromised hundreds of npm packages at a time, including through hijacked CI release pipelines; one campaign also reached PyPI. The worm's source was published, lowering the bar for copycats. | Small dependency set, lockfile-only installs, lifecycle scripts disabled, minimum release age, CI-only publishing (Sec. 6.8) |
 | Hermes Agent (Nous Research) | Self-hosted agent with a "closed learning loop": creates skills from experience, refines them during use, builds a user model | Learned procedures make repeated tasks faster, but self-written skills and automatic user modelling run without review | Recipes are learned but reviewed and pinned (9.10); no automatic user modelling (10.3) |
@@ -88,7 +89,7 @@ Before fixing the architecture, comparable projects and their documented failure
 
 1. Text chat with streaming responses through a local model.
 2. Persistent conversation history.
-3. Explicit memory: the user can instruct MELL to remember, recall, edit, export and delete facts.
+3. Explicit memory: the user can instruct Mell to remember, recall, edit, export and delete facts.
 4. A provider abstraction supporting at least one local and one cloud model.
 5. Manual model selection per conversation.
 6. Read-only tools exposed through a first-party MCP server, gated by the permission engine.
@@ -227,7 +228,7 @@ flowchart TB
 
 ### 6.5 Turn Pipeline
 
-A *turn* is one user input and everything MELL does in response. Every turn passes through the same fixed stages, owned by a `TurnOrchestrator` in the `conversation` module. This is MELL's "cognitive layer" in its v0.1 form: explicit, deterministic stages around the model, not a separate planner or agent system.
+A *turn* is one user input and everything Mell does in response. Every turn passes through the same fixed stages, owned by a `TurnOrchestrator` in the `conversation` module. This is Mell's "cognitive layer" in its v0.1 form: explicit, deterministic stages around the model, not a separate planner or agent system.
 
 ```mermaid
 flowchart LR
@@ -350,7 +351,7 @@ Svelte 5 combines top-tier rendering performance and the smallest runtime with a
 
 ### 6.8 Supply-Chain Controls
 
-Because MELL will hold personal data and run tools on the user's machines, a compromised dependency is a critical-severity event.
+Because Mell will hold personal data and run tools on the user's machines, a compromised dependency is a critical-severity event.
 
 1. **Lockfile-only installs** (`pnpm install --frozen-lockfile`) locally and in CI.
 2. **Dependency lifecycle scripts disabled**; any package that needs a build script is allow-listed explicitly with a reason.
@@ -454,17 +455,17 @@ The employer allows its code in Mell (OD-11, answered 2026-11-29) on the conditi
 
 ### 7.1 Principles
 
-- MELL is **not bound to a single model or runtime**. All access goes through internal ports (`ChatModelPort`, `EmbeddingModelPort`).
+- Mell is **not bound to a single model or runtime**. All access goes through internal ports (`ChatModelPort`, `EmbeddingModelPort`).
 - Model choice in v0.1 is **manual** per conversation. Automatic routing is introduced only after an evaluation set exists to justify routing rules.
 - Cloud usage is **opt-in** and subject to the data policy in Section 12.
-- No model is adopted on the basis of public benchmarks alone; each is run against the MELL evaluation sets (Section 14).
+- No model is adopted on the basis of public benchmarks alone; each is run against the Mell evaluation sets (Section 14).
 
 ### 7.2 Initial Candidates
 
 | Role              | Candidates                                                   | Selection basis |
 | ----------------- | ------------------------------------------------------------ | --------------- |
 | Default chat      | Qwen3 8B (quantised); current Qwen generation as it matures in Ollama | Turkish chat quality, tool-call contract tests, TTFT |
-| Embeddings        | bge-m3 (baseline), multilingual-e5-large, a Turkish-adapted encoder (e.g. turkish-e5-large / TurkEmbed family) | Turkish recall@k on MELL memory set (Sec. 14.3) |
+| Embeddings        | bge-m3 (baseline), multilingual-e5-large, a Turkish-adapted encoder (e.g. turkish-e5-large / TurkEmbed family) | Turkish recall@k on Mell memory set (Sec. 14.3) |
 | Optional / test   | Qwen3 14B (Q4)                                               | Benchmark only; context limited by 12 GB VRAM |
 | Coding (deferred) | Qwen2.5-Coder 7B or successor                                | Added only if the default model is measurably insufficient |
 | Complex reasoning / tool fallback | Any registered provider, free or paid, within its data tier (7.6) | Reliability on multi-step tool use |
@@ -689,7 +690,7 @@ flowchart LR
     PD --- UC
     UC --- EX
     EX --- PD
-    X["MELL removes this leg<br/>while a turn is tainted"] -.-> EX
+    X["Mell removes this leg<br/>while a turn is tainted"] -.-> EX
     style EX stroke:#ef4444,stroke-width:3px,stroke-dasharray: 5 5
 ```
 
@@ -806,7 +807,7 @@ Every read tool enforces limits per call — maximum bytes read, maximum entries
 
 ### 9.8 Capabilities — Ask for Anything
 
-MELL is meant to handle whatever the user asks — "Spotify'dan müzik aç", "YouTube'da şu videoyu aç", "IntelliJ'de MELL projesini aç", "sesi kıs", "yarın 9'a hatırlatma kur". The core does not know about Spotify or YouTube; it knows about **capabilities**.
+Mell is meant to handle whatever the user asks — "Spotify'dan müzik aç", "YouTube'da şu videoyu aç", "IntelliJ'de Mell projesini aç", "sesi kıs", "yarın 9'a hatırlatma kur". The core does not know about Spotify or YouTube; it knows about **capabilities**.
 
 A **capability pack** is a first-party MCP server (or a set of tools inside one) that declares:
 
@@ -959,7 +960,7 @@ Approvals stay meaningful only if they are rare for risky actions and distinct i
 | ---------- | -------------------------------------------- | ----- |
 | Semantic   | "Uses Java 21 and Spring Boot at work"       | 2     |
 | Preference | "Prefers short answers in Turkish"           | 2     |
-| Project    | "MELL: personal assistant, modular monolith" | 2     |
+| Project    | "Mell: personal assistant, modular monolith" | 2     |
 | Episodic   | "Decided on pgvector on 2026-11-26"          | 4     |
 | Procedural | "Release steps for project X"                | 4     |
 
@@ -1116,7 +1117,7 @@ v0.4 set a 1.0 s target whose stage budgets summed to 1,050 ms before any networ
 | --- | --- | --- |
 | End-of-utterance detection | 250 ms | 200 ms |
 | STT final transcript (after end of utterance) | 300 ms | 200 ms |
-| MELL core: context build, retrieval, policy | 100 ms | 50 ms |
+| Mell core: context build, retrieval, policy | 100 ms | 50 ms |
 | LLM time-to-first-token | 400 ms | 300 ms |
 | TTS time-to-first-audio | 150 ms | 100 ms |
 | Transport, buffering, playback start | 100 ms | 50 ms |
@@ -1130,7 +1131,7 @@ v0.4 set a 1.0 s target whose stage budgets summed to 1,050 ms before any networ
 flowchart LR
     MIC["Mic<br/>push-to-talk"] --> VAD["VAD /<br/>end-of-utterance<br/>250 ms"]
     VAD --> STT["STT<br/>300 ms"]
-    STT --> CORE["MELL core<br/>memory, permissions<br/>100 ms"]
+    STT --> CORE["Mell core<br/>memory, permissions<br/>100 ms"]
     CORE --> LLM["LLM TTFT<br/>400 ms"]
     LLM -->|"token stream"| TTS["TTS first audio<br/>150 ms"]
     TTS --> SPK["Speaker"]
@@ -1600,7 +1601,7 @@ The common performance failure in LLM chat UIs is re-parsing and re-rendering th
 5. **Defer heavy blocks.** Syntax highlighting and diagrams render after their block closes.
 6. **Measure.** Frame time and input latency during a 2,000-token answer are part of the Phase 1 baseline.
 
-**Design direction: a calm command surface, not a chat app and not a sci-fi HUD.** The primary view (16.6) pairs an editorial thread — what you asked, what MELL did, what it needs from you — with a quiet context column showing what MELL knows, what it runs on and what it is allowed to do. The tone is professional and authoritative through restraint: typography, alignment and real data, not effects.
+**Design direction: a calm command surface, not a chat app and not a sci-fi HUD.** The primary view (16.6) pairs an editorial thread — what you asked, what Mell did, what it needs from you — with a quiet context column showing what Mell knows, what it runs on and what it is allowed to do. The tone is professional and authoritative through restraint: typography, alignment and real data, not effects.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -1636,18 +1637,18 @@ flowchart LR
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
-│ MELL                         Model: [qwen3:8b · local ▾]  Scope: [MELL ▾] │
+│ Mell                         Model: [qwen3:8b · local ▾]  Scope: [Mell ▾] │
 ├────────────┬─────────────────────────────────────────────────────────┤
 │ Chats      │                                                         │
-│ ─────────  │  You: MELL, yeni projelerimde Java 21 kullanıyorum,     │
-│ > MELL plan│       bunu hatırla.                                     │
+│ ─────────  │  You: Mell, yeni projelerimde Java 21 kullanıyorum,     │
+│ > Mell plan│       bunu hatırla.                                     │
 │   Wick API │                                                         │
-│   Notes    │  MELL: Kaydettim: "Prefers Java 21 for new projects"     │
+│   Notes    │  Mell: Kaydettim: "Prefers Java 21 for new projects"    │
 │            │        [Memory · confirmed · scope: global]  [Undo]     │
 │            │                                                         │
 │ ─────────  │  You: Downloads klasöründeki son PDF'i bul.             │
 │ Chat       │                                                         │
-│ Memory     │  MELL: ⚙ filesystem.list  (Downloads) · auto · 0.2 s    │
+│ Memory     │  Mell: ⚙ filesystem.list  (Downloads) · auto · 0.2 s    │
 │ Activity   │        Son PDF: invoice-2026-11.pdf (24 Kas)            │
 │ Settings   │                                                         │
 │            ├─────────────────────────────────────────────────────────┤
@@ -1667,11 +1668,11 @@ Every memory write and tool call is shown inline with its status, so nothing hap
 │ Scopes       │ Confirmed (42)   Candidates (3)   Superseded (5)      │
 │ ──────────   │ ───────────────────────────────────────────────────── │
 │ ● global  18 │ Prefers Java 21 for new projects                     │
-│ ○ MELL    12 │ semantic · global · source: chat 2026-11-26 · ✓       │
+│ ○ Mell    12 │ semantic · global · source: chat 2026-11-26 · ✓       │
 │ ○ Wick     7 │                                   [Edit] [Delete]     │
 │ ○ work     5 │ ───────────────────────────────────────────────────── │
-│              │ MELL uses a TypeScript modular monolith               │
-│ Storage      │ project · MELL · source: chat 2026-11-26 · ✓          │
+│              │ Mell uses a TypeScript modular monolith               │
+│ Storage      │ project · Mell · source: chat 2026-11-26 · ✓          │
 │ 42 entries   │                                   [Edit] [Delete]     │
 │ 1.1 MB       │ ───────────────────────────────────────────────────── │
 │              │ ⚠ Candidate: "Works late on weekdays"                 │
@@ -1711,7 +1712,7 @@ If the turn is tainted, External and Destructive actions do not reach this dialo
 ├───────────┼──────────────┼───────────────────────────┼───────────────┤
 │ 12:41:07  │ tool.call    │ filesystem.list Downloads │ auto · ok     │
 │ 12:40:55  │ memory.add   │ "Prefers Java 21…"        │ user · ok     │
-│ 12:38:12  │ tool.call    │ filesystem.read C:\Win…   │ denied: scope │
+│ 12:38:12  │ tool.call    │ filesystem.read /etc/sh…  │ denied: scope │
 │ 12:30:02  │ tool.def     │ system.status hash changed│ disabled      │
 │ 12:12:44  │ cloud.req    │ provider X · 2.3k tokens  │ under cap     │
 └───────────┴──────────────┴───────────────────────────┴───────────────┘
@@ -1723,7 +1724,7 @@ If the turn is tainted, External and Destructive actions do not reach this dialo
 
 | Region | Content | Source of truth |
 | --- | --- | --- |
-| Thread (left, wide) | Each turn as an editorial block: the user's words (serif), MELL's receipts as one-line mono entries (tool, target, result, taint, policy decision), then the answer | Turn, messages, activity (6.5) |
+| Thread (left, wide) | Each turn as an editorial block: the user's words (serif), Mell's receipts as one-line mono entries (tool, target, result, taint, policy decision), then the answer | Turn, messages, activity (6.5) |
 | Decision point (in thread) | Pending approval with action, target, taint, binding fingerprint, expiry, *Deny* and *Allow once* | `approval_requests` (9.4) |
 | In context (right) | Memory entries injected into the current turn, with scope, confirmation and source | Retrieval result of stage 2 (10.9) |
 | System (right) | GPU memory, CPU, resident models, TTFT | Host telemetry, `model_usage_logs` |
@@ -1793,16 +1794,16 @@ Rules:
 
 ## 19. Engineering Rules
 
-MELL follows **[agent-playbook](https://github.com/eerenyilmazz/agent-playbook)** for company-wide engineering, security, git, documentation and review rules. They are not restated here; the playbook is the single source. The project's playbook selection and overrides are declared in the repository `README.md` (*Playbook* section), as the playbook requires.
+Mell follows **[agent-playbook](https://github.com/eerenyilmazz/agent-playbook)** for company-wide engineering, security, git, documentation and review rules. They are not restated here; the playbook is the single source. The project's playbook selection and overrides are declared in the repository `README.md` (*Playbook* section), as the playbook requires.
 
-| Playbook element | MELL selection |
+| Playbook element | Mell selection |
 | --- | --- |
 | Templates | `software`, `desktop`, `web` |
 | Roles | `backend`, `frontend`, `qa-security`, `security-reviewer`, `code-reviewer`, `decision-maker`, `technical-writer`, `devops-cloud` |
 | Precedence | User's explicit instruction → README overrides → playbook `company/` → templates → roles → skills |
 | ADR format | `templates/software/architecture-decision-record.md`; files in `docs/adr/` |
 
-MELL-specific rules that the playbook does not cover:
+Mell-specific rules that the playbook does not cover:
 
 1. Business logic never depends directly on an AI provider, runtime or AI SDK types; changing the model or runtime must not require changes outside the `ai` module.
 2. Security checks are never delegated to the model prompt.

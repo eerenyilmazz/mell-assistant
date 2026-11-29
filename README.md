@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.3-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.3"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.4-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.4"></a>
   <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="docs/security/threat-model.md"><img src="https://img.shields.io/badge/threat_model-STRIDE_%C2%B7_OWASP_Agentic-EEEAE2?style=flat-square&labelColor=111110" alt="Threat model: STRIDE and OWASP Agentic Top 10"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
