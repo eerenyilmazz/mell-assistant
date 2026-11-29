@@ -1,6 +1,6 @@
 # Contributing
 
-MELL follows [agent-playbook](https://github.com/eerenyilmazz/agent-playbook). Its git, documentation and review rules apply in full; this file only adds what is specific to this repository.
+Mell follows [agent-playbook](https://github.com/eerenyilmazz/agent-playbook). Its git, documentation and review rules apply in full; this file only adds what is specific to this repository.
 
 ## Workflow
 
