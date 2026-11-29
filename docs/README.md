@@ -7,6 +7,8 @@ Index of MELL's documentation, organised by what the reader needs ([Diátaxis](h
 | Understand what MELL is and why it is designed this way | Explanation | [`PLAN.md`](PLAN.md) — scope, prior art, architecture, security model, memory design, phases |
 | Look up a decision and its rationale | Reference | [`adr/`](adr/) — Architecture Decision Records |
 | Look up a term | Reference | [`GLOSSARY.md`](GLOSSARY.md) |
+| Understand how Mell is operated: data lifecycle, secrets, releases, observability | Explanation | [`operations/`](operations/README.md) |
+| Look up the evaluation sets and how they are graded | Reference | [`testing/evaluation.md`](testing/evaluation.md) |
 | Understand threats and how each is mitigated and tested | Explanation | [`security/threat-model.md`](security/threat-model.md) |
 | Contribute a change | How-to | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Work in the repo as a coding agent | How-to | [`../AGENTS.md`](../AGENTS.md) |
@@ -21,7 +23,7 @@ Written when their phase begins, not before, so they describe real behaviour:
 | --- | --- | --- |
 | `api/openapi.yaml` | 1 | REST and SSE contract, versioned with the code |
 | `benchmarks/` | 1–2 | Measured model, embedding and latency results |
-| `runbook.md` | 3 | Start, stop, backup, restore, device pairing and revocation |
+| `runbook.md` | 3 | Commands for start, stop, update, backup and restore, following the specifications in `operations/` |
 | `voice.md` | 5 | Measured voice pipeline and provider decision |
 
 ## Conventions

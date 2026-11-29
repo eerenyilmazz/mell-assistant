@@ -35,3 +35,6 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0022 | [Every provider, free and paid, behind data-policy tiers](0022-multi-provider-models-with-data-tiers.md) | accepted |
 | 0023 | [Plan-then-execute with a quarantined reader](0023-plan-then-execute-and-quarantined-reader.md) | accepted |
 | 0024 | [Approval design against approval fatigue](0024-approval-design-against-fatigue.md) | accepted |
+| 0025 | [Data lifecycle: retention, encrypted backups and real deletion](0025-data-lifecycle-backup-and-deletion.md) | accepted |
+| 0026 | [Secrets management and rotation](0026-secrets-management.md) | accepted |
+| 0027 | [Releases, signed updates and upgrades](0027-releases-and-updates.md) | accepted |

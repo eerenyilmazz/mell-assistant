@@ -5,7 +5,7 @@
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-24_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="24 decision records"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -164,7 +164,9 @@ Exit criteria for each phase: [plan, Section 15](docs/PLAN.md#15-delivery-phases
 | | Document | What you'll find |
 | --- | --- | --- |
 | 📘 | [Project plan](docs/PLAN.md) | Scope, prior-art review, architecture, permission model, memory, voice, data model, evaluation, phases, risks |
-| 🧭 | [Decision records](docs/adr/) | Twelve ADRs with options, risks and rollback |
+| 🧭 | [Decision records](docs/adr/) | 27 ADRs with options, risks and rollback |
+| ⚙️ | [Operations](docs/operations/README.md) | Data lifecycle and backups, secrets, releases and updates, observability |
+| 🧪 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans |
 | 🛡️ | [Threat model](docs/security/threat-model.md) | Assets, adversaries, STRIDE, OWASP Agentic Top 10, security tests |
 | 📖 | [Glossary](docs/GLOSSARY.md) | Taint, approval binding, turn pipeline and other terms |
 | 🗂️ | [Documentation index](docs/README.md) | Everything else, organised by what you need |

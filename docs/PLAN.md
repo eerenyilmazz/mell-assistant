@@ -6,7 +6,7 @@
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
-| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
+| Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); operations specs for data lifecycle, secrets, releases and observability, and evaluation sets (ADRs 0025–0027, `docs/operations/`, `docs/testing/`); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
 | Changes v0.6  | Open-ended capabilities: capability packs, catalog and Control action class (9.8, 9.2, ADR 0012); phases 3–4 re-scoped; `capabilities` table |
 | Changes v0.5.3 | UI design direction: calm command surface with an editorial thread and context column; design tokens; anti-patterns to avoid (16, 16.6) |
@@ -375,6 +375,8 @@ Because MELL will hold personal data and run tools on the user's machines, a com
 | MCP server disconnected | Its tools are hidden from the tool list; pending approvals for it expire; the UI shows the device as offline; the backend restarts the child process with backoff |
 | Backend restarted mid-turn | Turns left `in_progress` are marked `interrupted` on startup; nothing is re-executed automatically |
 | Database unavailable | Backend reports not-ready on the health endpoint and refuses new turns |
+
+Logs, traces, metrics, health endpoints and alerts are specified in [operations/observability.md](operations/observability.md). Logs and the activity log are content-free.
 
 ### 6.10 Orchestration and Delegation
 
@@ -1023,6 +1025,7 @@ stateDiagram-v2
 
 - Full memory export to JSON and Markdown from the Memory Center at any time.
 - Automated PostgreSQL backups from Phase 2; a restore is tested before Phase 3 begins.
+- Retention per data type, real deletion including superseded versions, encrypted restic backups (7 daily, 4 weekly, 3 monthly), RPO 24 h, RTO 2 h and monthly restore tests: [operations/data-lifecycle.md](operations/data-lifecycle.md) (ADR 0025). Deleted data leaves every backup within about three months.
 
 ### 10.6 Memory as a Security Boundary
 
@@ -1157,7 +1160,7 @@ Threats, the mitigations below and the tests that verify them are tracked in [`s
 2. **Local endpoint authentication:** the backend requires authentication even on localhost, validates `Origin`/`Host` headers, and exposes no unauthenticated WebSocket or SSE endpoint. This prevents malicious web pages in the user's browser from driving the local agent.
 3. **Private network:** no cross-device traffic in v0.x (ADR 0013). When a remote client is added, it uses Tailscale or WireGuard; nothing is exposed publicly.
 4. **Device identity:** the host's MCP server is a child process of the backend. Any later remote device has its own revocable credential and key; the device connector authenticates on every connection, and each device acts only within its granted scope and its own local allow-list.
-5. **Secrets:** kept in environment variables or the Secret Service store (6.3); never in frontend code, logs or the repository. Secret scanning runs in CI.
+5. **Secrets:** kept only in the Secret Service store (6.3), never in environment variables, `.env` files, the database, prompts, frontend code, logs or the repository. Mell fails closed into a degraded local-only mode when the store is locked. Inventory and rotation: [operations/secrets.md](operations/secrets.md) (ADR 0026). Secret scanning runs in CI.
 6. **Cloud data policy:** every provider has a data tier (7.6) that limits what its requests may contain; `may-train` and `unknown` providers receive only the user's own text in a clean turn. Each cloud request is logged with provider, model, data tier and data classification; `sensitive` data is never sent without per-request consent. Remote/"cloud-routed" models offered through the local runtime are disabled.
 7. **Spend cap:** configurable monthly cap per cloud provider; requests fail closed when exceeded; usage visible in the UI.
 8. **Audit:** all tool invocations, approvals (with their binding), binding mismatches and memory changes are recorded with the turn's correlation id.
@@ -1418,6 +1421,8 @@ Chat responses stream via SSE. WebSocket is introduced only when bidirectional r
 
 ## 14. Testing and Evaluation
 
+The evaluation sets, their content, case format, grading and schedule are specified in [testing/evaluation.md](testing/evaluation.md).
+
 ### 14.1 Test Types
 
 | Test type          | Scope                                                         | From phase |
@@ -1526,7 +1531,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - First-party device MCP server with the Linux adapter (`filesystem.list`, `filesystem.read`, `system.status`); definition pinning.
 - Permission Engine with trifecta rule; approval requests; Activity screen.
 - Tool-call contract and security test suites.
-- Backup job.
+- Backup job: `pg_dump` into an encrypted restic repository, retention, weekly `restic check`, monthly automated restore test (ADR 0025).
 
 **Exit:** memory and security thresholds in Section 14.4 are met; a file read outside scope is blocked and logged; reading any file taints the turn; a modified tool definition disables the tool; an approval whose target changed after approval is not executed.
 
@@ -1537,6 +1542,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - Packs declare and test their behaviour on Plasma Wayland; window control through KWin scripting (ADR 0020).
 - Tauri on NVIDIA: `__NV_DISABLE_EXPLICIT_SYNC=1` at startup; `WEBKIT_DISABLE_DMABUF_RENDERER=1` only if still needed.
 - Tested restore from backup.
+- Signed releases (AppImage and `.deb`, SBOM, attestation) and in-app updates with a pre-update snapshot and rollback (ADR 0027).
 
 **Exit:** the Tauri app runs on the host; "IntelliJ'de projeyi aç" and "sesi yarıya indir" work end to end; no Mell process listens on a non-loopback interface (verified with `ss -ltnp`); disabling a pack removes its tools immediately; an MCP server crash produces a clear status and a restart.
 
@@ -1759,6 +1765,9 @@ Rules:
 | R-24 | A provider is given the wrong data tier and receives private context | Medium | Tier set by the user with a checked date; `unknown` treated as `may-train`; tier enforced in code, not prompts (7.6) |
 | R-25 | Injected content changes the plan or chooses tools | High | Frozen plans from trusted input; quarantined reader; provenance labels (9.11) |
 | R-26 | Approval fatigue turns approvals into a formality | High | Fewer, clearer, risk-scaled approvals; fail-safe defaults; local metrics (9.12) |
+| R-27 | Backups fail silently or cannot be restored | High | Backup-age alert; weekly `restic check`; monthly automated restore test (ADR 0025) |
+| R-28 | Secret store locked or broken after a Plasma update | Medium | Canary self-test; fail-closed degraded mode; `SecretStorePort` allows another backend (ADR 0026) |
+| R-29 | An update breaks the host or corrupts data | Medium | Signed releases; pre-update snapshot; migration check; previous AppImage kept (ADR 0027) |
 
 ## 18. Open Decisions
 
@@ -1776,6 +1785,7 @@ Rules:
 | OD-10 | Claude Code through the Agent SDK package or the `claude -p` CLI; Codex through `codex exec` or its SDK. | Phase 4 |
 | OD-11 | ~~Employer policy~~ — **answered**: code may be used; Mell must not commit (ADR 0021). | — |
 | OD-12 | Plain Playwright or Stagehand on top of it for the browser pack (licence and dependency review). | Phase 4 |
+| OD-13 | Node library for the Secret Service API behind `SecretStorePort` (ADR 0026). | Phase 1 |
 
 ## 19. Engineering Rules
 
@@ -1864,6 +1874,9 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0022](adr/0022-multi-provider-models-with-data-tiers.md) | Every provider, free and paid, behind data-policy tiers |
 | [0023](adr/0023-plan-then-execute-and-quarantined-reader.md) | Plan-then-execute with a quarantined reader |
 | [0024](adr/0024-approval-design-against-fatigue.md) | Approval design against approval fatigue |
+| [0025](adr/0025-data-lifecycle-backup-and-deletion.md) | Data lifecycle: retention, encrypted backups and real deletion |
+| [0026](adr/0026-secrets-management.md) | Secrets management and rotation |
+| [0027](adr/0027-releases-and-updates.md) | Releases, signed updates and upgrades |
 
 ## Appendix A. References
 

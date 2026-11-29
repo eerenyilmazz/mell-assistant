@@ -1,0 +1,79 @@
+# Releases, Updates and Upgrades
+
+Design specification for [ADR 0027](../adr/0027-releases-and-updates.md).
+
+## 1. Versioning
+
+- SemVer: `0.MINOR.PATCH` until v1.0. During `0.x`, a minor release may contain breaking changes; the changelog marks them.
+- Version tags are created on `main` only, after CI is green. Commit messages follow Conventional Commits, and the changelog is generated from them.
+- The database schema version is the latest applied migration. The app and the schema are checked against each other at startup.
+
+## 2. Release pipeline
+
+```mermaid
+flowchart LR
+    TAG["Tag vX.Y.Z on main"] --> CI["CI from lockfile<br/>tests + eval smoke set"]
+    CI --> B["Build AppImage and .deb"]
+    B --> S["Updater signature<br/>(protected CI environment)"]
+    B --> SB["CycloneDX SBOM"]
+    B --> AT["Artifact attestation"]
+    S --> GR["GitHub Release<br/>SHA256SUMS, notes"]
+    SB --> GR
+    AT --> GR
+```
+
+Every release must have:
+
+- a changelog entry
+- a migration list
+- an evaluation result for any model, Ollama or provider change
+- a rollback note
+
+## 3. Updating the host
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant M as Mell
+    participant GH as GitHub Releases
+    actor U as User
+    M->>GH: Check for update (outbound HTTPS)
+    GH-->>M: Manifest + signature
+    M->>M: Verify signature (mandatory)
+    M->>U: Changelog, migrations, approval
+    U->>M: Approve
+    M->>M: Wait until no turn or plan is running
+    M->>M: Backup snapshot (ADR 0025)
+    M->>M: Install and restart
+    M->>M: Migrations, health and self-checks
+    alt Checks fail
+        M->>M: Reinstall previous AppImage, restore snapshot if needed
+        M->>U: Report rollback
+    end
+```
+
+The previous AppImage is kept until the next successful update.
+
+## 4. Component upgrades
+
+| Component | Pinned as | Upgrade rule |
+| --- | --- | --- |
+| npm dependencies | Lockfile; minimum release age (PLAN.md 6.8) | Renovate weekly, grouped; security fixes as soon as they pass the age rule or after a manual review |
+| Node | LTS major | Next LTS after its first point release; full test suite |
+| PostgreSQL + pgvector | Image digest; major version | Major upgrade by dump and restore into the new version after a manual restore drill; minor upgrade by digest bump |
+| Ollama | Version | Tool-call contract suite and Turkish chat set must pass (PLAN.md 7.4) |
+| Local models | Model digest | Full evaluation run; the result is recorded in `docs/benchmarks/` |
+| Cloud models | Model id per provider | Evaluation smoke set; providers retire models, so the registry warns before an end-of-life date |
+| Coding agents (Claude Code, Codex) | CLI or SDK version | Adapter contract tests (ADR 0014) |
+| Playwright and Chromium | Version | Browser pack tests and recipe preconditions on a sample set |
+| Kubuntu | 26.04 LTS | Move to the next LTS before April 2029, after a backup and restore drill |
+| Docker images | Digest | Renovate PR; no `latest` tags |
+
+## 5. Release checklist
+
+- [ ] CI green on the tag; evaluation smoke set passed
+- [ ] Migrations reviewed; each down migration tested in CI
+- [ ] Changelog states breaking changes and manual steps
+- [ ] SBOM and attestation attached; checksums published
+- [ ] Rollback path written in the release notes
+- [ ] For security-relevant changes: the threat model is updated in the same release
