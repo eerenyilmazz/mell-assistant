@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `LICENSE`: all rights reserved, source visible for evaluation only, matching the owner's other repositories; README licence section updated.
 - Project governance: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, pull request template, code owners, documentation index and glossary.
 - Markdown lint and link checks in CI.
 - Threat model: assets, adversaries, trust boundaries, STRIDE per boundary, OWASP Agentic Top 10 mapping, abuse cases and security tests.
