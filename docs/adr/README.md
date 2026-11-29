@@ -24,3 +24,9 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0011 | [Svelte 5 for the frontend](0011-svelte-5-frontend.md) | accepted |
 | 0012 | [Capability packs and the Control action class](0012-capability-packs-and-control-class.md) | accepted |
 | 0013 | [Single Linux host](0013-single-linux-host.md) | accepted |
+| 0014 | [Orchestrator role and delegation to coding agents](0014-orchestrator-and-coding-delegation.md) | accepted |
+| 0015 | [Browser capability pack](0015-browser-pack.md) | accepted |
+| 0016 | [Recipes: learned workflows as reviewed, pinned data](0016-recipes.md) | accepted |
+| 0017 | [Proactive tasks: heartbeat and schedules](0017-proactive-tasks.md) | accepted |
+| 0018 | [Telegram as the remote channel](0018-telegram-channel.md) | accepted |
+| 0019 | [Profiles separate work and personal](0019-profiles.md) | accepted |

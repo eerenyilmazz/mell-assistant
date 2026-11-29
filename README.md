@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.7-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.7"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-13_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="13 decision records"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-19_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="19 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -52,7 +52,7 @@ Most assistants either forget everything or remember things you never asked them
 
 ## Ask for anything
 
-Mell is not limited to chat. Abilities arrive as capability packs, so the list keeps growing without changing the core:
+Mell is not limited to chat. It is an orchestrator: abilities arrive as capability packs, heavy coding goes to Claude Code or Codex in a sandbox, and repeated workflows become reviewed recipes. The list keeps growing without changing the core:
 
 | You say | Mell does | Policy |
 | --- | --- | --- |
@@ -60,9 +60,11 @@ Mell is not limited to chat. Abilities arrive as capability packs, so the list k
 | "Şu YouTube videosunu aç" | Opens the link in your browser | Launch |
 | "IntelliJ'de MELL projesini aç" | Launches the IDE with the project | Launch |
 | "Sesi yarıya indir" | Sets system volume | Control |
+| "Şu sayfaya gir, maddeyi açıkla, sonra ~/work/api'de düzelt" | Shows a task plan, reads the page in its own browser profile, explains it, then hands the fix to a coding agent and returns a diff on a new branch | Launch · Read · Delegate (approved) |
+| "Her sabah 9'da CI ve PR durumunu Telegram'dan yaz" | Schedules a background check that only reports | Read — background runs cannot act |
 | "İndirilenler'deki eski PDF'leri sil" | Lists files, then stops: deleting after reading untrusted file names needs a clean, approved turn | Destructive |
 
-Catalog, rules and phases: [plan, Section 9.8](docs/PLAN.md#98-capabilities--ask-for-anything).
+Catalog, rules and phases: plan sections [9.8 Capabilities](docs/PLAN.md#98-capabilities--ask-for-anything), [6.10 Orchestration and Delegation](docs/PLAN.md#610-orchestration-and-delegation), [9.9 Browser](docs/PLAN.md#99-browser) and [9.10 Recipes](docs/PLAN.md#910-recipes).
 
 ## Architecture
 
