@@ -38,3 +38,4 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0025 | [Data lifecycle: retention, encrypted backups and real deletion](0025-data-lifecycle-backup-and-deletion.md) | accepted |
 | 0026 | [Secrets management and rotation](0026-secrets-management.md) | accepted |
 | 0027 | [Releases, signed updates and upgrades](0027-releases-and-updates.md) | accepted |
+| 0028 | [Persona engine separate from memory](0028-persona-engine.md) | accepted |

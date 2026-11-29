@@ -26,7 +26,7 @@ Each package is one or more pull requests under 400 changed lines, with its own 
 
 | Id | Package | Depends on | Acceptance |
 | --- | --- | --- | --- |
-| P0-01 | Validation spikes S1–S9 ([spikes.md](../testing/spikes.md)) | — | One report per spike; ADRs for any changed decision |
+| P0-01 | Validation spikes S1–S10 ([spikes.md](../testing/spikes.md)) | — | One report per spike; ADRs for any changed decision |
 | P0-02 | Monorepo skeleton: pnpm workspaces, `.npmrc` supply-chain settings, TypeScript strict, lint, format | — | `pnpm install --frozen-lockfile` with scripts off; CI green |
 | P0-03 | CI: build, unit tests, dependency-cruiser rules, audit, secret scanning, SHA-pinned actions | P0-02 | Failing rule blocks merge |
 | P0-04 | `infrastructure/docker-compose.yml`: PostgreSQL + pgvector, Ollama, ports on `127.0.0.1` only; Drizzle baseline migration | P0-02 | Binding self-check passes; a non-loopback bind fails it |

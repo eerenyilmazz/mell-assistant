@@ -19,6 +19,7 @@ Terms as used in Mell's documentation. Plan sections are in parentheses.
 | **Isolated mode** | How a delegated agent runs in a tainted turn: no web or network tools besides its model API, task text exactly as approved (6.10). |
 | **Lethal trifecta** | The combination of access to private data, exposure to untrusted content and the ability to communicate externally, which enables data exfiltration through prompt injection (3.1). |
 | **MCP** | Model Context Protocol; the standard protocol Mell uses between the backend and device tool servers (6.3). |
+| **Persona** | Mell's versioned character per profile: name, tone, register, boundaries and voice settings. Changed only in settings, never by memory (6.13, ADR 0028). |
 | **Permission Engine** | Deterministic code that decides whether a proposed tool call is allowed, denied or needs approval; the model never decides (9.1). |
 | **Pinned tool definition** | A tool's name, description and schema approved by the user and stored with a hash; a changed hash disables the tool (9.6). |
 | **Plan-then-execute** | Pattern where the plan is built only from trusted input and frozen before execution, so content read later cannot change it (9.11). |

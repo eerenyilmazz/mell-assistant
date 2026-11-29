@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.5-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.5"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.9-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.9"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-28_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="28 decision records"></a>
   <a href="docs/security/threat-model.md"><img src="https://img.shields.io/badge/threat_model-STRIDE_%C2%B7_OWASP_Agentic-EEEAE2?style=flat-square&labelColor=111110" alt="Threat model: STRIDE and OWASP Agentic Top 10"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
@@ -36,7 +36,7 @@
 ---
 
 > [!NOTE]
-> **Status: design complete, implementation not started.** The plan, 27 decision records, the threat model and the operations specifications are in place. Phase 0 (repository foundation) is next. There is no runnable code yet.
+> **Status: design complete, implementation not started.** The plan, 28 decision records, the threat model and the operations specifications are in place. Phase 0 (repository foundation) is next. There is no runnable code yet.
 
 ## Overview
 
@@ -75,7 +75,8 @@ Mell is an **orchestrator**. It plans a request, checks every step against polic
 | Work and personal | Separate profiles; no commits by Mell in the work profile | 1–4 | [ADR 0019](docs/adr/0019-profiles.md), [ADR 0021](docs/adr/0021-no-commits-in-work-profile.md) |
 | Recipes | Learned workflows replayed deterministically after your review | 6 | [ADR 0016](docs/adr/0016-recipes.md) |
 | Proactive and remote | Schedules, heartbeat and a Telegram channel, all with reduced permissions | 6 | [ADR 0017](docs/adr/0017-proactive-tasks.md), [ADR 0018](docs/adr/0018-telegram-channel.md) |
-| Voice | Push-to-talk, streaming speech in Turkish within a latency budget | 5 | [Plan 11](docs/PLAN.md#11-voice-phase-5) |
+| Persona | One stable, versioned character per profile; memory cannot rewrite it | 1 | [Plan 6.13](docs/PLAN.md#613-persona), [ADR 0028](docs/adr/0028-persona-engine.md) |
+| Voice | Push-to-talk loop first, then streaming Turkish speech within a latency budget | 3 (basic), 5 | [Plan 11](docs/PLAN.md#11-voice-phase-5) |
 
 ### Ask for anything
 
@@ -184,10 +185,10 @@ Threats, mitigations and the tests that verify them are in the [threat model](do
 | Phase | Focus | State |
 | --- | --- | --- |
 | Planning | Plan, decision records, threat model, operations and evaluation specifications | Done |
-| 0 | Validation spikes, repository foundation, CI, Docker on loopback, host setup | Next |
-| 1–2 | v0.1: Turkish chat, provider registry, explicit memory, read-only device tools, Permission Engine | Planned |
-| 3–4 | Desktop shell, capability packs, browser, delegation to coding agents | Planned |
-| 5–8 | Voice, recipes and automation, Telegram, import, hardening | Planned |
+| 0 | Validation spikes (including Turkish voice), repository foundation, CI, Docker on loopback, host setup | Next |
+| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Planned |
+| 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | Planned |
+| 5–8 | Streaming voice, recipes and automation, Telegram, import, hardening | Planned |
 
 <details>
 <summary><b>What v0.1 includes</b></summary>

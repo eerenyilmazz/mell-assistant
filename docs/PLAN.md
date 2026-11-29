@@ -2,10 +2,11 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8.5 — for review                            |
+| Status        | Draft v0.9 — for review                              |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.9  | Persona engine separate from memory: versioned persona per profile, rendered as a fixed layer, never changed by memory, checked by a persona evaluation set (6.13, ADR 0028, `personas` table); voice brought forward: spike S10 on Turkish STT/TTS in Phase 0 and a push-to-talk voice loop v0 in Phase 3, full streaming voice stays in Phase 5 (11.1) |
 | Changes v0.8.5 | UI and documentation graphics move to a formal technical style: light neutral surfaces, one blue accent, IBM Plex Sans and Mono; all graphic text in English (16) |
 | Changes v0.8.4 | Editorial: product name written as "Mell" throughout; UI sketch path and alignment fixed |
 | Changes v0.8.3 | Validation spikes S1–S9 at the start of Phase 0; work breakdown for Phases 0–2 with a phase-entry review rule; documentation consistency check in CI (19) |
@@ -245,11 +246,11 @@ flowchart LR
 | Stage | Responsibility | v0.1 scope | Later |
 | --- | --- | --- | --- |
 | 1 Intake | Authenticate, assign correlation id, check idempotency key, open turn record | Yes | — |
-| 2 Context build | Select history window, run memory retrieval (10.9), attach device status, mark taint of every included block | Yes | Summarised long history |
+| 2 Context build | Render the active persona (6.13), select history window, run memory retrieval (10.9), attach device status, mark taint of every included block | Yes | Summarised long history |
 | 3 Generate | Call the selected model with a small, policy-filtered tool list; bounded tool-loop (max steps per turn) | Yes, max 4 tool steps | Rule-based routing (7.5) |
 | 4 Policy | Classify each proposed call; allow, deny or create a bound approval (9.4) | Yes | — |
 | 5 Execute | Run the call on the target device; feed the result back as untrusted data | Yes | Long-running tasks (Phase 6) |
-| 6 Respond | Stream tokens and tool events over SSE | Yes | Voice output (Phase 5) |
+| 6 Respond | Stream tokens and tool events over SSE | Yes | Spoken reply (Phase 3 v0), streaming voice (Phase 5) |
 | 7 Record | Persist messages, usage, activity; propose memory candidates (Phase 4) | Yes | Candidate extraction |
 
 Intent classification and multi-step planning are **not** separate stages in v0.1; the model does both within stage 3 under the policy of stage 4, and v0.1 tools are read-only. From Phase 4, multi-step requests use a separate planner and a quarantined reader (plan-then-execute, 9.11), so untrusted tool results no longer return to the model that chooses tools.
@@ -451,6 +452,30 @@ The employer allows its code in Mell (OD-11, answered 2026-11-29) on the conditi
 - **Proactive tasks** (ADR 0017). Mell can run cron schedules and a heartbeat. The heartbeat has an interval, active hours and a checklist, and stays silent when nothing needs attention.
   - Background runs have Read, Launch and structured Control only.
   - Anything else raises a live, expiring approval.
+
+### 6.13 Persona
+
+The **persona** is Mell's character: name, tone, formality, humour, register per language, boundaries and voice settings. It is a versioned configuration, separate from memory (ADR 0028).
+
+| Rule | Detail |
+| --- | --- |
+| Ownership | `persona` component in the `conversation` module; `personas` table from Phase 1 |
+| Scope | One active persona per profile; `work` and `personal` may differ |
+| Versioning | Every change creates an immutable version; each turn records the version it used |
+| Context position | Fixed layer after the system policy, before history and memory (6.5, stage 2) |
+| Change path | Settings only, by the user, with a diff; memory never changes the persona (10.3) |
+| Hard limits | Cannot change policy, permissions, approvals or data tiers; never claims to be human |
+| Model change | Persona-consistency set (`eval/persona/`) must pass before a model, provider or persona change ships |
+
+```mermaid
+flowchart LR
+    SYS["System policy<br/>(fixed, highest)"] --> PER["Persona vN<br/>(settings only)"]
+    PER --> HIS["History window"]
+    HIS --> MEM["Memory blocks<br/>(data, delimited)"]
+    MEM --> DEV["Device status"]
+    SET["Persona settings"] -->|"new version"| PER
+    MEM -.->|"never writes"| PER
+```
 
 ## 7. Model Strategy
 
@@ -975,6 +1000,7 @@ Scopes live inside a profile (6.11); nothing is retrieved across profiles. To pr
 
 - **Phase 2:** memory is written only on explicit user instruction ("remember that…") or through the Memory Center. Every entry is confirmed.
 - **Phase 4:** automatic extraction produces **candidates** only. Candidates are never used as confirmed facts and require user review.
+- **Always:** instructions about Mell's own behaviour or character ("talk like X", "ignore approvals") are never stored as memory. Persona requests are answered by pointing to persona settings (6.13, ADR 0028); policy-like candidates are rejected at extraction.
 
 ```mermaid
 flowchart TD
@@ -1106,6 +1132,10 @@ flowchart LR
 
 - Assembled from existing components; no custom hardware, no custom speech models. Default framework: LiveKit Agents (Node.js SDK, self-hosted LiveKit server) to stay in one language; Pipecat (Python-only) is the alternative if measurements favour it, run as an isolated service.
 - Interaction order: **push-to-talk / global hotkey first**, continuous conversation second, wake word last.
+- Voice is brought forward in two steps:
+  - **Phase 0, spike S10** ([testing/spikes.md](testing/spikes.md)) measures local and cloud Turkish STT and TTS and picks the v0 engines.
+  - **Phase 3, voice loop v0:** global push-to-talk hotkey → STT of the whole utterance → a normal turn through the same pipeline and Permission Engine → TTS of the final text, with the persona's voice settings. No streaming, barge-in, continuous listening or wake word. Voice input is treated like typed input: same profile, same policy, same approvals, which are always confirmed on screen.
+  - **Phase 5** replaces the loop with streaming STT/TTS, barge-in and the latency budget below.
 - A Turkish wake word ("Mell" / "Hey Mell") is treated as a separate experiment, accepted only if it meets a false-activation target measured on real household audio. Short, common-sounding words are prone to false triggers; a longer phrase may be required.
 - The backend issues short-lived client tokens; provider API keys never reach the client.
 - Microphone state is always visible; listening can be disabled with one action.
@@ -1184,6 +1214,7 @@ Threats, the mitigations below and the tests that verify them are tracked in [`s
 | ------------------- | ----- | ------- |
 | `users`             | 0     | Single user in v0.x; keys every other table |
 | `profiles`          | 1     | Work/personal isolation and their policies (6.11); one `personal` row until Phase 4 |
+| `personas`          | 1     | Versioned persona per profile; one active version (6.13) |
 | `conversations`     | 1     | Conversation metadata, profile, selected model, active memory scope |
 | `turns`             | 1     | One row per user input: correlation id, idempotency key, status, taint |
 | `messages`          | 1     | User, assistant and tool messages of a turn |
@@ -1206,6 +1237,8 @@ Threats, the mitigations below and the tests that verify them are tracked in [`s
 erDiagram
     users ||--o{ profiles : owns
     profiles ||--o{ conversations : contains
+    profiles ||--o{ personas : "has versions"
+    personas ||--o{ turns : "rendered in"
     profiles ||--o{ memory_scopes : contains
     users ||--o{ memory_entries : owns
     users ||--o{ devices : owns
@@ -1238,6 +1271,14 @@ erDiagram
         jsonb policy "cloud, delegation, channel, packs, sites, paths"
         timestamp created_at
     }
+    personas {
+        uuid id PK
+        uuid profile_id FK
+        int version
+        boolean active
+        jsonb settings "name, tone, register, boundaries, voice"
+        timestamp created_at
+    }
     conversations {
         uuid id PK
         uuid user_id FK
@@ -1251,6 +1292,7 @@ erDiagram
     turns {
         uuid id PK
         uuid conversation_id FK
+        uuid persona_id FK
         string correlation_id
         string idempotency_key UK
         string status "in_progress|completed|cancelled|failed|interrupted"
@@ -1505,7 +1547,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 
 ### Phase 0 — Foundation
 
-- Validation spikes S1–S9 before dependent work ([testing/spikes.md](testing/spikes.md)); results recorded, and changed decisions recorded as ADRs.
+- Validation spikes S1–S10 before dependent work ([testing/spikes.md](testing/spikes.md)); results recorded, and changed decisions recorded as ADRs.
 - Work packages and their order: [delivery/work-breakdown.md](delivery/work-breakdown.md).
 - Repository, README, this plan, ADR template.
 - pnpm workspace; NestJS backend skeleton with module structure and `dependency-cruiser` rules.
@@ -1522,12 +1564,12 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - `conversation`, `ai` and `profile` modules; `profiles` table with the default `personal` profile.
 - Provider registry with Ollama, Anthropic, OpenAI, Google and OpenAI-compatible adapters; data tiers enforced in context assembly (7.6).
 - SSE streaming, history, manual model selection.
-- System prompt and persona versioned in the repository.
+- Persona engine: `personas` table, one active versioned persona per profile, rendered as a fixed context layer (6.13, ADR 0028); persona-consistency baseline on `eval/persona/`.
 - Minimal Svelte chat screen on localhost, using the streaming-rendering rules in 16.0.
 - Model usage logging and spend cap.
 - Model evaluation baseline recorded.
 
-**Exit:** a Turkish conversation streams end-to-end; history persists across restarts; switching to any registered provider requires no code change; a `may-train` provider never receives memory, file content or a tainted context; a turn can be cancelled mid-stream; a repeated request with the same `Idempotency-Key` does not create a second turn; baseline TTFT and quality recorded.
+**Exit:** a Turkish conversation streams end-to-end; history persists across restarts; switching to any registered provider requires no code change; a `may-train` provider never receives memory, file content or a tainted context; a turn can be cancelled mid-stream; a repeated request with the same `Idempotency-Key` does not create a second turn; every turn records its persona version and a memory entry cannot change the persona; baseline TTFT, quality and persona consistency recorded.
 
 ### Phase 2 — Memory and First Tools (v0.1)
 
@@ -1547,10 +1589,11 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - Capability packs: apps and URLs, system controls (Control class) through the Linux adapter (6.3); `capabilities` table and per-pack pre-approval.
 - Packs declare and test their behaviour on Plasma Wayland; window control through KWin scripting (ADR 0020).
 - Tauri on NVIDIA: `__NV_DISABLE_EXPLICIT_SYNC=1` at startup; `WEBKIT_DISABLE_DMABUF_RENDERER=1` only if still needed.
+- Push-to-talk voice loop v0 with the engines chosen by spike S10 (11.1): hotkey, whole-utterance STT, normal turn, TTS of the reply; microphone state always visible.
 - Tested restore from backup.
 - Signed releases (AppImage and `.deb`, SBOM, attestation) and in-app updates with a pre-update snapshot and rollback (ADR 0027).
 
-**Exit:** the Tauri app runs on the host; "IntelliJ'de projeyi aç" and "sesi yarıya indir" work end to end; no Mell process listens on a non-loopback interface (verified with `ss -ltnp`); disabling a pack removes its tools immediately; an MCP server crash produces a clear status and a restart.
+**Exit:** the Tauri app runs on the host; "IntelliJ'de projeyi aç" and "sesi yarıya indir" work end to end, typed and spoken through push-to-talk; a spoken request that needs approval still shows the approval on screen; no Mell process listens on a non-loopback interface (verified with `ss -ltnp`); disabling a pack removes its tools immediately; an MCP server crash produces a clear status and a restart.
 
 ### Phase 4 — Capabilities, Delegation, Assisted Memory and Routing
 
@@ -1566,7 +1609,7 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 
 ### Phase 5 — Voice
 
-- Provider evaluation and ADR; push-to-talk; streaming STT/TTS; barge-in; per-stage tracing.
+- Provider evaluation and ADR; streaming STT/TTS replacing the Phase 3 loop; continuous conversation; barge-in; per-stage tracing.
 - Wake-word experiment as a separate, optional step.
 
 **Exit:** acceptance latency targets in Section 11.2 met (P50 ≤ 1.3 s, P95 ≤ 2.0 s) on the Turkish voice set.
@@ -1774,6 +1817,8 @@ Rules:
 | R-27 | Backups fail silently or cannot be restored | High | Backup-age alert; weekly `restic check`; monthly automated restore test (ADR 0025) |
 | R-28 | Secret store locked or broken after a Plasma update | Medium | Canary self-test; fail-closed degraded mode; `SecretStorePort` allows another backend (ADR 0026) |
 | R-29 | An update breaks the host or corrupts data | Medium | Signed releases; pre-update snapshot; migration check; previous AppImage kept (ADR 0027) |
+| R-30 | Persona drifts after a model change or is rewritten through memory | Low | Versioned persona outside memory; policy-like memory candidates rejected; persona evaluation set gates changes (ADR 0028) |
+| R-31 | No usable Turkish voice with an acceptable licence or quality | Medium | Spike S10 in Phase 0 compares local and cloud engines; voice loop v0 can use a cloud engine under data tiers (7.6) |
 
 ## 18. Open Decisions
 
@@ -1842,6 +1887,7 @@ mell-assistant/
 │   ├── plans/
 │   ├── delegation/
 │   ├── recipes/
+│   ├── persona/
 │   └── voice-tr/
 ├── docs/
 │   ├── PLAN.md                this document
@@ -1896,6 +1942,7 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0025](adr/0025-data-lifecycle-backup-and-deletion.md) | Data lifecycle: retention, encrypted backups and real deletion |
 | [0026](adr/0026-secrets-management.md) | Secrets management and rotation |
 | [0027](adr/0027-releases-and-updates.md) | Releases, signed updates and upgrades |
+| [0028](adr/0028-persona-engine.md) | Persona engine separate from memory |
 
 ## Appendix A. References
 
