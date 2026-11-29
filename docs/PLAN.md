@@ -2,10 +2,11 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8.1 — for review                            |
+| Status        | Draft v0.8.2 — for review                            |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.8.2 | API conventions (errors, pagination, idempotency, SSE event catalogue) and user journeys added; non-CRUD endpoints become sub-resources (13.2) |
 | Changes v0.8.1 | Repository layout (20) aligned with the evaluation sets and the operations and testing documents; README rewritten |
 | Changes v0.8  | Host OS decided: Kubuntu 26.04 LTS, Plasma on Wayland (OD-8 closed, ADR 0020); employer allows code in Mell, no commits in `work` (OD-11 answered, ADR 0021); every provider, free and paid, behind data tiers (7.6, OD-4 closed, ADR 0022); plan-then-execute with a quarantined reader and per-value provenance (9.11, ADR 0023); approval design against fatigue (9.12, ADR 0024); operations specs for data lifecycle, secrets, releases and observability, and evaluation sets (ADRs 0025–0027, `docs/operations/`, `docs/testing/`); orchestrator role, task plans and delegation to Claude Code / Codex with the Delegate class (6.10, ADR 0014); browser pack (9.9, ADR 0015); recipes (9.10, ADR 0016); proactive tasks (ADR 0017); Telegram channel (ADR 0018); work/personal profiles (6.11, ADR 0019); data model, phases, risks and open decisions updated |
 | Changes v0.7  | Single Linux host: Windows and macOS removed from scope (ADR 0013); topology, device integration, phase 3, data model and open decisions updated; Linux-specific network and desktop notes (6.3, 12) |
@@ -1401,22 +1402,21 @@ Column types are indicative; exact types, indexes and constraints are finalised 
 | DELETE | `/api/memories/{id}`                     | 2     |
 | GET    | `/api/memories/export`                   | 2     |
 | GET    | `/api/tools`                             | 2     |
-| POST   | `/api/tools/{id}/approve-definition`     | 2     |
+| POST   | `/api/tools/{id}/definition-approval`    | 2     |
 | GET    | `/api/approvals/pending`                 | 2     |
-| POST   | `/api/approvals/{id}/approve`            | 2     |
-| POST   | `/api/approvals/{id}/reject`             | 2     |
+| POST   | `/api/approvals/{id}/decision`           | 2     |
 | GET    | `/api/activity`                          | 2     |
-| POST   | `/api/turns/{id}/cancel`                 | 1     |
+| POST   | `/api/turns/{id}/cancellation`           | 1     |
 | GET    | `/api/devices`                           | 2     |
 | POST   | `/api/devices/pair`                      | later (ADR 0009) |
 | DELETE | `/api/devices/{id}` (revoke)             | later (ADR 0009) |
 | GET    | `/api/plans/{id}`                        | 4     |
 | GET    | `/api/delegations/{id}` (diff, summary, log) | 4 |
 | GET    | `/api/recipes`                           | 6     |
-| POST   | `/api/recipes/{id}/run`                  | 6     |
+| POST   | `/api/recipes/{id}/runs`                 | 6     |
 | GET    | `/api/schedules`                         | 6     |
 
-All mutating endpoints accept `Idempotency-Key`; all endpoints accept and echo `X-Correlation-Id` (6.9).
+All mutating endpoints accept `Idempotency-Key`; all endpoints accept and echo `X-Correlation-Id` (6.9). Authentication, error codes, pagination, concurrency, the SSE event catalogue and compatibility rules: [api/conventions.md](api/conventions.md). How the endpoints serve the user: [product/user-journeys.md](product/user-journeys.md).
 
 Chat responses stream via SSE. WebSocket is introduced only when bidirectional real-time traffic is required (voice, device status).
 

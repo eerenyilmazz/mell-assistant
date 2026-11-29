@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.1-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.1"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8.2-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8.2"></a>
   <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="docs/security/threat-model.md"><img src="https://img.shields.io/badge/threat_model-STRIDE_%C2%B7_OWASP_Agentic-EEEAE2?style=flat-square&labelColor=111110" alt="Threat model: STRIDE and OWASP Agentic Top 10"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
@@ -211,6 +211,8 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 | [Threat model](docs/security/threat-model.md) | Assets, adversaries, STRIDE per boundary, OWASP Agentic Top 10, abuse cases, security tests |
 | [Operations](docs/operations/README.md) | Data lifecycle and backups, secrets, releases and updates, observability |
 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans, delegation |
+| [User journeys](docs/product/user-journeys.md) | Eleven day-to-day journeys, what you see, and how each fails safely |
+| [API conventions](docs/api/conventions.md) | Authentication, errors, pagination, idempotency, SSE event catalogue |
 | [Glossary](docs/GLOSSARY.md) | Taint, approval binding, quarantined reader, data tier and other terms |
 | [Documentation index](docs/README.md) | Everything, organised by what you need |
 
