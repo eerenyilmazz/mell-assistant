@@ -7,7 +7,7 @@ base64 WOFF2 @font-face rules, and writes the result to docs/assets/*.svg, so
 the graphics render identically on GitHub without network font loading.
 
 Fonts (SIL Open Font License 1.1), from the @fontsource npm packages:
-  @fontsource/instrument-serif, @fontsource/instrument-sans, @fontsource/geist-mono
+  @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono
 
 Usage:
   python3 scripts/build-assets.py --fonts <node_modules/@fontsource>
@@ -18,12 +18,11 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 FACES = [  # (css family, package, file stem, weight)
-    ("Instrument Serif", "instrument-serif", "instrument-serif", 400),
-    ("Instrument Sans", "instrument-sans", "instrument-sans", 400),
-    ("Instrument Sans", "instrument-sans", "instrument-sans", 500),
-    ("Instrument Sans", "instrument-sans", "instrument-sans", 600),
-    ("Geist Mono", "geist-mono", "geist-mono", 400),
-    ("Geist Mono", "geist-mono", "geist-mono", 500),
+    ("IBM Plex Sans", "ibm-plex-sans", "ibm-plex-sans", 400),
+    ("IBM Plex Sans", "ibm-plex-sans", "ibm-plex-sans", 500),
+    ("IBM Plex Sans", "ibm-plex-sans", "ibm-plex-sans", 600),
+    ("IBM Plex Mono", "ibm-plex-mono", "ibm-plex-mono", 400),
+    ("IBM Plex Mono", "ibm-plex-mono", "ibm-plex-mono", 500),
 ]
 RANGES = {"latin": None, "latin-ext": None}
 

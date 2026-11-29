@@ -2,10 +2,11 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.8.4 — for review                            |
+| Status        | Draft v0.8.5 — for review                            |
 | Owner         | Eren                                                 |
 | Last updated  | 2026-11-29                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.8.5 | UI and documentation graphics move to a formal technical style: light neutral surfaces, one blue accent, IBM Plex Sans and Mono; all graphic text in English (16) |
 | Changes v0.8.4 | Editorial: product name written as "Mell" throughout; UI sketch path and alignment fixed |
 | Changes v0.8.3 | Validation spikes S1–S9 at the start of Phase 0; work breakdown for Phases 0–2 with a phase-entry review rule; documentation consistency check in CI (19) |
 | Changes v0.8.2 | API conventions (errors, pagination, idempotency, SSE event catalogue) and user journeys added; non-CRUD endpoints become sub-resources (13.2) |
@@ -1601,18 +1602,18 @@ The common performance failure in LLM chat UIs is re-parsing and re-rendering th
 5. **Defer heavy blocks.** Syntax highlighting and diagrams render after their block closes.
 6. **Measure.** Frame time and input latency during a 2,000-token answer are part of the Phase 1 baseline.
 
-**Design direction: a calm command surface, not a chat app and not a sci-fi HUD.** The primary view (16.6) pairs an editorial thread — what you asked, what Mell did, what it needs from you — with a quiet context column showing what Mell knows, what it runs on and what it is allowed to do. The tone is professional and authoritative through restraint: typography, alignment and real data, not effects.
+**Design direction: a calm command surface, not a chat app and not a sci-fi HUD.** The primary view (16.6) pairs an editorial thread — what you asked, what Mell did, what it needs from you — with a quiet context column showing what Mell knows, what it runs on and what it is allowed to do. The tone is formal and technical, in the manner of well-made engineering documentation: neutral surfaces, clear hierarchy, real data and no effects.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Background / surface | `#111110` / `#161513` | Warm near-black; no gradients |
-| Lines | `#2A2825`, `#3A3733` | Hairline separators instead of nested cards |
-| Text | `#EEEAE2` / `#A39E93` / `#6E6A62` | Primary, secondary, tertiary |
-| Accent | `#FF5A1F` (signal orange) | One accent only: listening state, the decision point, the primary action |
-| Status | `#8DB38B` ok · `#E2574C` blocked | Muted, never neon |
-| Type | Instrument Serif (utterances, headings) · Instrument Sans (UI) · Geist Mono (data, receipts) | Distinct roles; tabular data in mono |
+| Background / surface | `#FFFFFF` / `#F6F8FA` | Light, neutral; no gradients. A dark theme derives from the same roles later |
+| Lines | `#D1D9E0`, `#8C959F` | Thin borders and separators; cards are never nested |
+| Text | `#1F2328` / `#59636E` / `#818B98` | Primary, secondary, tertiary |
+| Accent | `#0969DA` (blue), tint `#DDF4FF` | One accent only: the Permission Engine, the decision point, the primary action |
+| Status | `#1A7F37` allowed · `#CF222E` blocked · `#9A6700` approval needed | Used only for state, never decoration |
+| Type | IBM Plex Sans (interface, headings) · IBM Plex Mono (data, receipts, identifiers) | Two families; tabular data in mono |
 
-Explicitly avoided, because they read as generic AI output: cyan-on-dark palettes, purple-to-blue gradients, glows and glassmorphism, glowing orbs, chat bubbles, cards nested in cards, decorative or simulated telemetry. Motion only reflects real state changes and respects the OS "reduce motion" setting. The design is original; no third-party characters, logos or film interfaces are reproduced. Graphics are built from `docs/assets/src/` by `scripts/build-assets.py`, which embeds subset fonts (OFL).
+Explicitly avoided, because they read as generic AI output or as decoration: cyan-on-dark palettes, purple-to-blue gradients, glows and glassmorphism, glowing orbs, chat bubbles, cards nested in cards, decorative or simulated telemetry. Motion only reflects real state changes and respects the OS "reduce motion" setting. The design is original; no third-party characters, logos or film interfaces are reproduced. Graphics are built from `docs/assets/src/` by `scripts/build-assets.py`, which embeds subset fonts (OFL).
 
 The wireframes in 16.1–16.5 fix information content for the secondary views; the visual reference for the primary view is the concept in 16.6.
 

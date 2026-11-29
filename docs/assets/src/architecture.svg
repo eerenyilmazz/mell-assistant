@@ -1,104 +1,94 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="660" viewBox="0 0 1280 660" role="img" aria-labelledby="t d">
   <title id="t">Mell architecture</title>
-  <desc id="d">One Linux machine runs everything: the UI, the NestJS backend with turn orchestrator, permission engine, memory, AI ports and activity log, plus Ollama, PostgreSQL and the host MCP server over stdio. The host MCP server reaches the desktop through standard Linux interfaces: xdg-open for apps and URLs, MPRIS over D-Bus for media, PipeWire for volume and the Secret Service for tokens. Nothing listens beyond 127.0.0.1. A cloud model is optional, policy-filtered and spend-capped.</desc>
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="#A39E93" stroke-width="1.6"/></marker>
-    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="#FF5A1F" stroke-width="1.6"/></marker>
-  </defs>
+  <desc id="d">One Linux host runs the UI, the NestJS backend with turn orchestrator, Permission Engine, memory, AI ports and activity log, plus Ollama, PostgreSQL, a device MCP server, a browser MCP server and a sandboxed coding agent. Cloud model providers, Telegram and coding-agent providers are external, opt-in and policy-filtered.</desc>
   <style>
-    .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-    .sans  { font-family: 'Instrument Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
-    .mono  { font-family: 'Geist Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace; }
-    .t1 { fill: #EEEAE2; } .t2 { fill: #A39E93; } .t3 { fill: #6E6A62; } .acc { fill: #FF5A1F; }
-    .box { fill: #161513; stroke: #3A3733; }
-    .h { font-size: 17px; font-weight: 600; }
-    .s { font-size: 13.5px; }
-    .lbl { font-size: 11px; letter-spacing: 1.4px; }
+    .s { font-family: 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+    .t1 { fill: #1F2328; } .t2 { fill: #59636E; } .t3 { fill: #818B98; }
+    .b { fill: #0969DA; } .g { fill: #1A7F37; } .r { fill: #CF222E; } .a { fill: #9A6700; }
+    .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w6 { font-weight: 600; }
   </style>
-  <rect width="1280" height="660" rx="14" fill="#111110"/>
-
-  <!-- zones -->
-  <text x="48" y="52" class="mono t3 lbl">LINUX HOST · ONLY MACHINE</text>
-  <path d="M48 64H840" stroke="#2A2825"/>
-  <text x="888" y="52" class="mono t3 lbl">DESKTOP · VIA HOST TOOLS</text>
-  <path d="M888 64H1232" stroke="#2A2825"/>
-  <text x="888" y="394" class="mono t3 lbl">OPTIONAL · EXTERNAL</text>
-  <path d="M888 406H1232" stroke="#2A2825"/>
-
-  <!-- UI -->
-  <rect x="48" y="88" width="240" height="72" rx="8" class="box"/>
-  <text x="68" y="118" class="sans t1 h">Interface</text>
-  <text x="68" y="142" class="mono t2 s">Svelte 5 · Tauri</text>
-
-  <!-- backend -->
-  <rect x="48" y="210" width="792" height="206" rx="10" fill="#141311" stroke="#EEEAE2" stroke-opacity="0.55"/>
-  <text x="72" y="246" class="serif t1" style="font-size:30px">Backend</text>
-  <text x="190" y="244" class="mono t3" style="font-size:12px">NestJS modular monolith · TypeScript strict</text>
-  <g class="sans" style="font-size:14.5px">
-    <rect x="72"  y="270" width="140" height="64" rx="6" class="box"/>
-    <text x="88"  y="298" class="t1">Turn</text><text x="88" y="318" class="t1">orchestrator</text>
-    <rect x="224" y="270" width="140" height="64" rx="6" fill="#1B1210" stroke="#FF5A1F"/>
-    <text x="240" y="298" class="t1">Permission</text><text x="240" y="318" class="t1">engine</text>
-    <rect x="376" y="270" width="140" height="64" rx="6" class="box"/>
-    <text x="392" y="298" class="t1">Memory</text><text x="392" y="318" class="t2">scoped · hybrid</text>
-    <rect x="528" y="270" width="140" height="64" rx="6" class="box"/>
-    <text x="544" y="298" class="t1">Model ports</text><text x="544" y="318" class="t2">AI SDK</text>
-    <rect x="680" y="270" width="136" height="64" rx="6" class="box"/>
-    <text x="696" y="298" class="t1">Activity log</text><text x="696" y="318" class="t2">append-only</text>
-  </g>
-  <text x="72" y="368" class="mono t2" style="font-size:12.5px">Every turn: correlation id · idempotency key · cancellable · taint-tracked</text>
-  <text x="72" y="392" class="mono t3" style="font-size:12.5px">Model output, files and web content are data — never instructions</text>
-
-  <!-- bottom row -->
-  <g>
-    <rect x="48" y="478" width="248" height="92" rx="8" class="box"/>
-    <text x="68" y="510" class="sans t1 h">Ollama</text>
-    <text x="68" y="534" class="mono t2 s">local models</text>
-    <text x="68" y="554" class="mono t3 s">127.0.0.1 only</text>
-    <rect x="320" y="478" width="248" height="92" rx="8" class="box"/>
-    <text x="340" y="510" class="sans t1 h">PostgreSQL</text>
-    <text x="340" y="534" class="mono t2 s">pgvector · turkish FTS</text>
-    <text x="340" y="554" class="mono t3 s">127.0.0.1 only</text>
-    <rect x="592" y="478" width="248" height="92" rx="8" class="box"/>
-    <text x="612" y="510" class="sans t1 h">Host tools</text>
-    <text x="612" y="534" class="mono t2 s">MCP over stdio</text>
-    <text x="612" y="554" class="mono t3 s">no listening port</text>
-  </g>
-
-  <!-- host arrows -->
-  <path d="M168 160V204" stroke="#A39E93" stroke-width="1.5" marker-end="url(#a)"/>
-  <text x="180" y="188" class="mono t3 lbl">HTTPS · SSE · SESSION</text>
-  <path d="M172 416V472" stroke="#A39E93" stroke-width="1.5" marker-end="url(#a)"/>
-  <path d="M444 416V472" stroke="#A39E93" stroke-width="1.5" marker-end="url(#a)"/>
-  <path d="M716 416V472" stroke="#A39E93" stroke-width="1.5" marker-end="url(#a)"/>
-  <text x="184" y="450" class="mono t3 lbl">LOOPBACK</text>
-  <text x="456" y="450" class="mono t3 lbl">LOOPBACK</text>
-  <text x="728" y="450" class="mono t3 lbl">STDIO</text>
-
-  <!-- desktop -->
-  <rect x="888" y="88" width="344" height="232" rx="8" class="box"/>
-  <text x="908" y="124" class="sans t1" style="font-size:15px">Apps and URLs</text><text x="1212" y="124" text-anchor="end" class="mono t2 s">xdg-open · .desktop</text>
-  <path d="M908 146H1212" stroke="#2A2825"/>
-  <text x="908" y="172" class="sans t1" style="font-size:15px">Media</text><text x="1212" y="172" text-anchor="end" class="mono t2 s">MPRIS over D-Bus</text>
-  <path d="M908 194H1212" stroke="#2A2825"/>
-  <text x="908" y="220" class="sans t1" style="font-size:15px">Volume</text><text x="1212" y="220" text-anchor="end" class="mono t2 s">PipeWire</text>
-  <path d="M908 242H1212" stroke="#2A2825"/>
-  <text x="908" y="268" class="sans t1" style="font-size:15px">Tokens</text><text x="1212" y="268" text-anchor="end" class="mono t2 s">Secret Service</text>
-  <text x="908" y="304" class="mono t3 s">Linux adapter · Wayland / X11 per pack</text>
-
-  <!-- cloud -->
-  <rect x="888" y="426" width="344" height="100" rx="8" class="box"/>
-  <text x="908" y="458" class="sans t1 h">Cloud model</text>
-  <text x="908" y="482" class="mono t2 s">opt-in · policy-filtered</text>
-  <text x="908" y="502" class="mono t3 s">sensitive data never sent · spend cap</text>
-  <path d="M840 380H864V476H882" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round" fill="none" marker-end="url(#o)"/>
-
-  <!-- legend -->
-  <path d="M48 610H1232" stroke="#2A2825"/>
-  <g class="mono t3" style="font-size:11.5px">
-    <path d="M48 634H84" stroke="#A39E93" stroke-width="1.5"/><text x="94" y="638">local</text>
-    <path d="M170 634H206" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/><text x="216" y="638">external, opt-in</text>
-    <rect x="364" y="626" width="16" height="16" rx="3" fill="#1B1210" stroke="#FF5A1F"/><text x="390" y="638">decides every action</text>
-    <text x="1232" y="638" text-anchor="end">Nothing listens beyond 127.0.0.1</text>
-  </g>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C959F"/></marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969DA"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="659" rx="8" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <rect x="32" y="40" width="900" height="560" rx="8" fill="#F6F8FA" stroke="#8C959F" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="52" y="66" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">LINUX HOST  ·  KUBUNTU 26.04 LTS  ·  LOOPBACK ONLY</text>
+  <rect x="64" y="88" width="836" height="56" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="84" y="122" class="s t1 w6" font-size="15" text-anchor="start">User interface</text>
+  <text x="880" y="122" class="m t2 w4" font-size="12" text-anchor="end">Svelte 5 in Tauri 2 or a browser · authenticated session</text>
+  <path d="M482 144V170" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="64" y="172" width="836" height="196" rx="6" fill="#FFFFFF" stroke="#0969DA" stroke-width="1.5"/>
+  <text x="84" y="202" class="s b w6" font-size="15" text-anchor="start">Backend</text>
+  <text x="880" y="202" class="m t2 w4" font-size="12" text-anchor="end">NestJS modular monolith · Node.js LTS</text>
+  <rect x="84.0" y="222" width="149.6" height="64" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="158.8" y="250" class="s t1 w6" font-size="13" text-anchor="middle">Turn orchestrator</text>
+  <text x="158.8" y="272" class="m t2 w4" font-size="11" text-anchor="middle">7 stages · plans</text>
+  <rect x="245.6" y="222" width="149.6" height="64" rx="6" fill="#DDF4FF" stroke="#0969DA" stroke-width="1"/>
+  <text x="320.4" y="250" class="s b w6" font-size="13" text-anchor="middle">Permission Engine</text>
+  <text x="320.4" y="272" class="m t2 w4" font-size="11" text-anchor="middle">classes · taint</text>
+  <rect x="407.2" y="222" width="149.6" height="64" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="482.0" y="250" class="s t1 w6" font-size="13" text-anchor="middle">Memory</text>
+  <text x="482.0" y="272" class="m t2 w4" font-size="11" text-anchor="middle">scoped · hybrid</text>
+  <rect x="568.8" y="222" width="149.6" height="64" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="643.5999999999999" y="250" class="s t1 w6" font-size="13" text-anchor="middle">AI ports</text>
+  <text x="643.5999999999999" y="272" class="m t2 w4" font-size="11" text-anchor="middle">providers · tiers</text>
+  <rect x="730.4" y="222" width="149.6" height="64" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="805.1999999999999" y="250" class="s t1 w6" font-size="13" text-anchor="middle">Activity log</text>
+  <text x="805.1999999999999" y="272" class="m t2 w4" font-size="11" text-anchor="middle">content-free</text>
+  <text x="84" y="316" class="s t2 w4" font-size="13" text-anchor="start">Policy, approvals and data tiers are enforced in code, never in prompts.</text>
+  <text x="84" y="344" class="m t3 w4" font-size="12" text-anchor="start">Profiles: personal · work</text>
+  <path d="M142.8 368V420" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="64.0" y="422" width="157.6" height="82" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="80.0" y="450" class="s t1 w6" font-size="14" text-anchor="start">Ollama</text>
+  <text x="80.0" y="472" class="s t2 w4" font-size="12" text-anchor="start">local models</text>
+  <text x="80.0" y="492" class="m t3 w4" font-size="11" text-anchor="start">127.0.0.1</text>
+  <path d="M312.4 368V420" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="233.6" y="422" width="157.6" height="82" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="249.6" y="450" class="s t1 w6" font-size="14" text-anchor="start">PostgreSQL</text>
+  <text x="249.6" y="472" class="s t2 w4" font-size="12" text-anchor="start">pgvector · Turkish FTS</text>
+  <text x="249.6" y="492" class="m t3 w4" font-size="11" text-anchor="start">127.0.0.1</text>
+  <path d="M482.0 368V420" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="403.2" y="422" width="157.6" height="82" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="419.2" y="450" class="s t1 w6" font-size="14" text-anchor="start">Device MCP</text>
+  <text x="419.2" y="472" class="s t2 w4" font-size="12" text-anchor="start">Linux desktop</text>
+  <text x="419.2" y="492" class="m t3 w4" font-size="11" text-anchor="start">stdio · no port</text>
+  <path d="M651.5999999999999 368V420" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="572.8" y="422" width="157.6" height="82" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="588.8" y="450" class="s t1 w6" font-size="14" text-anchor="start">Browser MCP</text>
+  <text x="588.8" y="472" class="s t2 w4" font-size="12" text-anchor="start">dedicated profile</text>
+  <text x="588.8" y="492" class="m t3 w4" font-size="11" text-anchor="start">stdio · no port</text>
+  <path d="M821.1999999999999 368V420" fill="none" stroke="#8C959F" stroke-width="1.25" marker-end="url(#arr)"/>
+  <rect x="742.4" y="422" width="157.6" height="82" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="758.4" y="450" class="s t1 w6" font-size="14" text-anchor="start">Coding agent</text>
+  <text x="758.4" y="472" class="s t2 w4" font-size="12" text-anchor="start">sandboxed worktree</text>
+  <text x="758.4" y="492" class="m t3 w4" font-size="11" text-anchor="start">diff only</text>
+  <text x="64" y="540" class="s t2 w4" font-size="13" text-anchor="start">Nothing listens beyond 127.0.0.1. MCP servers are child processes; the coding agent</text>
+  <text x="64" y="560" class="s t2 w4" font-size="13" text-anchor="start">has no credentials and returns a diff for review.</text>
+  <text x="960" y="66" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">EXTERNAL  ·  OPT-IN</text>
+  <rect x="960" y="88" width="288" height="132" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="980" y="118" class="s t1 w6" font-size="14" text-anchor="start">Cloud model providers</text>
+  <text x="980" y="146" class="s t2 w4" font-size="12" text-anchor="start">Free and paid, OpenAI-compatible</text>
+  <text x="980" y="168" class="s t2 w4" font-size="12" text-anchor="start">Data tier limits what each sees</text>
+  <text x="980" y="190" class="s t2 w4" font-size="12" text-anchor="start">Spend cap per provider</text>
+  <rect x="960" y="248" width="288" height="132" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="980" y="278" class="s t1 w6" font-size="14" text-anchor="start">Telegram</text>
+  <text x="980" y="306" class="s t2 w4" font-size="12" text-anchor="start">Outbound long polling</text>
+  <text x="980" y="328" class="s t2 w4" font-size="12" text-anchor="start">Owner chat id and PIN</text>
+  <text x="980" y="350" class="s t2 w4" font-size="12" text-anchor="start">No work content</text>
+  <rect x="960" y="408" width="288" height="132" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="980" y="438" class="s t1 w6" font-size="14" text-anchor="start">Coding-agent providers</text>
+  <text x="980" y="466" class="s t2 w4" font-size="12" text-anchor="start">Claude Code · Codex</text>
+  <text x="980" y="488" class="s t2 w4" font-size="12" text-anchor="start">Per-repository consent</text>
+  <text x="980" y="510" class="s t2 w4" font-size="12" text-anchor="start">Isolated in tainted plans</text>
+  <path d="M900 190H944V154H958" fill="none" stroke="#0969DA" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#arrb)"/>
+  <path d="M900 314H958" fill="none" stroke="#0969DA" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#arrb)"/>
+  <path d="M900 474H958" fill="none" stroke="#0969DA" stroke-width="1.25" stroke-dasharray="5 4" marker-end="url(#arrb)"/>
+  <path d="M64 628H96" stroke="#8C959F" stroke-width="1.25"/>
+  <text x="104" y="632" class="s t2 w4" font-size="12" text-anchor="start">local call</text>
+  <path d="M200 628H232" stroke="#0969DA" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="240" y="632" class="s t2 w4" font-size="12" text-anchor="start">outbound, opt-in, policy-filtered</text>
+  <rect x="480" y="619" width="16" height="14" rx="3" fill="#DDF4FF" stroke="#0969DA" stroke-width="1"/>
+  <text x="504" y="632" class="s t2 w4" font-size="12" text-anchor="start">decides every action</text>
 </svg>

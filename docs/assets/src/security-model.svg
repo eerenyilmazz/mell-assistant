@@ -1,59 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" role="img" aria-labelledby="t d">
   <title id="t">Mell security model</title>
-  <desc id="d">The lethal trifecta of private data, untrusted content and external communication; Mell blocks external communication while a turn is tainted. Six defence layers: permission engine, content-based taint, approval binding, pinned tool definitions, no listening ports, supply-chain controls.</desc>
+  <desc id="d">The lethal trifecta of private data, untrusted content and external communication; Mell removes external communication while a turn is tainted. Eight defence layers from policy outside the model to supply-chain controls.</desc>
   <style>
-    .serif { font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif; }
-    .sans  { font-family: 'Instrument Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; }
-    .mono  { font-family: 'Geist Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace; }
-    .t1 { fill: #EEEAE2; } .t2 { fill: #A39E93; } .t3 { fill: #6E6A62; } .acc { fill: #FF5A1F; }
+    .s { font-family: 'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+    .t1 { fill: #1F2328; } .t2 { fill: #59636E; } .t3 { fill: #818B98; }
+    .b { fill: #0969DA; } .g { fill: #1A7F37; } .r { fill: #CF222E; } .a { fill: #9A6700; }
+    .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w6 { font-weight: 600; }
   </style>
-  <rect width="1280" height="380" rx="14" fill="#111110"/>
-  <text x="48" y="48" class="mono t3" style="font-size:11px;letter-spacing:1.6px">THE LETHAL TRIFECTA</text>
-  <text x="520" y="48" class="mono t3" style="font-size:11px;letter-spacing:1.6px">DEFENCE IN DEPTH</text>
-  <path d="M48 66H456M520 66H1232" stroke="#2A2825"/>
-
-  <!-- trifecta -->
-  <path d="M252 118L120 300" stroke="#3A3733" stroke-width="1.5"/>
-  <path d="M252 118L384 300" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <path d="M120 300H384" stroke="#FF5A1F" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <circle cx="252" cy="118" r="40" fill="#161513" stroke="#A39E93"/>
-  <text x="252" y="114" text-anchor="middle" class="sans t1" style="font-size:14px">Private</text>
-  <text x="252" y="132" text-anchor="middle" class="sans t1" style="font-size:14px">data</text>
-  <circle cx="120" cy="300" r="40" fill="#161513" stroke="#A39E93"/>
-  <text x="120" y="296" text-anchor="middle" class="sans t1" style="font-size:14px">Untrusted</text>
-  <text x="120" y="314" text-anchor="middle" class="sans t1" style="font-size:14px">content</text>
-  <circle cx="384" cy="300" r="40" fill="#161513" stroke="#FF5A1F" stroke-dasharray="4 4"/>
-  <text x="384" y="296" text-anchor="middle" class="sans t2" style="font-size:14px">External</text>
-  <text x="384" y="314" text-anchor="middle" class="sans t2" style="font-size:14px">comms</text>
-  <g transform="translate(418 266)"><circle r="11" fill="#111110" stroke="#FF5A1F" stroke-width="1.5"/><path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" stroke="#FF5A1F" stroke-width="1.6" stroke-linecap="round"/></g>
-  <text x="252" y="364" text-anchor="middle" class="mono acc" style="font-size:11.5px;letter-spacing:1.2px">BLOCKED WHILE A TURN IS TAINTED</text>
-  <path d="M488 66V350" stroke="#2A2825"/>
-
-  <!-- layers: 2 columns x 3 rows -->
-  <g>
-    <text x="520" y="106" class="mono acc" style="font-size:12px">01</text>
-    <text x="556" y="106" class="serif t1" style="font-size:25px">Permission engine</text>
-    <text x="556" y="130" class="sans t2" style="font-size:14px">The model proposes; deterministic code decides.</text>
-
-    <text x="900" y="106" class="mono t3" style="font-size:12px">02</text>
-    <text x="936" y="106" class="serif t1" style="font-size:25px">Content-based taint</text>
-    <text x="936" y="130" class="sans t2" style="font-size:14px">Any file, page or document taints the turn.</text>
-
-    <text x="520" y="200" class="mono t3" style="font-size:12px">03</text>
-    <text x="556" y="200" class="serif t1" style="font-size:25px">Approval binding</text>
-    <text x="556" y="224" class="sans t2" style="font-size:14px">Single use, re-verified: what runs is what you approved.</text>
-
-    <text x="900" y="200" class="mono t3" style="font-size:12px">04</text>
-    <text x="936" y="200" class="serif t1" style="font-size:25px">Pinned tools</text>
-    <text x="936" y="224" class="sans t2" style="font-size:14px">First-party only; changes disable the tool.</text>
-
-    <text x="520" y="294" class="mono t3" style="font-size:12px">05</text>
-    <text x="556" y="294" class="serif t1" style="font-size:25px">No listening ports</text>
-    <text x="556" y="318" class="sans t2" style="font-size:14px">Loopback services; devices connect outbound.</text>
-
-    <text x="900" y="294" class="mono t3" style="font-size:12px">06</text>
-    <text x="936" y="294" class="serif t1" style="font-size:25px">Supply chain</text>
-    <text x="936" y="318" class="sans t2" style="font-size:14px">Lockfile only, no install scripts, pinned actions.</text>
-  </g>
-  <path d="M520 158H1232M520 252H1232" stroke="#2A2825"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8C959F"/></marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969DA"/></marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="1279" height="499" rx="8" fill="#FFFFFF" stroke="#D1D9E0"/>
+  <text x="48" y="48" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">THE LETHAL TRIFECTA</text>
+  <rect x="48" y="80" width="420" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="68" y="114" class="s t1 w6" font-size="16" text-anchor="start">Private data</text>
+  <text x="68" y="140" class="m t2 w4" font-size="12" text-anchor="start">memory · files · work data</text>
+  <rect x="48" y="200" width="420" height="84" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="68" y="234" class="s t1 w6" font-size="16" text-anchor="start">Untrusted content</text>
+  <text x="68" y="260" class="m t2 w4" font-size="12" text-anchor="start">pages · files · tickets · tool output</text>
+  <rect x="48" y="320" width="420" height="84" rx="6" fill="#FFEBE9" stroke="#CF222E" stroke-width="1"/>
+  <text x="68" y="354" class="s r w6" font-size="16" text-anchor="start">External communication</text>
+  <text x="68" y="380" class="m t2 w4" font-size="12" text-anchor="start">send · upload · cross-origin</text>
+  <text x="48" y="440" class="s t2 w4" font-size="13" text-anchor="start">While a turn is tainted, Mell removes the third leg:</text>
+  <text x="48" y="462" class="s t1 w5" font-size="13" text-anchor="start">External and Destructive actions are blocked in v0.x.</text>
+  <text x="540" y="48" class="s t3 w6" font-size="11" text-anchor="start" letter-spacing="0.08em">DEFENCE LAYERS</text>
+  <rect x="540" y="70" width="692" height="40" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="95" class="m b w5" font-size="12" text-anchor="start">1</text>
+  <text x="590" y="95" class="s t1 w6" font-size="14" text-anchor="start">Policy outside the model</text>
+  <text x="1212" y="95" class="s t2 w4" font-size="13" text-anchor="end">eight action classes; the model only proposes</text>
+  <rect x="540" y="118" width="692" height="40" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="143" class="m b w5" font-size="12" text-anchor="start">2</text>
+  <text x="590" y="143" class="s t1 w6" font-size="14" text-anchor="start">Content-based taint</text>
+  <text x="1212" y="143" class="s t2 w4" font-size="13" text-anchor="end">any untrusted read taints the turn</text>
+  <rect x="540" y="166" width="692" height="40" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="191" class="m b w5" font-size="12" text-anchor="start">3</text>
+  <text x="590" y="191" class="s t1 w6" font-size="14" text-anchor="start">Plan integrity</text>
+  <text x="1212" y="191" class="s t2 w4" font-size="13" text-anchor="end">frozen plans, quarantined reader, provenance</text>
+  <rect x="540" y="214" width="692" height="40" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="239" class="m b w5" font-size="12" text-anchor="start">4</text>
+  <text x="590" y="239" class="s t1 w6" font-size="14" text-anchor="start">Bound approvals</text>
+  <text x="1212" y="239" class="s t2 w4" font-size="13" text-anchor="end">hash of definition, arguments and targets</text>
+  <rect x="540" y="262" width="692" height="40" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="287" class="m b w5" font-size="12" text-anchor="start">5</text>
+  <text x="590" y="287" class="s t1 w6" font-size="14" text-anchor="start">Data tiers</text>
+  <text x="1212" y="287" class="s t2 w4" font-size="13" text-anchor="end">free providers never see memory or files</text>
+  <rect x="540" y="310" width="692" height="40" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="335" class="m b w5" font-size="12" text-anchor="start">6</text>
+  <text x="590" y="335" class="s t1 w6" font-size="14" text-anchor="start">Isolation</text>
+  <text x="1212" y="335" class="s t2 w4" font-size="13" text-anchor="end">sandboxed coding agent, dedicated browser profile</text>
+  <rect x="540" y="358" width="692" height="40" rx="6" fill="#F6F8FA" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="383" class="m b w5" font-size="12" text-anchor="start">7</text>
+  <text x="590" y="383" class="s t1 w6" font-size="14" text-anchor="start">Network</text>
+  <text x="1212" y="383" class="s t2 w4" font-size="13" text-anchor="end">loopback only; no listening MCP ports</text>
+  <rect x="540" y="406" width="692" height="40" rx="6" fill="#FFFFFF" stroke="#D1D9E0" stroke-width="1"/>
+  <text x="560" y="431" class="m b w5" font-size="12" text-anchor="start">8</text>
+  <text x="590" y="431" class="s t1 w6" font-size="14" text-anchor="start">Supply chain and secrets</text>
+  <text x="1212" y="431" class="s t2 w4" font-size="13" text-anchor="end">lockfile, release-age delay, Secret Service</text>
 </svg>
