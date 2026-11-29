@@ -24,3 +24,17 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0011 | [Svelte 5 for the frontend](0011-svelte-5-frontend.md) | accepted |
 | 0012 | [Capability packs and the Control action class](0012-capability-packs-and-control-class.md) | accepted |
 | 0013 | [Single Linux host](0013-single-linux-host.md) | accepted |
+| 0014 | [Orchestrator role and delegation to coding agents](0014-orchestrator-and-coding-delegation.md) | accepted |
+| 0015 | [Browser capability pack](0015-browser-pack.md) | accepted |
+| 0016 | [Recipes: learned workflows as reviewed, pinned data](0016-recipes.md) | accepted |
+| 0017 | [Proactive tasks: heartbeat and schedules](0017-proactive-tasks.md) | accepted |
+| 0018 | [Telegram as the remote channel](0018-telegram-channel.md) | accepted |
+| 0019 | [Profiles separate work and personal](0019-profiles.md) | accepted |
+| 0020 | [Kubuntu 26.04 LTS with Plasma on Wayland](0020-kubuntu-lts-plasma-wayland.md) | accepted |
+| 0021 | [No commits by Mell in the work profile](0021-no-commits-in-work-profile.md) | accepted |
+| 0022 | [Every provider, free and paid, behind data-policy tiers](0022-multi-provider-models-with-data-tiers.md) | accepted |
+| 0023 | [Plan-then-execute with a quarantined reader](0023-plan-then-execute-and-quarantined-reader.md) | accepted |
+| 0024 | [Approval design against approval fatigue](0024-approval-design-against-fatigue.md) | accepted |
+| 0025 | [Data lifecycle: retention, encrypted backups and real deletion](0025-data-lifecycle-backup-and-deletion.md) | accepted |
+| 0026 | [Secrets management and rotation](0026-secrets-management.md) | accepted |
+| 0027 | [Releases, signed updates and upgrades](0027-releases-and-updates.md) | accepted |

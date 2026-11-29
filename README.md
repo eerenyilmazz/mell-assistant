@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/status-planning-FF5A1F?style=flat-square&labelColor=111110" alt="Status: planning"></a>
-  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.7-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.7"></a>
-  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-13_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="13 decision records"></a>
+  <a href="docs/PLAN.md"><img src="https://img.shields.io/badge/plan-v0.8-EEEAE2?style=flat-square&labelColor=111110" alt="Plan v0.8"></a>
+  <a href="docs/adr/"><img src="https://img.shields.io/badge/decisions-27_ADRs-EEEAE2?style=flat-square&labelColor=111110" alt="27 decision records"></a>
   <a href="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml"><img src="https://github.com/eerenyilmazz/mell-assistant/actions/workflows/docs.yml/badge.svg" alt="Docs CI"></a>
 </p>
 
@@ -52,7 +52,7 @@ Most assistants either forget everything or remember things you never asked them
 
 ## Ask for anything
 
-Mell is not limited to chat. Abilities arrive as capability packs, so the list keeps growing without changing the core:
+Mell is not limited to chat. It is an orchestrator: abilities arrive as capability packs, heavy coding goes to Claude Code or Codex in a sandbox, and repeated workflows become reviewed recipes. The list keeps growing without changing the core:
 
 | You say | Mell does | Policy |
 | --- | --- | --- |
@@ -60,9 +60,11 @@ Mell is not limited to chat. Abilities arrive as capability packs, so the list k
 | "Şu YouTube videosunu aç" | Opens the link in your browser | Launch |
 | "IntelliJ'de MELL projesini aç" | Launches the IDE with the project | Launch |
 | "Sesi yarıya indir" | Sets system volume | Control |
+| "Şu sayfaya gir, maddeyi açıkla, sonra ~/work/api'de düzelt" | Shows a task plan, reads the page in its own browser profile, explains it, then hands the fix to a coding agent and returns a diff on a new branch | Launch · Read · Delegate (approved) |
+| "Her sabah 9'da CI ve PR durumunu Telegram'dan yaz" | Schedules a background check that only reports | Read — background runs cannot act |
 | "İndirilenler'deki eski PDF'leri sil" | Lists files, then stops: deleting after reading untrusted file names needs a clean, approved turn | Destructive |
 
-Catalog, rules and phases: [plan, Section 9.8](docs/PLAN.md#98-capabilities--ask-for-anything).
+Catalog, rules and phases: plan sections [9.8 Capabilities](docs/PLAN.md#98-capabilities--ask-for-anything), [6.10 Orchestration and Delegation](docs/PLAN.md#610-orchestration-and-delegation), [9.9 Browser](docs/PLAN.md#99-browser) and [9.10 Recipes](docs/PLAN.md#910-recipes).
 
 ## Architecture
 
@@ -75,7 +77,7 @@ Catalog, rules and phases: [plan, Section 9.8](docs/PLAN.md#98-capabilities--ask
 | **One host, one source of truth** | One Linux machine; the backend holds all state, credentials and policy ([ADR 0013](docs/adr/0013-single-linux-host.md)). |
 | **Nothing listens that doesn't have to** | Ollama and PostgreSQL bind to loopback; device MCP servers open no port at all. |
 | **Modular monolith** | NestJS modules with enforced boundaries — no microservices to operate. |
-| **Replaceable models** | All model access goes through internal ports; local by default, cloud opt-in. |
+| **Any model, free or paid** | Every provider plugs in as configuration; a data tier decides what each may see, so free models never get your memory or files. Local by default. |
 
 <details>
 <summary><b>Request flow (sequence diagram)</b></summary>
@@ -116,7 +118,7 @@ Every message goes through the same seven deterministic stages. The model decide
 
 ## Security model
 
-Mell holds personal data and can act on your machines, so security is part of the core design. The key idea: an agent with private data, untrusted content and a way to send data out can be turned against its user — so Mell removes the third capability whenever untrusted content is in play.
+Mell holds personal data and can act on your machines, so security is part of the core design. The key idea: an agent with private data, untrusted content and a way to send data out can be turned against its user — so Mell removes the third capability whenever untrusted content is in play. For multi-step tasks it also freezes the plan before reading anything untrusted, and a separate tool-less model reads pages and files, so injected text cannot add steps ([plan 9.11](docs/PLAN.md#911-plan-integrity-provenance-and-the-quarantined-reader)).
 
 <p align="center">
   <img src="docs/assets/security-model.svg" alt="Lethal trifecta with external communication blocked while a turn is tainted, and six defence layers" width="100%">
@@ -131,10 +133,10 @@ Threats, mitigations and the tests that verify them: [threat model](docs/securit
 | Language | TypeScript (`strict`), end-to-end | One language for backend, UI, MCP servers and desktop shell ([ADR 0001](docs/adr/0001-typescript-end-to-end-nestjs-monolith.md)) |
 | Backend | Node.js LTS · NestJS · Zod | Modules, DI and guards that mirror the layered design |
 | Data | PostgreSQL · pgvector · Drizzle | Facts, vectors and Turkish full-text in one store ([ADR 0002](docs/adr/0002-postgresql-pgvector-single-store.md)) |
-| AI | Vercel AI SDK behind internal ports · Ollama | Provider-agnostic; local models first ([ADR 0006](docs/adr/0006-manual-model-selection-first.md)) |
+| AI | Vercel AI SDK behind internal ports · Ollama · any OpenAI-compatible provider | Local first; every provider with a data tier ([ADR 0006](docs/adr/0006-manual-model-selection-first.md), [ADR 0022](docs/adr/0022-multi-provider-models-with-data-tiers.md)) |
 | Tools | Model Context Protocol, official TypeScript SDK | First-party servers with pinned definitions ([ADR 0003](docs/adr/0003-first-party-mcp-servers.md)) |
 | UI | Svelte 5 · SvelteKit (static) · shadcn-svelte · Tailwind | Fine-grained updates for token streaming ([ADR 0011](docs/adr/0011-svelte-5-frontend.md)) |
-| Desktop | Linux · Tauri 2 | One platform; small footprint; AppImage and `.deb` ([ADR 0013](docs/adr/0013-single-linux-host.md)) |
+| Desktop | Kubuntu 26.04 LTS · Plasma Wayland · Tauri 2 | One platform; small footprint; AppImage and `.deb` ([ADR 0013](docs/adr/0013-single-linux-host.md), [ADR 0020](docs/adr/0020-kubuntu-lts-plasma-wayland.md)) |
 | Voice *(Phase 5)* | LiveKit Agents (Node.js), self-hosted | Same language, measured latency budget |
 | Quality | Vitest · Testcontainers · Playwright · dependency-cruiser · OpenTelemetry | Tests, architecture rules and per-stage traces |
 
@@ -162,7 +164,9 @@ Exit criteria for each phase: [plan, Section 15](docs/PLAN.md#15-delivery-phases
 | | Document | What you'll find |
 | --- | --- | --- |
 | 📘 | [Project plan](docs/PLAN.md) | Scope, prior-art review, architecture, permission model, memory, voice, data model, evaluation, phases, risks |
-| 🧭 | [Decision records](docs/adr/) | Twelve ADRs with options, risks and rollback |
+| 🧭 | [Decision records](docs/adr/) | 27 ADRs with options, risks and rollback |
+| ⚙️ | [Operations](docs/operations/README.md) | Data lifecycle and backups, secrets, releases and updates, observability |
+| 🧪 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans |
 | 🛡️ | [Threat model](docs/security/threat-model.md) | Assets, adversaries, STRIDE, OWASP Agentic Top 10, security tests |
 | 📖 | [Glossary](docs/GLOSSARY.md) | Taint, approval binding, turn pipeline and other terms |
 | 🗂️ | [Documentation index](docs/README.md) | Everything else, organised by what you need |
