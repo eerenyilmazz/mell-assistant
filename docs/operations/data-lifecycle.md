@@ -7,7 +7,7 @@ Design specification for [ADR 0025](../adr/0025-data-lifecycle-backup-and-deleti
 | Data | Where | Kept | After that |
 | --- | --- | --- | --- |
 | Conversations and messages | `conversations`, `messages` | Until the user deletes them | — |
-| Memory entries, including superseded versions | `memory_entries`, `memory_sources` | Until the user deletes them; superseded versions stay for history (PLAN.md 10.2) | User can purge history per entry |
+| Memory entries, including superseded versions | `memory_entries`, `memory_sources` | Until the user deletes them; superseded versions stay for history (PLAN.md 10.4) | User can purge history per entry |
 | Rejected memory candidates (Phase 4) | Candidate table | 30 days | Hard delete |
 | Raw tool results (file text, page text, agent output) | `messages` (tool role) | 30 days | Replaced by size and hash |
 | Activity log (content-free) | `activity_logs` | 13 months | Hard delete, oldest first |

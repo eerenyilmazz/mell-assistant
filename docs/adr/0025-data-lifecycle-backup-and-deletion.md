@@ -5,7 +5,7 @@ Date: 2026-11-29 · Deciders: Eren
 
 ## Context
 
-PLAN.md 10.5 promises export and "automated PostgreSQL backups", and 10.2 promises that deletion is real. Three things were not defined:
+PLAN.md 10.5 promises export and "automated PostgreSQL backups", and 10.4 promises that deletion removes the entry, its embedding and derived data. Three things were not defined:
 
 - how long each kind of data lives
 - where backups go and how they are protected
