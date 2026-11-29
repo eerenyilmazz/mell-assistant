@@ -41,7 +41,7 @@ How Mell is meant to be used day to day, written from the owner's side. Each jou
 
 ## J2 — Ask and remember
 
-> "Kanka, Mell projesinde Postgres 16 kullanıyoruz, bunu hatırla."
+> "Mell projesinde Postgres 16 kullanıyoruz, bunu hatırla."
 
 1. Mell answers, then proposes a memory entry "Mell project uses PostgreSQL 16" in scope *Mell project*, showing its source (this message).
 2. The user confirms. The entry is stored with source and time.
