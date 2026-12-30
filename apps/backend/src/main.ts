@@ -10,6 +10,8 @@ import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository
 import { ToolCatalog } from './tools/application/tool-catalog.js';
 import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
 import { PgToolRepository } from './tools/infrastructure/pg-tool-repository.js';
+import { ApprovalService } from './approvals/application/approval.service.js';
+import { PgApprovalRepository } from './approvals/infrastructure/pg-approval-repository.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './common/config.js';
 import { createLogger } from './common/logger.js';
@@ -47,13 +49,23 @@ const toolServer =
   deviceScript === undefined
     ? undefined
     : await McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? '');
-const tools = new ToolCatalog(new PgToolRepository(pool), toolServer);
+const approvalRepo = new PgApprovalRepository(pool);
+const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
+  approvals: approvalRepo,
+  onMismatch: (approvalId, fields) => {
+    logger.warn(
+      { approvalId, fields, errorCode: 'APPROVAL_BINDING_MISMATCH' },
+      'approval.binding_mismatch',
+    );
+  },
+});
 await tools.sync();
 
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger),
   conversations: new ConversationService(new PgConversationRepository(pool)),
   tools,
+  approvals: new ApprovalService(approvalRepo),
   memory: new MemoryService(new PgMemoryRepository(pool)),
   catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
     gateway.register(p);

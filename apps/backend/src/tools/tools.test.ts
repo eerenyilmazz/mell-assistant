@@ -80,7 +80,8 @@ test(
         );
         await first.approve(pending.id, pending.pendingHash);
         assert.deepEqual(await first.call('filesystem.read', { path: 'a' }, signal, clean()), {
-          content: [{ type: 'text', text: 'read a' }],
+          kind: 'result',
+          value: { content: [{ type: 'text', text: 'read a' }] },
         });
 
         // Reconnect with the same definition: still active.

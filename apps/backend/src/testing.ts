@@ -36,6 +36,7 @@ export const idleDeps: AppDeps = {
   runner: idleRunner,
   conversations: { list: unavailable, create: unavailable, messages: unavailable },
   tools: { list: unavailable, approve: unavailable },
+  approvals: { pending: unavailable, decide: unavailable },
   memory: {
     scopes: unavailable,
     createScope: unavailable,
