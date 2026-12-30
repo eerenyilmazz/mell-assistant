@@ -14,6 +14,8 @@ import { PgConversationRepository } from './conversation/infrastructure/pg-conve
 import { ensureDefaults } from './db/defaults.js';
 import { PgTurnRepository } from './conversation/infrastructure/pg-turn-repository.js';
 import { LaunchTokenStore } from './security/domain/launch-token.js';
+import { checkSecretStore } from './secrets/domain/secret-store.js';
+import { SecretToolStore } from './secrets/infrastructure/secret-tool.store.js';
 
 const config = loadConfig();
 const logger = createLogger(config.logLevel);
@@ -25,7 +27,14 @@ const interrupted = await repo.markInterrupted();
 if (interrupted > 0) logger.warn({ interrupted }, 'turns left running by a crash were interrupted');
 
 const gateway = new ModelGateway({ ollama: ollamaAdapter });
-for (const provider of await loadProviders(pool)) gateway.register(provider);
+// Degraded mode (docs/operations/secrets.md 1): without the secret store only local models run.
+const secretsMode = await checkSecretStore(new SecretToolStore());
+if (secretsMode === 'degraded') {
+  logger.warn({ errorCode: 'SECRETS_DEGRADED' }, 'secret store unavailable: local models only');
+}
+for (const provider of await loadProviders(pool)) {
+  if (secretsMode === 'normal' || provider.dataTier === 'local') gateway.register(provider);
+}
 
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger),
@@ -33,6 +42,7 @@ const app = await createApp(config, logger, {
   catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
     gateway.register(p);
   }),
+  secretsMode,
   checks: [{ name: 'database', run: () => pool.query('SELECT 1').then(() => undefined) }],
 });
 await app.listen(config.port, config.host);

@@ -21,6 +21,9 @@ import { LaunchTokenStore } from './security/domain/launch-token.js';
 import type { OriginPolicy } from './security/domain/origin-policy.js';
 import { SessionStore } from './security/domain/session-store.js';
 import { ORIGIN_POLICY } from './security/tokens.js';
+import { SecretsController } from './secrets/api/secrets.controller.js';
+import type { SecretsMode } from './secrets/domain/secret-store.js';
+import { SECRETS_MODE } from './secrets/tokens.js';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
 
@@ -30,6 +33,8 @@ export interface AppDeps {
   readonly catalog: CatalogApi;
   /** Extra readiness checks (database, model runtime, ...). */
   readonly checks?: readonly ReadinessCheck[];
+  /** Result of the startup secret-store check; absent means normal. */
+  readonly secretsMode?: SecretsMode;
 }
 
 export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps) {
@@ -56,6 +61,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       ConversationController,
       ConversationsController,
       CatalogController,
+      SecretsController,
     ],
     providers: [
       { provide: APP_CONFIG, useValue: config },
@@ -66,6 +72,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       { provide: CATALOG, useValue: deps.catalog },
       { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },
       { provide: ORIGIN_POLICY, useValue: policy },
+      { provide: SECRETS_MODE, useValue: deps.secretsMode ?? 'normal' },
       { provide: LaunchTokenStore, useValue: new LaunchTokenStore() },
       { provide: SessionStore, useValue: new SessionStore() },
       SessionService,

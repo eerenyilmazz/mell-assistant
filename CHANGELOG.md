@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Secret store port with a startup canary self-test (2 s timeout) and degraded mode (local models only), `GET /api/secrets/status`, and a Secret Service adapter through `secret-tool` (P0-06). Not yet verified on Kubuntu: spike S5 (OD-13) still needs the Linux host.
 - `packages/eval`: evaluation harness (case schema, deterministic grading, recorded runs, Markdown report) with seed sets for `tools`, `routing` and `chat-tr` (P1-07, partial: live model runs and the nightly job are open).
 - `LICENSE`: all rights reserved, source visible for evaluation only, matching the owner's other repositories; README licence section updated.
 - Project governance: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, pull request template, code owners, documentation index and glossary.
