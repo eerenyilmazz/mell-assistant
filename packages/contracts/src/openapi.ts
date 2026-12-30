@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ProblemDetails } from './errors.js';
 import { HealthResponse, ReadyResponse } from './health.js';
 import { SessionCreateRequest, SessionCreateResponse } from './session.js';
+import { SendMessageRequest, StreamEvent } from './sse.js';
 
 const schemas = {
   HealthResponse,
@@ -9,6 +10,8 @@ const schemas = {
   ProblemDetails,
   SessionCreateRequest,
   SessionCreateResponse,
+  SendMessageRequest,
+  StreamEvent,
 };
 
 function jsonContent(name: keyof typeof schemas) {
@@ -53,6 +56,59 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
             '401': problem('UNAUTHENTICATED'),
             '403': problem('ORIGIN_REJECTED'),
             '503': problem('NOT_READY; detail names the failing checks'),
+          },
+        },
+      },
+      '/api/conversations/{id}/messages': {
+        post: {
+          operationId: 'sendMessage',
+          summary: 'Send a message; the answer streams as server-sent events (StreamEvent)',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+            {
+              name: 'Idempotency-Key',
+              in: 'header',
+              required: true,
+              schema: { type: 'string', format: 'uuid' },
+            },
+            { name: 'X-CSRF-Token', in: 'header', required: true, schema: { type: 'string' } },
+          ],
+          requestBody: { required: true, content: jsonContent('SendMessageRequest') },
+          responses: {
+            '200': {
+              description: 'text/event-stream; each frame carries one StreamEvent',
+              content: {
+                'text/event-stream': { schema: { $ref: '#/components/schemas/StreamEvent' } },
+              },
+            },
+            '400': problem('VALIDATION_FAILED'),
+            '401': problem('UNAUTHENTICATED'),
+            '403': problem('ORIGIN_REJECTED or CSRF_INVALID'),
+            '404': problem('NOT_FOUND'),
+            '409': problem('IDEMPOTENCY_KEY_REUSED or TURN_IN_PROGRESS'),
+            '422': problem('DATA_TIER_INSUFFICIENT'),
+          },
+        },
+      },
+      '/api/turns/{id}/cancellation': {
+        post: {
+          operationId: 'cancelTurn',
+          summary: 'Ask a running turn to stop',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+            {
+              name: 'Idempotency-Key',
+              in: 'header',
+              required: true,
+              schema: { type: 'string', format: 'uuid' },
+            },
+            { name: 'X-CSRF-Token', in: 'header', required: true, schema: { type: 'string' } },
+          ],
+          responses: {
+            '202': { description: 'The turn is stopping' },
+            '401': problem('UNAUTHENTICATED'),
+            '403': problem('ORIGIN_REJECTED or CSRF_INVALID'),
+            '409': problem('TURN_NOT_CANCELLABLE'),
           },
         },
       },

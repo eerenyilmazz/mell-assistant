@@ -81,6 +81,190 @@
         }
       }
     },
+    "/api/conversations/{id}/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "summary": "Send a message; the answer streams as server-sent events (StreamEvent)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "text/event-stream; each frame carries one StreamEvent",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamEvent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ORIGIN_REJECTED or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "IDEMPOTENCY_KEY_REUSED or TURN_IN_PROGRESS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "DATA_TIER_INSUFFICIENT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/turns/{id}/cancellation": {
+      "post": {
+        "operationId": "cancelTurn",
+        "summary": "Ask a running turn to stop",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The turn is stopping"
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "ORIGIN_REJECTED or CSRF_INVALID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "TURN_NOT_CANCELLABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/session": {
       "post": {
         "operationId": "createSession",
@@ -307,6 +491,349 @@
           "csrfToken"
         ],
         "additionalProperties": false
+      },
+      "SendMessageRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32000
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "StreamEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "turn.started"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "model": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "model"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "message.delta"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "turn.completed"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "usage": {
+                    "type": "object",
+                    "properties": {
+                      "inputTokens": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "outputTokens": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "inputTokens",
+                      "outputTokens"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "durationMs": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "replayed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "usage",
+                  "durationMs",
+                  "replayed"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "turn.cancelled"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "turn.failed"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "problem": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "integer",
+                        "minimum": 400,
+                        "maximum": 599
+                      },
+                      "detail": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string",
+                        "enum": [
+                          "VALIDATION_FAILED",
+                          "UNAUTHENTICATED",
+                          "ORIGIN_REJECTED",
+                          "CSRF_INVALID",
+                          "POLICY_DENIED",
+                          "NOT_FOUND",
+                          "IDEMPOTENCY_KEY_REUSED",
+                          "APPROVAL_BINDING_MISMATCH",
+                          "APPROVAL_CONSUMED",
+                          "APPROVAL_EXPIRED",
+                          "VERSION_CONFLICT",
+                          "TURN_NOT_CANCELLABLE",
+                          "TURN_IN_PROGRESS",
+                          "DATA_TIER_INSUFFICIENT",
+                          "SPEND_CAP_REACHED",
+                          "PROFILE_FORBIDS_ACTION",
+                          "RATE_LIMITED",
+                          "NOT_READY",
+                          "DEGRADED_MODE",
+                          "INTERNAL"
+                        ]
+                      },
+                      "traceId": {
+                        "type": "string"
+                      },
+                      "errors": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "message"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "title",
+                      "status",
+                      "code",
+                      "traceId",
+                      "errors"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "problem"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "heartbeat"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   }

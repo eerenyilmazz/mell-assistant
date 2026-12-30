@@ -13,9 +13,15 @@ export interface TurnInput {
 }
 
 export type TurnEvent =
-  | { readonly type: 'turn.started'; readonly turnId: string }
-  | { readonly type: 'delta'; readonly text: string }
-  | { readonly type: 'turn.completed'; readonly turnId: string; readonly replayed: boolean }
+  | { readonly type: 'turn.started'; readonly turnId: string; readonly model: string }
+  | { readonly type: 'delta'; readonly turnId: string; readonly text: string }
+  | {
+      readonly type: 'turn.completed';
+      readonly turnId: string;
+      readonly replayed: boolean;
+      readonly usage: { readonly inputTokens: number; readonly outputTokens: number };
+      readonly durationMs: number;
+    }
   | { readonly type: 'turn.cancelled'; readonly turnId: string };
 
 export interface TurnOptions {
@@ -67,9 +73,15 @@ export class TurnOrchestrator {
       }
       if (turn.status === 'completed' && turn.assistantText !== null) {
         // REL-01: a retry gets the first result, never a second turn.
-        yield { type: 'turn.started', turnId: turn.id };
-        yield { type: 'delta', text: turn.assistantText };
-        yield { type: 'turn.completed', turnId: turn.id, replayed: true };
+        yield { type: 'turn.started', turnId: turn.id, model: conversation.modelName };
+        yield { type: 'delta', turnId: turn.id, text: turn.assistantText };
+        yield {
+          type: 'turn.completed',
+          turnId: turn.id,
+          replayed: true,
+          usage: { inputTokens: 0, outputTokens: 0 },
+          durationMs: 0,
+        };
         return;
       }
       throw new ApiError(409, 'TURN_IN_PROGRESS', `The turn is ${turn.status}.`);
@@ -77,7 +89,7 @@ export class TurnOrchestrator {
 
     const turnId = opened.turnId;
     const log = this.log.child({ correlationId: input.correlationId, turnId });
-    yield { type: 'turn.started', turnId };
+    yield { type: 'turn.started', turnId, model: conversation.modelName };
 
     let finished = false;
     try {
@@ -94,7 +106,7 @@ export class TurnOrchestrator {
         if (chunk.type === 'delta') {
           firstTokenAt ??= Date.now();
           text += chunk.text;
-          yield { type: 'delta', text: chunk.text };
+          yield { type: 'delta', turnId, text: chunk.text };
         } else {
           usage = { inputTokens: chunk.inputTokens, outputTokens: chunk.outputTokens };
         }
@@ -114,7 +126,13 @@ export class TurnOrchestrator {
       });
       finished = true;
       log.info({ stage: 'record', outputTokens: usage.outputTokens }, 'turn completed');
-      yield { type: 'turn.completed', turnId, replayed: false };
+      yield {
+        type: 'turn.completed',
+        turnId,
+        replayed: false,
+        usage,
+        durationMs: Date.now() - startedAt,
+      };
     } catch (error) {
       if (signal.aborted) {
         await this.repo.finish(turnId, 'cancelled');

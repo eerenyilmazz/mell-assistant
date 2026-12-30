@@ -3,6 +3,9 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import type { Logger } from 'pino';
 import { APP_CONFIG, LOGGER } from './common/tokens.js';
 import type { AppConfig } from './common/config.js';
+import { ConversationController } from './conversation/api/conversation.controller.js';
+import { ActiveTurns, type TurnRunner } from './conversation/application/turn-runner.js';
+import { ACTIVE_TURNS, TURN_RUNNER } from './conversation/tokens.js';
 import { HealthController } from './health/api/health.controller.js';
 import { READINESS_CHECKS, type ReadinessCheck } from './health/readiness.js';
 import { AuthGuard } from './security/api/auth.guard.js';
@@ -16,7 +19,13 @@ import { ORIGIN_POLICY } from './security/tokens.js';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
 
-export function buildAppModule(config: AppConfig, logger: Logger) {
+export interface AppDeps {
+  readonly runner: TurnRunner;
+  /** Extra readiness checks (database, model runtime, ...). */
+  readonly checks?: readonly ReadinessCheck[];
+}
+
+export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps) {
   const bindingCheck: ReadinessCheck = {
     name: 'binding',
     run: () =>
@@ -34,11 +43,13 @@ export function buildAppModule(config: AppConfig, logger: Logger) {
   };
 
   @Module({
-    controllers: [HealthController, SessionController],
+    controllers: [HealthController, SessionController, ConversationController],
     providers: [
       { provide: APP_CONFIG, useValue: config },
       { provide: LOGGER, useValue: logger },
-      { provide: READINESS_CHECKS, useValue: [bindingCheck] },
+      { provide: READINESS_CHECKS, useValue: [bindingCheck, ...(deps.checks ?? [])] },
+      { provide: TURN_RUNNER, useValue: deps.runner },
+      { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },
       { provide: ORIGIN_POLICY, useValue: policy },
       { provide: LaunchTokenStore, useValue: new LaunchTokenStore() },
       { provide: SessionStore, useValue: new SessionStore() },
