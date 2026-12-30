@@ -146,3 +146,38 @@ describe('approval rules (PLAN 9.12)', async () => {
     expect(m.record('Financial', 'approve', 0, 5000)).toBe(false);
   });
 });
+
+describe('activity rows (PLAN 16.5)', async () => {
+  const { describeActivity } = await import('./activity.js');
+  const row = (eventType: string, payload: Record<string, string | number | boolean>) => ({
+    id: 'r',
+    correlationId: 'c',
+    eventType,
+    payload,
+    createdAt: '2026-12-31T12:41:07Z',
+  });
+
+  it('shows tool calls with class, taint and outcome tone', () => {
+    const r = describeActivity(
+      row('tool.call', {
+        tool: 'filesystem.list',
+        class: 'Read',
+        decision: 'allow',
+        outcome: 'ok',
+        tainted: true,
+      }),
+    );
+    expect(r.detail).toBe('filesystem.list (Read) · tainted');
+    expect(r.decision).toBe('allow · ok');
+    expect(r.tone).toBe('ok');
+    expect(describeActivity(row('tool.call', { outcome: 'denied' })).tone).toBe('blocked');
+  });
+
+  it('marks disabled definitions and shortens ids', () => {
+    expect(
+      describeActivity(row('tool.definition', { tool: 't', status: 'disabled', hash: 'ab' })).tone,
+    ).toBe('blocked');
+    const m = describeActivity(row('memory.delete', { entryId: '0123456789abcdef' }));
+    expect(m.detail).toBe('entryId=01234567');
+  });
+});

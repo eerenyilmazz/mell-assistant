@@ -24,6 +24,7 @@ const TABLES = [
   'devices',
   'tool_definitions',
   'approval_requests',
+  'activity_logs',
 ];
 
 async function withScratchDb(run: (client: pg.Client) => Promise<void>): Promise<void> {
@@ -62,10 +63,12 @@ test(
         '0003_tools',
         '0004_approvals',
         '0005_approval_class',
+        '0006_activity',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0006_activity');
       assert.equal(await migrateDown(client, dir), '0005_approval_class');
       assert.equal(await migrateDown(client, dir), '0004_approvals');
       assert.equal(await migrateDown(client, dir), '0003_tools');
@@ -80,6 +83,7 @@ test(
         '0003_tools',
         '0004_approvals',
         '0005_approval_class',
+        '0006_activity',
       ]);
     });
   },

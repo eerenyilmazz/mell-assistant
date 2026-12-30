@@ -8,3 +8,4 @@ export { buildOpenApi } from './openapi.js';
 export * from './memory.js';
 export * from './tools.js';
 export * from './approvals.js';
+export * from './activity.js';

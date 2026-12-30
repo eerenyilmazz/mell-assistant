@@ -1,4 +1,5 @@
 import type {
+  ActivityResponse,
   ApprovalResponse,
   ConversationResponse,
   MessageResponse,
@@ -97,6 +98,11 @@ export class MellApi {
     });
     if (res.body === null) return;
     yield* readEvents(res.body);
+  }
+
+  activity(type?: string): Promise<ActivityResponse[]> {
+    const q = type === undefined ? '' : `&type=${encodeURIComponent(type)}`;
+    return this.list<ActivityResponse>(`/api/activity?limit=200${q}`);
   }
 
   pendingApprovals(): Promise<ApprovalResponse[]> {

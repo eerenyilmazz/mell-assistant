@@ -4,6 +4,7 @@ import type {
   MemoryEntryResponse,
   MemoryScopeResponse,
 } from '@mell/contracts';
+import type { ActivityLog } from '../../activity/domain/activity.js';
 import { ApiError } from '../../common/api-error.js';
 import { memoryWriteMode, type TurnState } from '../../policy/domain/permission-engine.js';
 import { fuseRanks, isPolicyLike, withinBudget, type MemoryRepository } from '../domain/memory.js';
@@ -47,6 +48,7 @@ export class MemoryService implements MemoryApi {
   constructor(
     private readonly repo: MemoryRepository,
     private readonly vector?: VectorRetriever,
+    private readonly activity?: ActivityLog,
   ) {}
 
   scopes(profileId: string): Promise<MemoryScopeResponse[]> {
@@ -70,6 +72,11 @@ export class MemoryService implements MemoryApi {
     if (isPolicyLike(input.content)) throw notStorable();
     const entry = await this.repo.create(input);
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'Unknown profile or scope.');
+    await this.activity?.record('memory.add', {
+      entryId: entry.id,
+      memoryType: entry.memoryType,
+      confirmed: true,
+    });
     return entry;
   }
 
@@ -90,6 +97,11 @@ export class MemoryService implements MemoryApi {
       sourceRef: messageId,
     });
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'Unknown profile or scope.');
+    await this.activity?.record('memory.add', {
+      entryId: entry.id,
+      memoryType: entry.memoryType,
+      confirmed: !turn.tainted,
+    });
     return entry;
   }
 
@@ -97,6 +109,7 @@ export class MemoryService implements MemoryApi {
     if (isPolicyLike(content)) throw notStorable();
     const entry = await this.repo.supersede(id, content);
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'No current entry with this id.');
+    await this.activity?.record('memory.supersede', { entryId: entry.id, previousId: id });
     return entry;
   }
 
@@ -114,5 +127,6 @@ export class MemoryService implements MemoryApi {
 
   async remove(id: string): Promise<void> {
     if (!(await this.repo.remove(id))) throw new ApiError(404, 'NOT_FOUND', 'No such entry.');
+    await this.activity?.record('memory.delete', { entryId: id });
   }
 }

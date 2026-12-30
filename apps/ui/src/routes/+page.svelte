@@ -148,6 +148,7 @@
       <button class="primary wide" onclick={newChat} disabled={selectedModelId === ''}>
         New chat
       </button>
+      <a class="activity-link" href="/activity">Activity log</a>
       <nav aria-label="Conversations">
         {#each conversations as c (c.id)}
           <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
@@ -317,6 +318,10 @@
     flex-direction: column;
     gap: 0.75rem;
     overflow: hidden;
+  }
+  .activity-link {
+    color: var(--accent);
+    font-size: 0.9rem;
   }
   .brand {
     font-weight: 600;
