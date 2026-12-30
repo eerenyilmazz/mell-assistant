@@ -3,9 +3,14 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import type { Logger } from 'pino';
 import { APP_CONFIG, LOGGER } from './common/tokens.js';
 import type { AppConfig } from './common/config.js';
+import { CatalogController } from './catalog/api/catalog.controller.js';
+import type { CatalogApi } from './catalog/application/catalog.service.js';
+import { CATALOG } from './catalog/tokens.js';
+import { ConversationsController } from './conversation/api/conversations.controller.js';
+import type { ConversationApi } from './conversation/application/conversation.service.js';
 import { ConversationController } from './conversation/api/conversation.controller.js';
 import { ActiveTurns, type TurnRunner } from './conversation/application/turn-runner.js';
-import { ACTIVE_TURNS, TURN_RUNNER } from './conversation/tokens.js';
+import { ACTIVE_TURNS, CONVERSATIONS, TURN_RUNNER } from './conversation/tokens.js';
 import { HealthController } from './health/api/health.controller.js';
 import { READINESS_CHECKS, type ReadinessCheck } from './health/readiness.js';
 import { AuthGuard } from './security/api/auth.guard.js';
@@ -21,6 +26,8 @@ const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
 
 export interface AppDeps {
   readonly runner: TurnRunner;
+  readonly conversations: ConversationApi;
+  readonly catalog: CatalogApi;
   /** Extra readiness checks (database, model runtime, ...). */
   readonly checks?: readonly ReadinessCheck[];
 }
@@ -43,12 +50,20 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
   };
 
   @Module({
-    controllers: [HealthController, SessionController, ConversationController],
+    controllers: [
+      HealthController,
+      SessionController,
+      ConversationController,
+      ConversationsController,
+      CatalogController,
+    ],
     providers: [
       { provide: APP_CONFIG, useValue: config },
       { provide: LOGGER, useValue: logger },
       { provide: READINESS_CHECKS, useValue: [bindingCheck, ...(deps.checks ?? [])] },
       { provide: TURN_RUNNER, useValue: deps.runner },
+      { provide: CONVERSATIONS, useValue: deps.conversations },
+      { provide: CATALOG, useValue: deps.catalog },
       { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },
       { provide: ORIGIN_POLICY, useValue: policy },
       { provide: LaunchTokenStore, useValue: new LaunchTokenStore() },

@@ -1,0 +1,23 @@
+import type {
+  CreateModelRequest,
+  CreateProviderRequest,
+  ModelResponse,
+  Profile,
+  ProviderResponse,
+  UsageSummary,
+} from '@mell/contracts';
+import type { ProviderConfig } from '../../ai/domain/ports.js';
+
+/** Persistence port of the catalog: profiles, providers, models and usage. */
+export interface CatalogRepository {
+  profiles(): Promise<Profile[]>;
+  providers(): Promise<ProviderResponse[]>;
+  /** Returns the stored provider and the config the gateway needs (with the key reference). */
+  createProvider(
+    input: CreateProviderRequest,
+  ): Promise<{ response: ProviderResponse; config: ProviderConfig }>;
+  models(): Promise<ModelResponse[]>;
+  /** Undefined when the provider does not exist. */
+  createModel(input: CreateModelRequest): Promise<ModelResponse | undefined>;
+  usage(): Promise<UsageSummary[]>;
+}
