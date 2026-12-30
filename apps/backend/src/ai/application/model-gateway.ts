@@ -23,17 +23,28 @@ export class ModelGateway {
     this.instances.delete(provider.id);
   }
 
-  chat(providerId: string, request: ChatRequest, signal: AbortSignal): AsyncIterable<ChatChunk> {
-    const provider = this.providers.get(providerId);
-    if (provider?.enabled !== true) throw new Error(`Provider not available: ${providerId}`);
-
-    // Checked before any adapter is created or called: a violation sends nothing anywhere.
-    const reason = tierViolation(
+  /** Why the provider's data tier refuses this request, or null if it may receive it. */
+  violation(providerId: string, request: ChatRequest): string | null {
+    const provider = this.available(providerId);
+    return tierViolation(
       provider.dataTier,
       request.profile,
       request.messages.map((m) => m.source),
       provider.workAllowed,
     );
+  }
+
+  private available(providerId: string): ProviderConfig {
+    const provider = this.providers.get(providerId);
+    if (provider?.enabled !== true) throw new Error(`Provider not available: ${providerId}`);
+    return provider;
+  }
+
+  chat(providerId: string, request: ChatRequest, signal: AbortSignal): AsyncIterable<ChatChunk> {
+    const provider = this.available(providerId);
+
+    // Checked before any adapter is created or called: a violation sends nothing anywhere.
+    const reason = this.violation(providerId, request);
     if (reason !== null) throw new DataTierViolation(reason);
 
     let port = this.instances.get(providerId);
