@@ -1,0 +1,43 @@
+# Local services for Mell (PLAN.md 6.8 item 8, 12.1). Run: docker compose -f infrastructure/docker-compose.yml up -d
+# Every port is published on 127.0.0.1 only: Docker's published ports bypass host firewalls such as UFW.
+# Images are pinned by digest; update by digest bump (docs/operations/releases.md), never `latest`.
+# Before first start, create infrastructure/secrets/postgres_password (one line, not committed).
+name: mell
+
+services:
+  postgres:
+    # pgvector/pgvector:pg18, resolved 2026-12-30
+    image: pgvector/pgvector@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:5432:5432'
+    environment:
+      POSTGRES_USER: mell
+      POSTGRES_DB: mell
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mell -d mell']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    # ollama/ollama:latest, resolved 2026-12-30
+    image: ollama/ollama@sha256:668c3d617fb5909328accbb74eb435e2fde5573a6b8227636c6d90fa0abf52b5
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:11434:11434'
+    volumes:
+      - ollama:/root/.ollama
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+
+volumes:
+  pgdata:
+  ollama:

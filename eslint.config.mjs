@@ -9,6 +9,11 @@ export default defineConfig(
     rules: { '@typescript-eslint/no-explicit-any': 'error' },
   },
   {
+    // Plain JS scripts and configs are not type-checked.
+    files: ['**/*.{mjs,cjs}'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
     // NestJS modules are decorated empty classes; node:test's test() result needs no await.
     files: ['**/*.module.ts'],
     rules: { '@typescript-eslint/no-extraneous-class': 'off' },

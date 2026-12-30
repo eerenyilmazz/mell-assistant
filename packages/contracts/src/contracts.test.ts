@@ -37,6 +37,7 @@ test('every $ref in the OpenAPI document resolves', () => {
 });
 
 test('committed openapi.json is up to date (run `pnpm -F @mell/contracts generate`)', () => {
-  const committed = readFileSync('openapi/openapi.json', 'utf8');
+  // Checkouts with core.autocrlf=true turn LF into CRLF; compare content, not line endings.
+  const committed = readFileSync('openapi/openapi.json', 'utf8').replaceAll('\r\n', '\n');
   assert.equal(committed, `${JSON.stringify(buildOpenApi(), null, 2)}\n`);
 });
