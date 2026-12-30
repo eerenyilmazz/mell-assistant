@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import type {
+  MemoryExportEntry,
   CreateMemoryEntryRequest,
   CreateMemoryScopeRequest,
   MemoryEntryResponse,
@@ -10,6 +11,7 @@ import { MANUAL, type MemoryOrigin, type MemoryRepository } from '../domain/memo
 const TS = `'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'`;
 const ts = (c: string): string => `to_char(${c} AT TIME ZONE 'UTC', ${TS})`;
 const ENTRY_COLUMNS = `id, profile_id, scope_id, memory_type, content, sensitivity,
+  is_confirmed, origin_tainted,
   ${ts('valid_from')} AS valid_from, ${ts('valid_until')} AS valid_until,
   superseded_by, ${ts('created_at')} AS created_at`;
 
@@ -20,6 +22,8 @@ interface EntryRow {
   memory_type: MemoryEntryResponse['memoryType'];
   content: string;
   sensitivity: MemoryEntryResponse['sensitivity'];
+  is_confirmed: boolean;
+  origin_tainted: boolean;
   valid_from: string;
   valid_until: string | null;
   superseded_by: string | null;
@@ -33,6 +37,8 @@ const toEntry = (r: EntryRow): MemoryEntryResponse => ({
   memoryType: r.memory_type,
   content: r.content,
   sensitivity: r.sensitivity,
+  confirmed: r.is_confirmed,
+  originTainted: r.origin_tainted,
   validFrom: r.valid_from,
   validUntil: r.valid_until,
   supersededBy: r.superseded_by,
@@ -205,6 +211,50 @@ export class PgMemoryRepository implements MemoryRepository {
       [profileId, scopeId ?? null, query, limit],
     );
     return rows.map(toEntry);
+  }
+
+  async byStatus(
+    profileId: string,
+    status: 'candidate' | 'superseded',
+  ): Promise<MemoryEntryResponse[]> {
+    const where =
+      status === 'candidate'
+        ? 'NOT is_confirmed AND superseded_by IS NULL'
+        : 'superseded_by IS NOT NULL';
+    const { rows } = await this.pool.query<EntryRow>(
+      `SELECT ${ENTRY_COLUMNS} FROM memory_entries
+        WHERE profile_id = $1 AND ${where} ORDER BY created_at DESC, id DESC`,
+      [profileId],
+    );
+    return rows.map(toEntry);
+  }
+
+  async confirm(id: string): Promise<MemoryEntryResponse | undefined> {
+    const { rows } = await this.pool.query<EntryRow>(
+      `UPDATE memory_entries SET is_confirmed = true, updated_at = now()
+        WHERE id = $1 AND NOT is_confirmed AND superseded_by IS NULL
+        RETURNING ${ENTRY_COLUMNS}`,
+      [id],
+    );
+    const row = rows[0];
+    return row === undefined ? undefined : toEntry(row);
+  }
+
+  async exportAll(profileId: string): Promise<MemoryExportEntry[]> {
+    const { rows } = await this.pool.query<
+      EntryRow & { scope_name: string | null; sources: MemoryExportEntry['sources'] | null }
+    >(
+      `SELECT m.*, s.name AS scope_name,
+              (SELECT json_agg(json_build_object(
+                        'type', src.source_type, 'ref', src.source_ref,
+                        'createdAt', ${ts('src.created_at')}) ORDER BY src.created_at)
+                 FROM memory_sources src WHERE src.memory_entry_id = m.id) AS sources
+         FROM (SELECT ${ENTRY_COLUMNS} FROM memory_entries WHERE profile_id = $1) m
+         LEFT JOIN memory_scopes s ON s.id = m.scope_id
+        ORDER BY m.created_at, m.id`,
+      [profileId],
+    );
+    return rows.map((r) => ({ ...toEntry(r), scopeName: r.scope_name, sources: r.sources ?? [] }));
   }
 
   async remove(id: string): Promise<boolean> {

@@ -1,4 +1,5 @@
 import type {
+  MemoryExportEntry,
   CreateMemoryEntryRequest,
   CreateMemoryScopeRequest,
   MemoryEntryResponse,
@@ -38,6 +39,12 @@ export interface MemoryRepository {
     query: string,
     limit: number,
   ): Promise<MemoryEntryResponse[]>;
+  /** Candidates waiting for review, or the superseded history. */
+  byStatus(profileId: string, status: 'candidate' | 'superseded'): Promise<MemoryEntryResponse[]>;
+  /** Candidate -> confirmed. Undefined: not a current candidate. */
+  confirm(id: string): Promise<MemoryEntryResponse | undefined>;
+  /** Every entry of the profile, with scope names and sources. */
+  exportAll(profileId: string): Promise<MemoryExportEntry[]>;
   /** Hard delete: the entry, its sources and every superseded version. False: not found. */
   remove(id: string): Promise<boolean>;
 }

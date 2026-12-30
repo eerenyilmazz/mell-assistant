@@ -11,6 +11,8 @@ export const EVENT_KEYS = {
   'memory.add': ['entryId', 'memoryType', 'confirmed'],
   'memory.supersede': ['entryId', 'previousId'],
   'memory.delete': ['entryId'],
+  'memory.confirm': ['entryId'],
+  'memory.export': ['format', 'entries'],
 } as const;
 
 export type EventType = keyof typeof EVENT_KEYS;

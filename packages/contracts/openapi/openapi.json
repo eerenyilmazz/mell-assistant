@@ -2129,6 +2129,12 @@
               "sensitive"
             ]
           },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "originTainted": {
+            "type": "boolean"
+          },
           "validFrom": {
             "type": "string"
           },
@@ -2161,6 +2167,8 @@
           "memoryType",
           "content",
           "sensitivity",
+          "confirmed",
+          "originTainted",
           "validFrom",
           "validUntil",
           "supersededBy",
@@ -2230,6 +2238,30 @@
           }
         },
         "required": [
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "MemoryExportResponse": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string",
+            "enum": [
+              "application/json",
+              "text/markdown"
+            ]
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "mediaType",
           "content"
         ],
         "additionalProperties": false

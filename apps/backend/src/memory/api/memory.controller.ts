@@ -15,6 +15,7 @@ import {
   CreateMemoryScopeRequest,
   SupersedeMemoryEntryRequest,
   type MemoryEntryResponse,
+  type MemoryExportResponse,
   type MemoryScopeResponse,
 } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
@@ -50,11 +51,21 @@ export class MemoryController {
     return this.memory.createScope(parseBody(CreateMemoryScopeRequest, body));
   }
 
+  /** `status`: current facts (default), candidates waiting for review, or superseded history. */
   @Get('entries')
   async entries(
     @Query('profileId') profileId?: string,
     @Query('scopeId') scopeId?: string,
+    @Query('status') status?: string,
   ): Promise<{ items: MemoryEntryResponse[] }> {
+    if (status === 'candidate' || status === 'superseded') {
+      return { items: await this.memory.byStatus(uuid(profileId, 'profileId'), status) };
+    }
+    if (status !== undefined && status !== 'current') {
+      throw new ApiError(400, 'VALIDATION_FAILED', 'Unknown status.', [
+        { field: 'status', message: 'current, candidate or superseded' },
+      ]);
+    }
     const scope = scopeId === undefined ? undefined : uuid(scopeId, 'scopeId');
     return { items: await this.memory.entries(uuid(profileId, 'profileId'), scope) };
   }
@@ -96,6 +107,29 @@ export class MemoryController {
       uuid(id, 'id'),
       parseBody(SupersedeMemoryEntryRequest, body).content,
     );
+  }
+
+  @Post('entries/:id/confirmation')
+  @HttpCode(200)
+  confirm(
+    @Param('id') id: string,
+    @Headers('idempotency-key') key: string | undefined,
+  ): Promise<MemoryEntryResponse> {
+    requireIdempotencyKey(key);
+    return this.memory.confirm(uuid(id, 'id'));
+  }
+
+  @Get('export')
+  export(
+    @Query('profileId') profileId?: string,
+    @Query('format') format?: string,
+  ): Promise<MemoryExportResponse> {
+    if (format !== 'json' && format !== 'markdown') {
+      throw new ApiError(400, 'VALIDATION_FAILED', 'format must be json or markdown.', [
+        { field: 'format', message: 'json or markdown' },
+      ]);
+    }
+    return this.memory.exportAll(uuid(profileId, 'profileId'), format);
   }
 
   @Delete('entries/:id')

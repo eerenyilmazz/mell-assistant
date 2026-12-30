@@ -242,3 +242,92 @@ test(
     });
   },
 );
+
+test('J2 and J3 end to end: review a candidate, correct, export and forget', { skip }, async () => {
+  await withApi(async ({ get, post, del, pool, profileId }) => {
+    const list = async (status = 'current') =>
+      (await get(`/api/memory/entries?profileId=${profileId}&status=${status}`)).json<{
+        items: (Entry & { confirmed: boolean; originTainted: boolean })[];
+      }>().items;
+
+    // J2 fail-safe: from a tainted turn the fact is only a candidate, flagged with its origin.
+    const candidate = await new MemoryService(new PgMemoryRepository(pool)).proposeFromTurn(
+      {
+        profileId,
+        scopeId: null,
+        memoryType: 'project',
+        content: 'Mell project uses PostgreSQL 16',
+        sensitivity: 'normal',
+      },
+      { tainted: true, preApproved: new Set() },
+      'message-1',
+    );
+    assert.deepEqual(await list(), []);
+    const queued = await list('candidate');
+    assert.deepEqual(
+      queued.map((e) => [e.id, e.confirmed, e.originTainted]),
+      [[candidate.id, false, true]],
+    );
+
+    // The user confirms it in the review queue; now it is a fact and retrieval finds it.
+    assert.equal(
+      (await post(`/api/memory/entries/${candidate.id}/confirmation`, {})).statusCode,
+      200,
+    );
+    assert.equal(
+      (await post(`/api/memory/entries/${candidate.id}/confirmation`, {})).statusCode,
+      404,
+    );
+    const found = (
+      await get(`/api/memory/search?profileId=${profileId}&q=${encodeURIComponent('PostgreSQL')}`)
+    ).json<{ items: Entry[] }>().items;
+    assert.deepEqual(
+      found.map((e) => e.id),
+      [candidate.id],
+    );
+
+    // J3: "we moved to 17" supersedes; both versions are visible in the Memory Center.
+    const newer = (
+      await post(`/api/memory/entries/${candidate.id}/supersession`, {
+        content: 'Mell project uses PostgreSQL 17',
+      })
+    ).json<Entry>();
+    assert.deepEqual(
+      (await list()).map((e) => e.id),
+      [newer.id],
+    );
+    assert.deepEqual(
+      (await list('superseded')).map((e) => e.id),
+      [candidate.id],
+    );
+
+    // Export carries every version with its source.
+    const md = (await get(`/api/memory/export?profileId=${profileId}&format=markdown`)).json<{
+      content: string;
+      filename: string;
+    }>();
+    assert.match(md.filename, /\.md$/);
+    assert.match(md.content, /PostgreSQL 16 _\(project, superseded/);
+    assert.match(md.content, /PostgreSQL 17 _\(project, confirmed/);
+    const json = JSON.parse(
+      (await get(`/api/memory/export?profileId=${profileId}&format=json`)).json<{
+        content: string;
+      }>().content,
+    ) as { entries: { sources: { type: string; ref: string | null }[] }[] };
+    assert.equal(json.entries.length, 2);
+    assert.equal(json.entries[0]?.sources[0]?.ref, 'message-1');
+    assert.equal(
+      (await get(`/api/memory/export?profileId=${profileId}&format=xml`)).statusCode,
+      400,
+    );
+
+    // "Forget it completely": the entry and its superseded version are gone everywhere.
+    assert.equal((await del(`/api/memory/entries/${newer.id}`)).statusCode, 204);
+    assert.deepEqual(await list(), []);
+    assert.deepEqual(await list('superseded'), []);
+    const after = (await get(`/api/memory/export?profileId=${profileId}&format=json`)).json<{
+      content: string;
+    }>();
+    assert.doesNotMatch(after.content, /PostgreSQL/, 'deleted-entry leakage = 0');
+  });
+});
