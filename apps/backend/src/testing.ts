@@ -1,7 +1,10 @@
 import 'reflect-metadata';
+import { createServer } from 'node:net';
 import type { LightMyRequestResponse } from 'fastify';
+import type { AppDeps } from './app.module.js';
 import { createApp } from './bootstrap.js';
 import { createLogger } from './common/logger.js';
+import type { TurnRunner } from './conversation/application/turn-runner.js';
 import { LaunchTokenStore } from './security/domain/launch-token.js';
 
 export const UI_ORIGIN = 'http://localhost:5173';
@@ -9,15 +12,26 @@ export const HOST = '127.0.0.1:3000';
 export const config = {
   host: '127.0.0.1',
   port: 3000,
+  databaseUrl: 'postgresql://unused@127.0.0.1:1/unused',
   logLevel: 'error' as const,
   uiOrigins: [UI_ORIGIN],
 };
 
 type Headers = Record<string, string>;
 
+/** A runner for tests that do not exercise the conversation endpoints. */
+export const idleRunner: TurnRunner = {
+  run(): never {
+    throw new Error('idleRunner was called');
+  },
+};
+
 /** Starts the app without a socket; `request` injects with the right Host by default. */
-export async function startTestApp(overrides: Partial<typeof config> = {}) {
-  const app = await createApp({ ...config, ...overrides }, createLogger('error'));
+export async function startTestApp(
+  overrides: Partial<typeof config> = {},
+  deps: AppDeps = { runner: idleRunner },
+) {
+  const app = await createApp({ ...config, ...overrides }, createLogger('error'), deps);
   await app.init();
   const fastify = app.getHttpAdapter().getInstance();
   await fastify.ready();
@@ -46,4 +60,39 @@ export async function startTestApp(overrides: Partial<typeof config> = {}) {
   };
 
   return { app, request, login, launchToken, close: () => app.close() };
+}
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const port = typeof address === 'object' && address !== null ? address.port : 0;
+  await new Promise<void>((resolve) =>
+    server.close(() => {
+      resolve();
+    }),
+  );
+  return port;
+}
+
+/** Starts the app on a real loopback socket, for streaming tests that need a live connection. */
+export async function startListeningApp(deps: AppDeps) {
+  const port = await freePort();
+  const app = await createApp({ ...config, port }, createLogger('error'), deps);
+  await app.listen(port, '127.0.0.1');
+  const base = `http://127.0.0.1:${String(port)}`;
+  const launchToken = app.get(LaunchTokenStore).issue();
+
+  const login = async () => {
+    const res = await fetch(`${base}/api/session`, {
+      method: 'POST',
+      headers: { origin: UI_ORIGIN, 'content-type': 'application/json' },
+      body: JSON.stringify({ launchToken }),
+    });
+    const csrf = ((await res.json()) as { csrfToken: string }).csrfToken;
+    const cookie = (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+    return { cookie, csrf };
+  };
+
+  return { app, base, login, close: () => app.close() };
 }

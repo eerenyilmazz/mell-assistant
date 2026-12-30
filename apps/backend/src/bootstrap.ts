@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { Logger } from 'pino';
-import { buildAppModule } from './app.module.js';
+import { buildAppModule, type AppDeps } from './app.module.js';
 import type { AppConfig } from './common/config.js';
 
 // X-Correlation-Id is untrusted input: accept only a short safe token, else generate one.
@@ -11,10 +11,11 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 export async function createApp(
   config: AppConfig,
   logger: Logger,
+  deps: AppDeps,
 ): Promise<NestFastifyApplication> {
   const app = await NestFactory.create<NestFastifyApplication>(
-    buildAppModule(config, logger),
-    new FastifyAdapter(),
+    buildAppModule(config, logger, deps),
+    new FastifyAdapter({ forceCloseConnections: true }),
     { logger: false },
   );
   app

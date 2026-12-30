@@ -16,6 +16,8 @@ const schema = z.object({
     .default('127.0.0.1')
     .refine((h) => LOOPBACK.has(h), 'MELL_HOST must be a loopback address (PLAN.md 12.1)'),
   MELL_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  /** Connection string; the password belongs in the secret store, not here (docs/operations/secrets.md). */
+  MELL_DATABASE_URL: z.string().min(1),
   MELL_LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
   /** Comma-separated UI origins allowed to call the API. */
   MELL_UI_ORIGINS: z
@@ -28,6 +30,7 @@ const schema = z.object({
 export interface AppConfig {
   host: string;
   port: number;
+  databaseUrl: string;
   logLevel: 'error' | 'warn' | 'info' | 'debug';
   uiOrigins: string[];
 }
@@ -38,6 +41,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   return {
     host: parsed.MELL_HOST,
     port: parsed.MELL_PORT,
+    databaseUrl: parsed.MELL_DATABASE_URL,
     logLevel: parsed.MELL_LOG_LEVEL,
     uiOrigins: parsed.MELL_UI_ORIGINS,
   };
