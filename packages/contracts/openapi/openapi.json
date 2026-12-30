@@ -2280,6 +2280,19 @@
           "toolName": {
             "type": "string"
           },
+          "actionClass": {
+            "type": "string",
+            "enum": [
+              "Read",
+              "Launch",
+              "Control",
+              "Write",
+              "Destructive",
+              "Delegate",
+              "External",
+              "Financial"
+            ]
+          },
           "args": {
             "type": "object",
             "propertyNames": {
@@ -2315,6 +2328,7 @@
         "required": [
           "id",
           "toolName",
+          "actionClass",
           "args",
           "resolvedScope",
           "reason",

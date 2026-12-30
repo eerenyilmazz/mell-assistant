@@ -101,3 +101,48 @@ describe('MellApi', () => {
     await expect(new MellApi(fetcher).login('bad')).rejects.toBeInstanceOf(ApiProblem);
   });
 });
+
+describe('approval rules (PLAN 9.12)', async () => {
+  const { DecisionMeter, canConfirm, frictionOf, scopeLines, secondsLeft } =
+    await import('./approvals.js');
+  const approval = (actionClass: 'Write' | 'Destructive') => ({
+    id: 'a',
+    toolName: 'filesystem.delete',
+    actionClass,
+    args: {},
+    resolvedScope: ['a.txt'],
+    reason: 'r',
+    tainted: false,
+    status: 'pending' as const,
+    createdAt: '',
+    expiresAt: '',
+  });
+
+  it('destructive and financial need the tool name typed; other classes one click', () => {
+    expect(frictionOf('Destructive')).toBe('typed');
+    expect(frictionOf('Financial')).toBe('typed');
+    expect(frictionOf('Write')).toBe('click');
+    expect(canConfirm(approval('Destructive'), '')).toBe(false);
+    expect(canConfirm(approval('Destructive'), 'filesystem.delet')).toBe(false);
+    expect(canConfirm(approval('Destructive'), ' filesystem.delete ')).toBe(true);
+    expect(canConfirm(approval('Write'), '')).toBe(true);
+  });
+
+  it('shows targets from the binding and counts down to zero', () => {
+    expect(scopeLines(['a.txt', { path: 'b' }])).toEqual(['a.txt', '{"path":"b"}']);
+    expect(scopeLines(null)).toEqual([]);
+    expect(secondsLeft('2026-01-01T00:00:10Z', Date.parse('2026-01-01T00:00:00Z'))).toBe(10);
+    expect(secondsLeft('2026-01-01T00:00:00Z', Date.parse('2026-01-01T00:01:00Z'))).toBe(0);
+  });
+
+  it('notes fast risky approvals once, after the third', () => {
+    const m = new DecisionMeter();
+    expect(m.record('Destructive', 'approve', 0, 500)).toBe(false);
+    expect(m.record('Write', 'approve', 0, 100)).toBe(false);
+    expect(m.record('Destructive', 'reject', 0, 100)).toBe(false);
+    expect(m.record('External', 'approve', 0, 1999)).toBe(false);
+    expect(m.record('Destructive', 'approve', 0, 300)).toBe(true);
+    expect(m.record('Destructive', 'approve', 0, 300)).toBe(false);
+    expect(m.record('Financial', 'approve', 0, 5000)).toBe(false);
+  });
+});

@@ -2,6 +2,7 @@
   import type { ConversationResponse, ModelResponse, Profile } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { ApiProblem, MellApi } from '../lib/api.js';
+  import ApprovalPanel from '../lib/ApprovalPanel.svelte';
   import { ChatState } from '../lib/chat.svelte.js';
 
   const api = new MellApi();
@@ -160,6 +161,7 @@
     </aside>
 
     <main class="main">
+      <ApprovalPanel {api} />
       <header>
         {#if activeModel}
           <span class="muted">Model</span>
