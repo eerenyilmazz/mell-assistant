@@ -59,6 +59,21 @@ export class MemoryController {
     return { items: await this.memory.entries(uuid(profileId, 'profileId'), scope) };
   }
 
+  @Get('search')
+  async search(
+    @Query('profileId') profileId?: string,
+    @Query('scopeId') scopeId?: string,
+    @Query('q') q?: string,
+  ): Promise<{ items: MemoryEntryResponse[] }> {
+    if (q === undefined || q.trim() === '' || q.length > 500) {
+      throw new ApiError(400, 'VALIDATION_FAILED', 'q must be 1 to 500 characters.', [
+        { field: 'q', message: 'required' },
+      ]);
+    }
+    const scope = scopeId === undefined ? undefined : uuid(scopeId, 'scopeId');
+    return { items: await this.memory.search(uuid(profileId, 'profileId'), scope, q) };
+  }
+
   @Post('entries')
   @HttpCode(201)
   create(

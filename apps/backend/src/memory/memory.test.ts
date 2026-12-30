@@ -11,7 +11,7 @@ import { migrateUp } from '../db/migrate.js';
 import { migrationsDir, testDbUrl, withScratchDb } from '../db/test-db.js';
 import { UI_ORIGIN, idleRunner, startTestApp } from '../testing.js';
 import { MemoryService } from './application/memory.service.js';
-import { isPolicyLike } from './domain/memory.js';
+import { fuseRanks, isPolicyLike, withinBudget } from './domain/memory.js';
 import { PgMemoryRepository } from './infrastructure/pg-memory-repository.js';
 
 const skip = testDbUrl === undefined;
@@ -178,3 +178,64 @@ test('writes are validated and kept inside the profile', { skip }, async () => {
     );
   });
 });
+
+test('RRF ranks an entry found by both retrievers first; the budget cuts whole entries', () => {
+  const h = (id: string, content = 'x'.repeat(40)) => ({ id, content });
+  const fused = fuseRanks([
+    [h('a'), h('b'), h('c')],
+    [h('c'), h('d')],
+  ]);
+  assert.equal(fused[0]?.id, 'c');
+  assert.deepEqual(fused.map((x) => x.id).sort(), ['a', 'b', 'c', 'd']);
+  // 40 characters = 10 tokens each: a budget of 25 keeps two entries, never a part of a third.
+  assert.equal(withinBudget(fused, 25).length, 2);
+  assert.equal(withinBudget(fused, 5).length, 0);
+});
+
+test(
+  'search: Turkish inflections match, scope and superseded entries are filtered',
+  { skip },
+  async () => {
+    await withApi(async ({ get, post, profileId }) => {
+      const scope = (await post('/api/memory/scopes', { profileId, name: 'iş' })).json<{
+        id: string;
+      }>();
+      const other = (await post('/api/memory/scopes', { profileId, name: 'ev' })).json<{
+        id: string;
+      }>();
+      const add = async (content: string, scopeId: string | null) =>
+        (
+          await post('/api/memory/entries', { profileId, scopeId, memoryType: 'semantic', content })
+        ).json<Entry>();
+      const work = await add('Toplantılar genelde salı günleri yapılır', scope.id);
+      await add('Temizlik günleri cumartesi', other.id);
+      const old = await add('Kitapları rafta tutar', null);
+      await post(`/api/memory/entries/${old.id}/supersession`, {
+        content: 'Kitapları dolapta tutar',
+      });
+
+      const search = async (q: string, scopeId?: string) =>
+        (
+          await get(
+            `/api/memory/search?profileId=${profileId}&q=${encodeURIComponent(q)}` +
+              (scopeId === undefined ? '' : `&scopeId=${scopeId}`),
+          )
+        ).json<{ items: Entry[] }>().items;
+
+      // "günlerde" and "günleri" share the stem "gün"; the entry in the other scope also has it.
+      // Not every form stems alike ("Toplantılar" -> toplan, "toplantıda" -> toplantı): vectors (S4) close that gap.
+      const inWork = await search('günlerde', scope.id);
+      assert.deepEqual(
+        inWork.map((e) => e.id),
+        [work.id],
+        'other scope is not visible',
+      );
+      assert.deepEqual(
+        (await search('kitap')).map((e) => e.content),
+        ['Kitapları dolapta tutar'],
+        'superseded text is never returned',
+      );
+      assert.equal((await get(`/api/memory/search?profileId=${profileId}`)).statusCode, 400);
+    });
+  },
+);

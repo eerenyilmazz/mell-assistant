@@ -42,6 +42,7 @@ export const idleDeps: AppDeps = {
     create: unavailable,
     supersede: unavailable,
     remove: unavailable,
+    search: unavailable,
   },
   catalog: {
     profiles: unavailable,

@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Retrieval (P2-02, part 1): `GET /api/memory/search` with Turkish full-text search, reciprocal rank fusion, a memory token budget and a `VectorRetriever` port. Finding: the PostgreSQL `turkish` stemmer is inconsistent across inflections (`Toplantılar` -> `toplan`, `toplantıda` -> `toplantı`), so vectors (spike S4) are needed for recall; the pgvector column and the recall@5 run are still open.
 - Memory (P2-01): migration 0002 (`memory_scopes`, `memory_entries` with Turkish full-text vector, `memory_sources`), explicit writes, scoped listing (scope plus global), supersede with history, hard delete that removes superseded versions and sources, policy/persona instructions rejected, and `/api/memory/*` endpoints. The embedding column and retrieval follow in P2-02 once spike S4 fixes the model.
 - Backup job (P0-07): `scripts/backup/mell-backup.sh` (pg_dump to restic, retention 7/4/3, weekly check, snapshot age alert), systemd units and `docs/operations/host-setup.md`. Run against restic 0.18 and PostgreSQL 18; not yet on the Kubuntu host.
 - Secret store port with a startup canary self-test (2 s timeout) and degraded mode (local models only), `GET /api/secrets/status`, and a Secret Service adapter through `secret-tool` (P0-06). Not yet verified on Kubuntu: spike S5 (OD-13) still needs the Linux host.
