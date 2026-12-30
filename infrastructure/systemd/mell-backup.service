@@ -1,0 +1,9 @@
+[Unit]
+Description=Mell backup (pg_dump to restic)
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/mell/backup.env
+ExecStart=%h/mell/scripts/backup/mell-backup.sh backup
+ExecStartPost=%h/mell/scripts/backup/mell-backup.sh age

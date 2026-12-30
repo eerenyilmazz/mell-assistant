@@ -1,0 +1,8 @@
+[Unit]
+Description=Mell backup weekly restic check
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/mell/backup.env
+ExecStart=%h/mell/scripts/backup/mell-backup.sh check
