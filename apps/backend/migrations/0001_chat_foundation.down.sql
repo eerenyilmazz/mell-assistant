@@ -1,0 +1,9 @@
+DROP TABLE model_usage_logs;
+DROP TABLE messages;
+DROP TABLE turns;
+DROP TABLE conversations;
+DROP TABLE ai_models;
+DROP TABLE ai_providers;
+DROP TABLE personas;
+DROP TABLE profiles;
+DROP TABLE users;
