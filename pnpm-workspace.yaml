@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# PLAN.md 6.8: do not install versions published less than 7 days ago.
+minimumReleaseAge: 10080
+# Dependency lifecycle scripts stay off; allow-list a package here with a reason.
+onlyBuiltDependencies: []
