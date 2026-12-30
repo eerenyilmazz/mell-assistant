@@ -30,6 +30,7 @@ jobs:
       - run: pnpm run test
       - run: pnpm run format:check
       - run: pnpm run depcruise
+      - run: pnpm run check:compose
       - run: pnpm run audit
 
   secrets:

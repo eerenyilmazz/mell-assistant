@@ -8,3 +8,5 @@ coverage/
 .env.*
 !.env.example
 .claude/settings.local.json
+infrastructure/secrets/*
+!infrastructure/secrets/.gitignore

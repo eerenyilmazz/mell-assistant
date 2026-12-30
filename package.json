@@ -9,7 +9,8 @@
   "packageManager": "pnpm@10.18.0",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present run build",
-    "test": "pnpm -r --if-present run test",
+    "test": "pnpm -r --if-present run test && node --test \"scripts/*.test.mjs\"",
+    "check:compose": "node scripts/check-compose-binding.mjs",
     "lint": "eslint .",
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
     "audit": "pnpm audit --audit-level=high",
