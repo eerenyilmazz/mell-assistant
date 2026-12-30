@@ -1,7 +1,10 @@
-import { Controller, Get, HttpException, HttpStatus, Inject } from '@nestjs/common';
-import { READINESS_CHECKS, type ReadinessCheck } from '../readiness.js';
-import { LOGGER } from '../../common/tokens.js';
+import { Controller, Get, Inject } from '@nestjs/common';
+import type { HealthResponse, ReadyResponse } from '@mell/contracts';
 import type { Logger } from 'pino';
+import { ApiError } from '../../common/api-error.js';
+import { LOGGER } from '../../common/tokens.js';
+import { Public } from '../../security/api/public.decorator.js';
+import { READINESS_CHECKS, type ReadinessCheck } from '../readiness.js';
 
 @Controller('api')
 export class HealthController {
@@ -10,18 +13,16 @@ export class HealthController {
     @Inject(LOGGER) private readonly log: Logger,
   ) {}
 
-  /** Liveness: the process is up. No data. */
+  /** Liveness: the process is up. Unauthenticated, no data. */
+  @Public()
   @Get('health')
-  health(): { status: 'UP' } {
+  health(): HealthResponse {
     return { status: 'UP' };
   }
 
-  /**
-   * Readiness: every check must pass; a failure means not ready, never "run anyway".
-   * The failing check names go to the log only: this endpoint is unauthenticated until P0-09.
-   */
+  /** Readiness: every check must pass; a failure means not ready, never "run anyway". Needs a session. */
   @Get('ready')
-  async ready(): Promise<{ status: 'READY' }> {
+  async ready(): Promise<ReadyResponse> {
     const failed: string[] = [];
     for (const check of this.checks) {
       try {
@@ -32,7 +33,7 @@ export class HealthController {
     }
     if (failed.length > 0) {
       this.log.warn({ failed, errorCode: 'NOT_READY' }, 'readiness failed');
-      throw new HttpException({ code: 'NOT_READY' }, HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ApiError(503, 'NOT_READY', `Not ready: ${failed.join(', ')}`);
     }
     return { status: 'READY' };
   }

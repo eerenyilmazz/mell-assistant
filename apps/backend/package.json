@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\"",
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
+    "test": "pnpm run build && node --test \"dist/**/*.test.js\"",
     "start": "node dist/main.js"
   },
   "dependencies": {
+    "@mell/contracts": "workspace:*",
     "@nestjs/common": "12.7.6",
     "@nestjs/core": "12.7.6",
     "@nestjs/platform-fastify": "12.7.6",
