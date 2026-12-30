@@ -21,6 +21,7 @@ import {
   MemoryScopeResponse,
   SupersedeMemoryEntryRequest,
 } from './memory.js';
+import { DefinitionApprovalRequest, ToolResponse } from './tools.js';
 
 const schemas = {
   HealthResponse,
@@ -44,6 +45,8 @@ const schemas = {
   MemoryEntryResponse,
   CreateMemoryEntryRequest,
   SupersedeMemoryEntryRequest,
+  ToolResponse,
+  DefinitionApprovalRequest,
 };
 
 const KEY_HEADERS = [
@@ -142,6 +145,7 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
         },
       },
       '/api/profiles': collection('Profiles', 'Profile'),
+      '/api/tools': collection('Tools', 'ToolResponse'),
       '/api/memory/scopes': collection(
         'MemoryScopes',
         'MemoryScopeResponse',
