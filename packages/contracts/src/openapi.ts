@@ -3,6 +3,16 @@ import { ProblemDetails } from './errors.js';
 import { HealthResponse, ReadyResponse } from './health.js';
 import { SessionCreateRequest, SessionCreateResponse } from './session.js';
 import { SendMessageRequest, StreamEvent } from './sse.js';
+import {
+  ConversationResponse,
+  CreateConversationRequest,
+  CreateModelRequest,
+  CreateProviderRequest,
+  ModelResponse,
+  Profile,
+  ProviderResponse,
+  UsageSummary,
+} from './catalog.js';
 
 const schemas = {
   HealthResponse,
@@ -12,7 +22,65 @@ const schemas = {
   SessionCreateResponse,
   SendMessageRequest,
   StreamEvent,
+  Profile,
+  ProviderResponse,
+  CreateProviderRequest,
+  ModelResponse,
+  CreateModelRequest,
+  UsageSummary,
+  ConversationResponse,
+  CreateConversationRequest,
 };
+
+const KEY_HEADERS = [
+  {
+    name: 'Idempotency-Key',
+    in: 'header',
+    required: true,
+    schema: { type: 'string', format: 'uuid' },
+  },
+  { name: 'X-CSRF-Token', in: 'header', required: true, schema: { type: 'string' } },
+];
+
+function listOf(name: keyof typeof schemas): object {
+  return {
+    type: 'object',
+    required: ['items'],
+    properties: { items: { type: 'array', items: { $ref: `#/components/schemas/${name}` } } },
+  };
+}
+
+function collection(
+  operation: string,
+  item: keyof typeof schemas,
+  create?: keyof typeof schemas,
+  request?: keyof typeof schemas,
+) {
+  return {
+    get: {
+      operationId: `list${operation}`,
+      responses: {
+        '200': { description: 'OK', content: { 'application/json': { schema: listOf(item) } } },
+        '401': problem('UNAUTHENTICATED'),
+      },
+    },
+    ...(create === undefined || request === undefined
+      ? {}
+      : {
+          post: {
+            operationId: `create${operation}`,
+            parameters: KEY_HEADERS,
+            requestBody: { required: true, content: jsonContent(request) },
+            responses: {
+              '201': { description: 'Created', content: jsonContent(create) },
+              '400': problem('VALIDATION_FAILED'),
+              '401': problem('UNAUTHENTICATED'),
+              '403': problem('ORIGIN_REJECTED or CSRF_INVALID'),
+            },
+          },
+        }),
+  };
+}
 
 function jsonContent(name: keyof typeof schemas) {
   return { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } };
@@ -59,6 +127,26 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
           },
         },
       },
+      '/api/profiles': collection('Profiles', 'Profile'),
+      '/api/ai/providers': collection(
+        'Providers',
+        'ProviderResponse',
+        'ProviderResponse',
+        'CreateProviderRequest',
+      ),
+      '/api/ai/models': collection(
+        'Models',
+        'ModelResponse',
+        'ModelResponse',
+        'CreateModelRequest',
+      ),
+      '/api/ai/usage': collection('Usage', 'UsageSummary'),
+      '/api/conversations': collection(
+        'Conversations',
+        'ConversationResponse',
+        'ConversationResponse',
+        'CreateConversationRequest',
+      ),
       '/api/conversations/{id}/messages': {
         post: {
           operationId: 'sendMessage',

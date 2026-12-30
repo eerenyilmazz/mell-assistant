@@ -3,10 +3,15 @@ import pg from 'pg';
 import { ModelGateway } from './ai/application/model-gateway.js';
 import { loadProviders } from './ai/infrastructure/pg-provider-loader.js';
 import { ollamaAdapter } from './ai/infrastructure/ollama.adapter.js';
+import { CatalogService } from './catalog/application/catalog.service.js';
+import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './common/config.js';
 import { createLogger } from './common/logger.js';
 import { TurnOrchestrator } from './conversation/application/turn-orchestrator.js';
+import { ConversationService } from './conversation/application/conversation.service.js';
+import { PgConversationRepository } from './conversation/infrastructure/pg-conversation-repository.js';
+import { ensureDefaults } from './db/defaults.js';
 import { PgTurnRepository } from './conversation/infrastructure/pg-turn-repository.js';
 import { LaunchTokenStore } from './security/domain/launch-token.js';
 
@@ -14,6 +19,7 @@ const config = loadConfig();
 const logger = createLogger(config.logLevel);
 
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
+await ensureDefaults(pool);
 const repo = new PgTurnRepository(pool);
 const interrupted = await repo.markInterrupted();
 if (interrupted > 0) logger.warn({ interrupted }, 'turns left running by a crash were interrupted');
@@ -23,6 +29,10 @@ for (const provider of await loadProviders(pool)) gateway.register(provider);
 
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger),
+  conversations: new ConversationService(new PgConversationRepository(pool)),
+  catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
+    gateway.register(p);
+  }),
   checks: [{ name: 'database', run: () => pool.query('SELECT 1').then(() => undefined) }],
 });
 await app.listen(config.port, config.host);

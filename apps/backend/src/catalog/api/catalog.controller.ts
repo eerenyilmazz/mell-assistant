@@ -1,0 +1,57 @@
+import { Body, Controller, Get, Headers, HttpCode, Inject, Post } from '@nestjs/common';
+import {
+  CreateModelRequest,
+  CreateProviderRequest,
+  type ModelResponse,
+  type Profile,
+  type ProviderResponse,
+  type UsageSummary,
+} from '@mell/contracts';
+import { parseBody, requireIdempotencyKey } from '../../common/idempotency.js';
+import type { CatalogApi } from '../application/catalog.service.js';
+import { CATALOG } from '../tokens.js';
+
+@Controller('api')
+export class CatalogController {
+  constructor(@Inject(CATALOG) private readonly catalog: CatalogApi) {}
+
+  @Get('profiles')
+  async profiles(): Promise<{ items: Profile[] }> {
+    return { items: await this.catalog.profiles() };
+  }
+
+  @Get('ai/providers')
+  async providers(): Promise<{ items: ProviderResponse[] }> {
+    return { items: await this.catalog.providers() };
+  }
+
+  @Post('ai/providers')
+  @HttpCode(201)
+  createProvider(
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ): Promise<ProviderResponse> {
+    requireIdempotencyKey(key);
+    return this.catalog.createProvider(parseBody(CreateProviderRequest, body));
+  }
+
+  @Get('ai/models')
+  async models(): Promise<{ items: ModelResponse[] }> {
+    return { items: await this.catalog.models() };
+  }
+
+  @Post('ai/models')
+  @HttpCode(201)
+  createModel(
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ): Promise<ModelResponse> {
+    requireIdempotencyKey(key);
+    return this.catalog.createModel(parseBody(CreateModelRequest, body));
+  }
+
+  @Get('ai/usage')
+  async usage(): Promise<{ items: UsageSummary[] }> {
+    return { items: await this.catalog.usage() };
+  }
+}

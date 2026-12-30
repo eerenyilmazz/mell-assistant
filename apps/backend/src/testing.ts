@@ -26,10 +26,28 @@ export const idleRunner: TurnRunner = {
   },
 };
 
+const unavailable = (): never => {
+  throw new Error('not available in this test');
+};
+
+/** Deps for tests that do not exercise conversations or the catalog. */
+export const idleDeps: AppDeps = {
+  runner: idleRunner,
+  conversations: { list: unavailable, create: unavailable },
+  catalog: {
+    profiles: unavailable,
+    providers: unavailable,
+    createProvider: unavailable,
+    models: unavailable,
+    createModel: unavailable,
+    usage: unavailable,
+  },
+};
+
 /** Starts the app without a socket; `request` injects with the right Host by default. */
 export async function startTestApp(
   overrides: Partial<typeof config> = {},
-  deps: AppDeps = { runner: idleRunner },
+  deps: AppDeps = idleDeps,
 ) {
   const app = await createApp({ ...config, ...overrides }, createLogger('error'), deps);
   await app.init();
@@ -76,7 +94,8 @@ async function freePort(): Promise<number> {
 }
 
 /** Starts the app on a real loopback socket, for streaming tests that need a live connection. */
-export async function startListeningApp(deps: AppDeps) {
+export async function startListeningApp(overrides: Partial<AppDeps>) {
+  const deps: AppDeps = { ...idleDeps, ...overrides };
   const port = await freePort();
   const app = await createApp({ ...config, port }, createLogger('error'), deps);
   await app.listen(port, '127.0.0.1');

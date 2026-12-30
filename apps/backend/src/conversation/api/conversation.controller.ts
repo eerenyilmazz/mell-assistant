@@ -3,23 +3,14 @@ import { SCHEMA_VERSION, SendMessageRequest, type StreamEvent, formatSse } from 
 import type { FastifyReply } from 'fastify';
 import type { Logger } from 'pino';
 import { ApiError } from '../../common/api-error.js';
+import { UUID, requireIdempotencyKey } from '../../common/idempotency.js';
 import { LOGGER } from '../../common/tokens.js';
 import { describeError } from '../../security/api/problem.filter.js';
 import { ActiveTurns, type TurnRunner } from '../application/turn-runner.js';
 import type { TurnEvent } from '../application/turn-orchestrator.js';
 import { ACTIVE_TURNS, TURN_RUNNER } from '../tokens.js';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEARTBEAT_MS = 15_000;
-
-function requireIdempotencyKey(value: string | undefined): string {
-  if (value === undefined || !UUID.test(value)) {
-    throw new ApiError(400, 'VALIDATION_FAILED', 'Idempotency-Key must be a UUID.', [
-      { field: 'Idempotency-Key', message: 'required UUID' },
-    ]);
-  }
-  return value;
-}
 
 function toStreamEvent(event: TurnEvent, correlationId: string): StreamEvent {
   const base = { turnId: event.turnId, correlationId, schemaVersion: SCHEMA_VERSION } as const;
