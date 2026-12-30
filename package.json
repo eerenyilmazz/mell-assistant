@@ -10,11 +10,14 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "audit": "pnpm audit --audit-level=high",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
