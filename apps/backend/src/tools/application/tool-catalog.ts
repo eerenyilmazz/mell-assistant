@@ -1,5 +1,6 @@
 import type { ToolResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
+import { decide, taintAfter, type TurnState } from '../../policy/domain/permission-engine.js';
 import { definitionHash, nextStatus, type ToolDefinition } from '../domain/tool-definition.js';
 import type { ToolRepository } from '../domain/tool-repository.js';
 
@@ -57,10 +58,16 @@ export class ToolCatalog implements ToolsApi {
   }
 
   /**
-   * Calls a tool only when its approved hash equals the hash offered in this session.
-   * Anything else (pending, disabled, revoked, changed, unknown) is refused before the server sees it.
+   * Calls a tool only when its approved hash equals the hash offered in this session and the
+   * Permission Engine allows it for this turn. Anything else is refused before the server sees it.
+   * The result taints the turn unless the tool is structured-only (PLAN 9.3).
    */
-  async call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
+  async call(
+    name: string,
+    args: Record<string, unknown>,
+    signal: AbortSignal,
+    turn: TurnState,
+  ): Promise<unknown> {
     if (this.server === undefined || this.deviceId === undefined) {
       throw new ApiError(403, 'POLICY_DENIED', 'No tool server is connected.');
     }
@@ -73,6 +80,13 @@ export class ToolCatalog implements ToolsApi {
     ) {
       throw new ApiError(403, 'POLICY_DENIED', `Tool ${name} is not approved.`);
     }
-    return this.server.call(name, args, signal);
+    const decision = decide(name, args, turn);
+    if (decision.kind !== 'allow') {
+      // 'ask' becomes an approval request in P2-05; until then it is refused, never run.
+      throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
+    }
+    const result = await this.server.call(name, args, signal);
+    taintAfter(name, turn);
+    return result;
   }
 }
