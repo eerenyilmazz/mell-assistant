@@ -7,6 +7,9 @@ import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { MemoryService } from './memory/application/memory.service.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
+import { ToolCatalog } from './tools/application/tool-catalog.js';
+import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
+import { PgToolRepository } from './tools/infrastructure/pg-tool-repository.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './common/config.js';
 import { createLogger } from './common/logger.js';
@@ -38,9 +41,19 @@ for (const provider of await loadProviders(pool)) {
   if (secretsMode === 'normal' || provider.dataTier === 'local') gateway.register(provider);
 }
 
+// The device MCP server is optional: without MELL_DEVICE_MCP no tool is offered.
+const deviceScript = process.env['MELL_DEVICE_MCP'];
+const toolServer =
+  deviceScript === undefined
+    ? undefined
+    : await McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? '');
+const tools = new ToolCatalog(new PgToolRepository(pool), toolServer);
+await tools.sync();
+
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger),
   conversations: new ConversationService(new PgConversationRepository(pool)),
+  tools,
   memory: new MemoryService(new PgMemoryRepository(pool)),
   catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
     gateway.register(p);

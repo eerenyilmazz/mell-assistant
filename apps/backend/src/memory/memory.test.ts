@@ -9,7 +9,7 @@ import { PgConversationRepository } from '../conversation/infrastructure/pg-conv
 import { ensureDefaults } from '../db/defaults.js';
 import { migrateUp } from '../db/migrate.js';
 import { migrationsDir, testDbUrl, withScratchDb } from '../db/test-db.js';
-import { UI_ORIGIN, idleRunner, startTestApp } from '../testing.js';
+import { UI_ORIGIN, idleDeps, idleRunner, startTestApp } from '../testing.js';
 import { MemoryService } from './application/memory.service.js';
 import { fuseRanks, isPolicyLike, withinBudget } from './domain/memory.js';
 import { PgMemoryRepository } from './infrastructure/pg-memory-repository.js';
@@ -61,6 +61,7 @@ async function withApi(
       {},
       {
         runner: idleRunner,
+        tools: idleDeps.tools,
         conversations: new ConversationService(new PgConversationRepository(pool)),
         memory: new MemoryService(new PgMemoryRepository(pool)),
         catalog,

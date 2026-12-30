@@ -21,6 +21,8 @@ const TABLES = [
   'memory_scopes',
   'memory_entries',
   'memory_sources',
+  'devices',
+  'tool_definitions',
 ];
 
 async function withScratchDb(run: (client: pg.Client) => Promise<void>): Promise<void> {
@@ -53,16 +55,25 @@ test(
   { skip: url === undefined },
   async () => {
     await withScratchDb(async (client) => {
-      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation', '0002_memory']);
+      assert.deepEqual(await migrateUp(client, dir), [
+        '0001_chat_foundation',
+        '0002_memory',
+        '0003_tools',
+      ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0003_tools');
       assert.equal(await migrateDown(client, dir), '0002_memory');
       assert.equal(await migrateDown(client, dir), '0001_chat_foundation');
       assert.deepEqual(await tableNames(client), []);
       assert.equal(await migrateDown(client, dir), null);
 
-      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation', '0002_memory']);
+      assert.deepEqual(await migrateUp(client, dir), [
+        '0001_chat_foundation',
+        '0002_memory',
+        '0003_tools',
+      ]);
     });
   },
 );

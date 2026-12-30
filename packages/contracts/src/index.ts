@@ -6,3 +6,4 @@ export * from './session.js';
 export * from './sse.js';
 export { buildOpenApi } from './openapi.js';
 export * from './memory.js';
+export * from './tools.js';
