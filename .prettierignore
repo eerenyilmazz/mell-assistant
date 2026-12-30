@@ -3,3 +3,4 @@ docs/
 *.md
 .github/
 .markdownlint-cli2.jsonc
+dist/

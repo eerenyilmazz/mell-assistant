@@ -8,4 +8,18 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true } },
     rules: { '@typescript-eslint/no-explicit-any': 'error' },
   },
+  {
+    // NestJS modules are decorated empty classes; node:test's test() result needs no await.
+    files: ['**/*.module.ts'],
+    rules: { '@typescript-eslint/no-extraneous-class': 'off' },
+  },
+  {
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/no-floating-promises': 'off' },
+  },
+  {
+    // False positive: NestFactory.create options are a plain object literal.
+    files: ['apps/backend/src/bootstrap.ts'],
+    rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' },
+  },
 );
