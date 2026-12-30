@@ -36,7 +36,7 @@
 ---
 
 > [!NOTE]
-> **Status: design complete, implementation not started.** The plan, 28 decision records, the threat model and the operations specifications are in place. Phase 0 (repository foundation) is next. There is no runnable code yet.
+> **Status: v0.1 (phases 0–2) mostly implemented.** Chat with streaming, the provider registry, explicit memory and the Memory Center, the device MCP server with pinned definitions, the Permission Engine, approvals, the activity log and backups are merged and tested. Open before the phase 2 gate: validation spikes that need the Linux host, vector retrieval, live evaluation runs and the prompt-injection set.
 
 ## Overview
 
@@ -185,9 +185,9 @@ Threats, mitigations and the tests that verify them are in the [threat model](do
 | Phase | Focus | State |
 | --- | --- | --- |
 | Planning | Plan, decision records, threat model, operations and evaluation specifications | Done |
-| 0 | Validation spikes (including Turkish voice), repository foundation, CI, Docker on loopback, host setup | Next |
-| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Planned |
-| 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | Planned |
+| 0 | Validation spikes (including Turkish voice), repository foundation, CI, Docker on loopback, host setup | Foundation done; spikes open (need the Linux host) |
+| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Implemented; vector retrieval, live evaluation and the phase 2 gate open |
+| 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | Next: phase-entry review and work breakdown |
 | 5–8 | Streaming voice, recipes and automation, Telegram, import, hardening | Planned |
 
 <details>
@@ -208,7 +208,7 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 | Document | What you'll find |
 | --- | --- |
 | [Project plan](docs/PLAN.md) | Scope, prior art, architecture, permission model, memory, voice, data model, phases, risks |
-| [Decision records](docs/adr/) | 27 ADRs, each with context, options, consequences, risk and rollback |
+| [Decision records](docs/adr/) | 28 ADRs, each with context, options, consequences, risk and rollback |
 | [Threat model](docs/security/threat-model.md) | Assets, adversaries, STRIDE per boundary, OWASP Agentic Top 10, abuse cases, security tests |
 | [Operations](docs/operations/README.md) | Data lifecycle and backups, secrets, releases and updates, observability |
 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans, delegation |
@@ -224,12 +224,12 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 
 ```text
 mell-assistant/
-├── apps/                 backend, ui, mcp-device, mcp-browser       (from Phase 0)
-├── packages/contracts/   shared Zod schemas                         (from Phase 1)
-├── eval/                 evaluation sets                            (from Phase 1)
-├── infrastructure/       Docker Compose, loopback-only              (from Phase 0)
+├── apps/                 backend, ui, device-mcp (mcp-browser from Phase 4)
+├── packages/             contracts (Zod schemas), eval (evaluation harness)
+├── eval/                 evaluation sets
+├── infrastructure/       Docker Compose (loopback-only), systemd units
 ├── docs/                 plan, ADRs, threat model, operations, testing
-├── scripts/              asset build
+├── scripts/              backup and restore test, checks, asset build
 └── .github/              CI, pull request template, code owners
 ```
 
@@ -239,7 +239,17 @@ Full layout: [plan section 20](docs/PLAN.md#20-repository-layout).
 
 ## Getting started
 
-Not runnable yet. Local setup, test commands and configuration are added here in [Phase 0](docs/PLAN.md#phase-0--foundation).
+Requirements: Node.js 24, pnpm 10, Docker.
+
+```bash
+pnpm install --frozen-lockfile
+docker compose -f infrastructure/docker-compose.yml up -d   # PostgreSQL and Ollama on 127.0.0.1
+MELL_DATABASE_URL=postgres://... pnpm --filter @mell/backend migrate up
+MELL_DATABASE_URL=postgres://... pnpm --filter @mell/backend start   # prints a one-time launch token
+pnpm --filter @mell/ui dev                                            # http://localhost:5173
+```
+
+Checks: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm depcruise && pnpm test`. Database tests run when `MELL_TEST_DATABASE_URL` points at a PostgreSQL 18 server; without it they are skipped. Backups and the restore test: [host setup](docs/operations/host-setup.md).
 
 ## Contributing
 
