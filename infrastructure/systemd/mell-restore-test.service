@@ -1,0 +1,8 @@
+[Unit]
+Description=Mell monthly restore test (scratch database on 127.0.0.1)
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/mell/backup.env
+ExecStart=%h/mell/scripts/backup/mell-backup.sh restore-test
