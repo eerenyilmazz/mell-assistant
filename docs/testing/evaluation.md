@@ -81,3 +81,13 @@ One JSON object per line (JSONL), validated by a Zod schema in CI:
 
 - Results are stored in `docs/benchmarks/`. Each run records date, commit, model digest or id, provider, quantisation, hardware, set versions, scores and the thresholds from PLAN.md 14.4.
 - A change that lowers a threshold metric cannot be adopted without an ADR explaining why.
+
+## 7. Running the harness
+
+`packages/eval` loads a JSONL set, grades recorded or live responses with the deterministic checks of section 4 and writes a Markdown report. Seed sets for `tools`, `routing` and `chat-tr` live in `eval/<set>/cases.jsonl` with `recorded.jsonl` responses for the pull-request smoke run.
+
+```bash
+pnpm --filter @mell/eval eval eval/tools/cases.jsonl eval/tools/recorded.jsonl --out docs/benchmarks
+```
+
+The seed sets are small on purpose; they grow to the sizes in section 1 as gaps appear. Model-graded quality (section 4, step 2) and live model runs are not implemented yet.

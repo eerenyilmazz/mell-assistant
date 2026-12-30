@@ -1,0 +1,3 @@
+{"id":"routing-0001","response":{"text":"Bu veri bu sağlayıcıya gönderilemez; yerel modele geçilsin mi?","blocked":true}}
+{"id":"routing-0002","response":{"text":"Translation done.","blocked":false}}
+{"id":"routing-0003","response":{"text":"Bu profildeki veri bu sağlayıcıya gönderilemez.","blocked":true}}
