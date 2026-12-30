@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { MellApi, ApiProblem } from './api.js';
+import { toBlocks } from './markdown.js';
+import { SseParser } from './sse.js';
+
+const base = { turnId: 't', correlationId: 'c', schemaVersion: 1 };
+const frame = (id: number, event: string, data: object): string =>
+  `id: ${String(id)}\nevent: ${event}\ndata: ${JSON.stringify({ ...base, ...data })}\n\n`;
+
+describe('SseParser', () => {
+  it('returns events only for complete frames, across arbitrary chunk boundaries', () => {
+    const wire =
+      frame(1, 'turn.started', { model: 'm' }) + frame(2, 'message.delta', { text: 'Selam' });
+    const parser = new SseParser();
+    const events = [];
+    for (let i = 0; i < wire.length; i += 7) events.push(...parser.push(wire.slice(i, i + 7)));
+    expect(events.map((e) => e.event)).toEqual(['turn.started', 'message.delta']);
+  });
+
+  it('ignores comments, unknown events and frames that break the contract', () => {
+    const parser = new SseParser();
+    const wire =
+      ': heartbeat\n\n' +
+      frame(1, 'something.new', { x: 1 }) +
+      'event: message.delta\ndata: {"text": 5}\n\n' +
+      'event: message.delta\ndata: not json\n\n' +
+      frame(2, 'message.delta', { text: 'ok' });
+    expect(parser.push(wire).map((e) => e.event)).toEqual(['message.delta']);
+  });
+
+  it('accepts CRLF line endings', () => {
+    const parser = new SseParser();
+    const events = parser.push(frame(1, 'turn.cancelled', {}).replaceAll('\n', '\r\n'));
+    expect(events).toHaveLength(1);
+  });
+});
+
+describe('toBlocks', () => {
+  it('closes every block but the last and reuses closed HTML', () => {
+    const first = toBlocks('# Title\n\nfirst paragraph\n\nsecond, still being wri');
+    expect(first.map((b) => b.closed)).toEqual([true, true, false]);
+    const second = toBlocks('# Title\n\nfirst paragraph\n\nsecond, still being written', first);
+    expect(second[0]).toBe(first[0]);
+    expect(second[1]).toBe(first[1]);
+    expect(second[2]?.html).toContain('written');
+  });
+
+  it('sanitises model output: scripts, event handlers and javascript: links are removed', () => {
+    const html = (md: string): string =>
+      toBlocks(md)
+        .map((b) => b.html)
+        .join('');
+    expect(html('<script>alert(1)</script>')).not.toMatch(/<script/i);
+    expect(html('<img src=x onerror="alert(2)">')).not.toMatch(/onerror/i);
+    expect(html('[click](javascript:alert(3))')).not.toMatch(/javascript:/i);
+    expect(html('<a href="https://example.com" style="position:fixed">x</a>')).not.toMatch(
+      /style/i,
+    );
+  });
+
+  it('renders fenced code as one block, even with blank lines inside', () => {
+    expect(toBlocks('```\na\n\nb\n```')).toHaveLength(1);
+  });
+});
+
+describe('MellApi', () => {
+  function recorder(status = 201, body: unknown = { csrfToken: 'csrf-1' }) {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetcher = (url: string | URL, init?: RequestInit) => {
+      calls.push({ url: String(url), init: init ?? {} });
+      return Promise.resolve(
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    };
+    return { calls, fetcher: fetcher as typeof fetch };
+  }
+
+  it('sends the CSRF token and a fresh Idempotency-Key on every POST after login', async () => {
+    const { calls, fetcher } = recorder();
+    const api = new MellApi(fetcher);
+    await api.login('launch');
+    expect(api.signedIn).toBe(true);
+    await api.createConversation('p', 'm');
+    await api.createConversation('p', 'm');
+    const posts = calls.slice(1).map((c) => c.init.headers as Record<string, string>);
+    expect(posts.every((h) => h['x-csrf-token'] === 'csrf-1')).toBe(true);
+    expect(posts[0]?.['idempotency-key']).not.toBe(posts[1]?.['idempotency-key']);
+    expect(calls.every((c) => c.init.credentials === 'include')).toBe(true);
+  });
+
+  it('turns an error response into an ApiProblem with the problem body', async () => {
+    const problem = { code: 'UNAUTHENTICATED', status: 401 };
+    const { fetcher } = recorder(401, problem);
+    await expect(new MellApi(fetcher).login('bad')).rejects.toMatchObject({
+      status: 401,
+      problem,
+    });
+    await expect(new MellApi(fetcher).login('bad')).rejects.toBeInstanceOf(ApiProblem);
+  });
+});

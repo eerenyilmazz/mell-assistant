@@ -1,4 +1,4 @@
-import type { ConversationResponse } from '@mell/contracts';
+import type { ConversationResponse, MessageResponse } from '@mell/contracts';
 
 export interface ConversationPage {
   readonly items: ConversationResponse[];
@@ -12,6 +12,8 @@ export interface ConversationRepository {
     limit: number,
     cursor: { updatedAt: string; id: string } | undefined,
   ): Promise<ConversationResponse[]>;
+  /** Oldest first, last 200; undefined when the conversation does not exist. */
+  messages(conversationId: string): Promise<MessageResponse[] | undefined>;
   /** Undefined when the profile or model does not exist. */
   create(input: {
     profileId: string;

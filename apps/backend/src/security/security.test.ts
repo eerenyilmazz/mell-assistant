@@ -93,6 +93,20 @@ test('a session can read; GET needs no CSRF token', async () => {
   await t.close();
 });
 
+test('a reloaded page resumes its session; strangers and other sites cannot read the CSRF token', async () => {
+  const t = await startTestApp();
+  const { cookie, csrf } = await t.login();
+  const ok = await t.request('GET', '/api/session', { headers: { cookie, origin: UI_ORIGIN } });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(ok.json<{ csrfToken: string }>().csrfToken, csrf);
+  assert.equal((await t.request('GET', '/api/session')).statusCode, 401, 'no cookie');
+  const foreign = await t.request('GET', '/api/session', {
+    headers: { cookie, origin: 'https://evil.example' },
+  });
+  assert.equal(foreign.statusCode, 403);
+  await t.close();
+});
+
 test('SEC-03: a mutating request without a valid CSRF token is rejected', async () => {
   const t = await startTestApp();
   const { cookie, csrf } = await t.login();

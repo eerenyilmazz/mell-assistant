@@ -7,6 +7,7 @@ import {
   ConversationResponse,
   CreateConversationRequest,
   CreateModelRequest,
+  MessageResponse,
   CreateProviderRequest,
   ModelResponse,
   Profile,
@@ -30,6 +31,7 @@ const schemas = {
   UsageSummary,
   ConversationResponse,
   CreateConversationRequest,
+  MessageResponse,
 };
 
 const KEY_HEADERS = [
@@ -148,6 +150,21 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
         'CreateConversationRequest',
       ),
       '/api/conversations/{id}/messages': {
+        get: {
+          operationId: 'listMessages',
+          summary: 'Messages of a conversation, oldest first (last 200)',
+          parameters: [
+            { name: 'id', in: 'path', required: true, schema: { type: 'string', format: 'uuid' } },
+          ],
+          responses: {
+            '200': {
+              description: 'OK',
+              content: { 'application/json': { schema: listOf('MessageResponse') } },
+            },
+            '401': problem('UNAUTHENTICATED'),
+            '404': problem('NOT_FOUND'),
+          },
+        },
         post: {
           operationId: 'sendMessage',
           summary: 'Send a message; the answer streams as server-sent events (StreamEvent)',
@@ -201,6 +218,15 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
         },
       },
       '/api/session': {
+        get: {
+          operationId: 'getSession',
+          summary: 'The current session (a reloaded page gets its CSRF token back)',
+          responses: {
+            '200': { description: 'OK', content: jsonContent('SessionCreateResponse') },
+            '401': problem('UNAUTHENTICATED'),
+            '403': problem('ORIGIN_REJECTED'),
+          },
+        },
         post: {
           operationId: 'createSession',
           summary: 'Exchange the one-time launch token for a session cookie',

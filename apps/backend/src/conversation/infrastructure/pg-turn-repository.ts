@@ -70,6 +70,14 @@ export class PgTurnRepository implements TurnRepository {
           "INSERT INTO messages (turn_id, role, content) VALUES ($1, 'user', $2)",
           [turnId, args.userText],
         );
+        // The first message names an untitled conversation, so the list is readable.
+        await client.query(
+          `UPDATE conversations
+              SET title = CASE WHEN title = '' THEN left(btrim(regexp_replace($2, '\\s+', ' ', 'g')), 60) ELSE title END,
+                  updated_at = now()
+            WHERE id = $1`,
+          [args.conversationId, args.userText],
+        );
         await client.query('COMMIT');
         return { kind: 'opened', turnId };
       }

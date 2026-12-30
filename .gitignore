@@ -10,3 +10,4 @@ coverage/
 .claude/settings.local.json
 infrastructure/secrets/*
 !infrastructure/secrets/.gitignore
+apps/ui/build/

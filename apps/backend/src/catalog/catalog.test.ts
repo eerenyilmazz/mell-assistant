@@ -218,3 +218,45 @@ test('usage sums tokens per model', { skip }, async () => {
     );
   });
 });
+
+test('message history: oldest first, 404 for an unknown conversation', { skip }, async () => {
+  await withApi(async ({ get, post, pool }) => {
+    const providerId = (await get('/api/ai/providers')).json<{ items: { id: string }[] }>().items[0]
+      ?.id;
+    const modelId = (await post('/api/ai/models', { providerId, name: 'm' })).json<{ id: string }>()
+      .id;
+    const profileId = (await get('/api/profiles')).json<{ items: { id: string }[] }>().items[0]?.id;
+    const conv = (await post('/api/conversations', { profileId, modelId })).json<{ id: string }>()
+      .id;
+    const persona = (await pool.query<{ id: string }>('SELECT id FROM personas LIMIT 1')).rows[0]
+      ?.id;
+    for (const [key, q, a] of [
+      ['k1', 'one', 'first answer'],
+      ['k2', 'two', 'second answer'],
+    ]) {
+      const turn = (
+        await pool.query<{ id: string }>(
+          "INSERT INTO turns (conversation_id, persona_id, correlation_id, idempotency_key, status) VALUES ($1, $2, 'c', $3, 'completed') RETURNING id",
+          [conv, persona, key],
+        )
+      ).rows[0]?.id;
+      await pool.query("INSERT INTO messages (turn_id, role, content) VALUES ($1, 'user', $2)", [
+        turn,
+        q,
+      ]);
+      await pool.query(
+        "INSERT INTO messages (turn_id, role, content) VALUES ($1, 'assistant', $2)",
+        [turn, a],
+      );
+    }
+    const items = (await get(`/api/conversations/${conv}/messages`)).json<{
+      items: { role: string; content: string }[];
+    }>().items;
+    assert.deepEqual(
+      items.map((m) => m.content),
+      ['one', 'first answer', 'two', 'second answer'],
+    );
+    assert.equal((await get(`/api/conversations/${crypto.randomUUID()}/messages`)).statusCode, 404);
+    assert.equal((await get('/api/conversations/not-a-uuid/messages')).statusCode, 404);
+  });
+});

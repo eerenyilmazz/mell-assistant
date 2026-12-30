@@ -19,12 +19,13 @@ module.exports = {
     {
       name: 'no-dev-deps-in-apps',
       severity: 'error',
-      from: { path: '^(apps|packages)/', pathNot: '\.(test|spec)\.' },
+      // The UI is compiled by Svelte and Vite, which SvelteKit keeps in devDependencies.
+      from: { path: '^(apps|packages)/', pathNot: ['\\.(test|spec)\\.', '^apps/ui/'] },
       to: { dependencyTypes: ['npm-dev'] },
     },
   ],
   options: {
-    exclude: { path: '/dist/' },
+    exclude: { path: '/(dist|build|\\.svelte-kit)/' },
     tsConfig: { fileName: 'tsconfig.json' },
     doNotFollow: { path: 'node_modules' },
   },

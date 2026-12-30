@@ -70,6 +70,17 @@ export const ConversationResponse = z.object({
 });
 export type ConversationResponse = z.infer<typeof ConversationResponse>;
 
+/** A message of a conversation, oldest first. Only the last 200 are returned. */
+export const MessageResponse = z.object({
+  id: z.uuid(),
+  turnId: z.uuid(),
+  role: z.enum(['user', 'assistant', 'tool']),
+  content: z.string(),
+  tainted: z.boolean(),
+  createdAt: z.string(),
+});
+export type MessageResponse = z.infer<typeof MessageResponse>;
+
 export const CreateConversationRequest = z.object({
   profileId: z.uuid(),
   modelId: z.uuid(),

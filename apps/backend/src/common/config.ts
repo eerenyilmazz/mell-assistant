@@ -18,6 +18,8 @@ const schema = z.object({
   MELL_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   /** Connection string; the password belongs in the secret store, not here (docs/operations/secrets.md). */
   MELL_DATABASE_URL: z.string().min(1),
+  /** The local Ollama the first-run provider points at. */
+  MELL_OLLAMA_URL: z.url().default('http://127.0.0.1:11434'),
   MELL_LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
   /** Comma-separated UI origins allowed to call the API. */
   MELL_UI_ORIGINS: z
@@ -31,6 +33,7 @@ export interface AppConfig {
   host: string;
   port: number;
   databaseUrl: string;
+  ollamaUrl: string;
   logLevel: 'error' | 'warn' | 'info' | 'debug';
   uiOrigins: string[];
 }
@@ -42,6 +45,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     host: parsed.MELL_HOST,
     port: parsed.MELL_PORT,
     databaseUrl: parsed.MELL_DATABASE_URL,
+    ollamaUrl: parsed.MELL_OLLAMA_URL,
     logLevel: parsed.MELL_LOG_LEVEL,
     uiOrigins: parsed.MELL_UI_ORIGINS,
   };

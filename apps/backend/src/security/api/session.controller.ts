@@ -1,4 +1,4 @@
-import { Controller, Delete, HttpCode, Inject, Post, Body, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Inject, Post, Body, Req, Res } from '@nestjs/common';
 import { SessionCreateRequest, type SessionCreateResponse } from '@mell/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { ApiError } from '../../common/api-error.js';
@@ -29,6 +29,18 @@ export class SessionController {
     const { id, csrfToken } = this.sessions.exchange(parsed.data.launchToken);
     void reply.header('set-cookie', `${SESSION_COOKIE}=${id}; ${COOKIE_ATTRS}; Max-Age=43200`);
     return { csrfToken };
+  }
+
+  /**
+   * Lets a reloaded page pick its session back up: the launch token is single use, so without
+   * this a reload would lock the user out. Needs the cookie; the origin check (guard) keeps other
+   * sites from reading the CSRF token.
+   */
+  @Get()
+  current(@Req() req: FastifyRequest): SessionCreateResponse {
+    const session = this.sessions.authenticate(req.headers.cookie);
+    if (session === undefined) throw new ApiError(401, 'UNAUTHENTICATED', 'No valid session.');
+    return { csrfToken: session.csrfToken };
   }
 
   @Delete()

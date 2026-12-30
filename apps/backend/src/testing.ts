@@ -13,6 +13,7 @@ export const config = {
   host: '127.0.0.1',
   port: 3000,
   databaseUrl: 'postgresql://unused@127.0.0.1:1/unused',
+  ollamaUrl: 'http://127.0.0.1:1',
   logLevel: 'error' as const,
   uiOrigins: [UI_ORIGIN],
 };
@@ -33,7 +34,7 @@ const unavailable = (): never => {
 /** Deps for tests that do not exercise conversations or the catalog. */
 export const idleDeps: AppDeps = {
   runner: idleRunner,
-  conversations: { list: unavailable, create: unavailable },
+  conversations: { list: unavailable, create: unavailable, messages: unavailable },
   catalog: {
     profiles: unavailable,
     providers: unavailable,

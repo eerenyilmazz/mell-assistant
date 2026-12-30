@@ -304,3 +304,15 @@ test('an unknown conversation is NOT_FOUND', { skip }, async () => {
     );
   });
 });
+
+test('an untitled conversation is named after its first message', { skip }, async () => {
+  await fixture(async (f) => {
+    const o = f.orchestrator('local');
+    await collect(o.run(input(f, { content: '  Selam   Mell,\nbana bir şey söyle ' }), live));
+    await collect(o.run(input(f, { idempotencyKey: 'key-2', content: 'ikinci' }), live));
+    const title = (await f.pool.query<{ title: string }>('SELECT title FROM conversations')).rows[0]
+      ?.title;
+    assert.ok(title?.startsWith('Selam Mell, bana'), 'whitespace collapsed, first message only');
+    assert.ok(!title?.includes('ikinci'));
+  });
+});

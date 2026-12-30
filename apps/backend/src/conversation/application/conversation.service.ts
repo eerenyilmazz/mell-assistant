@@ -1,4 +1,9 @@
-import type { ConversationResponse, CreateConversationRequest, PageQuery } from '@mell/contracts';
+import type {
+  ConversationResponse,
+  CreateConversationRequest,
+  MessageResponse,
+  PageQuery,
+} from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import type { ConversationPage, ConversationRepository } from '../domain/conversations.js';
 
@@ -6,6 +11,7 @@ import type { ConversationPage, ConversationRepository } from '../domain/convers
 export interface ConversationApi {
   list(query: PageQuery): Promise<ConversationPage>;
   create(input: CreateConversationRequest): Promise<ConversationResponse>;
+  messages(conversationId: string): Promise<MessageResponse[]>;
 }
 
 const encode = (c: { updatedAt: string; id: string }): string =>
@@ -35,6 +41,12 @@ export class ConversationService implements ConversationApi {
       items,
       nextCursor: rows.length > query.limit && last !== undefined ? encode(last) : null,
     };
+  }
+
+  async messages(conversationId: string): Promise<MessageResponse[]> {
+    const messages = await this.repo.messages(conversationId);
+    if (messages === undefined) throw new ApiError(404, 'NOT_FOUND');
+    return messages;
   }
 
   async create(input: CreateConversationRequest): Promise<ConversationResponse> {
