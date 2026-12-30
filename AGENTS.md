@@ -15,7 +15,8 @@ This project follows [agent-playbook](https://github.com/eerenyilmazz/agent-play
 
 ## Current state
 
-- Planning phase. There is no application code, no package manifest and no build. Do not scaffold code unless the task asks for it.
+- Implementation phase. Packages P0-02 to P0-09 (except P0-06 and P0-07) and P1-01 to P1-06 are merged; the rest is in [`docs/delivery/work-breakdown.md`](docs/delivery/work-breakdown.md).
+- Check before reporting done: `pnpm typecheck && pnpm lint && pnpm format:check && pnpm depcruise && pnpm test`. Database tests need `MELL_TEST_DATABASE_URL` (PostgreSQL 18); without it they are skipped, so say so.
 - [`docs/PLAN.md`](docs/PLAN.md) is the source of truth for scope and design. [`docs/adr/`](docs/adr/) holds decisions.
 
 ## Boundaries

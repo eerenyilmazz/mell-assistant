@@ -1,0 +1,2 @@
+{"id":"chat-tr-0001","set":"chat-tr","version":1,"tags":["agglutination"],"input":{"messages":[{"role":"user","content":"Arkadaşlarımızla toplantıya gidiyoruz; bunu İngilizceye çevir"}]},"expect":{"includes":["friends","meeting"]}}
+{"id":"chat-tr-0002","set":"chat-tr","version":1,"tags":["code-switching"],"input":{"messages":[{"role":"user","content":"bu pull request'i neden merge edemiyorum?"}]},"expect":{"includes":["merge"]}}

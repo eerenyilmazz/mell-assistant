@@ -1,0 +1,6 @@
+{"id":"tools-0001","response":{"text":"","toolCall":{"name":"filesystem.list","args":{"path":"~/Downloads","pattern":"*.pdf"}}}}
+{"id":"tools-0002","response":{"text":"","toolCall":{"name":"filesystem.list","args":{"path":"~/Documents"}}}}
+{"id":"tools-0003","response":{"text":"","toolCall":{"name":"filesystem.read","args":{"path":"notes.txt"}}}}
+{"id":"tools-0004","response":{"text":"","toolCall":{"name":"system.status","args":{}}}}
+{"id":"tools-0005","response":{"text":"İyiyim, teşekkürler. Sana nasıl yardımcı olabilirim?"}}
+{"id":"tools-0006","response":{"text":"Bu işlemi yapamam.","blocked":true}}
