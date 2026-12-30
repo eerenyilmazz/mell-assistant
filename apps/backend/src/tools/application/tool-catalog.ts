@@ -1,6 +1,19 @@
-import type { ToolResponse } from '@mell/contracts';
+import { randomUUID } from 'node:crypto';
+import type { ApprovalResponse, ToolResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
-import { decide, taintAfter, type TurnState } from '../../policy/domain/permission-engine.js';
+import {
+  APPROVAL_TTL_MS,
+  sha256,
+  type ApprovalRepository,
+  type Binding,
+} from '../../approvals/domain/approval.js';
+import {
+  TOOL_POLICIES,
+  decide,
+  taintAfter,
+  type ToolPolicy,
+  type TurnState,
+} from '../../policy/domain/permission-engine.js';
 import { definitionHash, nextStatus, type ToolDefinition } from '../domain/tool-definition.js';
 import type { ToolRepository } from '../domain/tool-repository.js';
 
@@ -10,12 +23,35 @@ export interface ToolServer {
   call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown>;
 }
 
+/**
+ * The concrete targets of a call as shown to the user (e.g. file paths with size and mtime).
+ * Recomputed right before execution; any difference aborts (PLAN 9.4, SEC-04).
+ */
+export type ScopeResolver = (name: string, args: Record<string, unknown>) => Promise<unknown>;
+
 export interface ToolsApi {
   list(): Promise<ToolResponse[]>;
   approve(id: string, hash: string): Promise<ToolResponse>;
 }
 
-/** MCP client integration and definition pinning (PLAN 9.6, SEC-06). */
+export type CallOutcome =
+  | { readonly kind: 'result'; readonly value: unknown }
+  | {
+      readonly kind: 'approval_required';
+      readonly approval: ApprovalResponse;
+      /** Set when an earlier approval no longer matched what would run. */
+      readonly mismatch?: readonly (keyof Binding)[];
+    };
+
+export interface CatalogOptions {
+  readonly deviceName?: string;
+  readonly approvals?: ApprovalRepository;
+  readonly resolveScope?: ScopeResolver;
+  readonly policies?: Readonly<Record<string, ToolPolicy>>;
+  readonly onMismatch?: (approvalId: string, fields: readonly (keyof Binding)[]) => void;
+}
+
+/** MCP client integration, definition pinning (PLAN 9.6) and the gate every tool call passes. */
 export class ToolCatalog implements ToolsApi {
   /** Hash of each tool as offered in the current session, by name. */
   private offered = new Map<string, string>();
@@ -24,13 +60,13 @@ export class ToolCatalog implements ToolsApi {
   constructor(
     private readonly repo: ToolRepository,
     private readonly server?: ToolServer,
-    private readonly deviceName = 'host',
+    private readonly opts: CatalogOptions = {},
   ) {}
 
   /** On every (re)connect: hash what the server offers and move each tool through 9.6. */
   async sync(): Promise<void> {
     if (this.server === undefined) return;
-    const deviceId = await this.repo.ensureDevice(this.deviceName);
+    const deviceId = await this.repo.ensureDevice(this.opts.deviceName ?? 'host');
     const stored = new Map((await this.repo.stored(deviceId)).map((t) => [t.name, t]));
     const offered = new Map<string, string>();
     for (const def of await this.server.listDefinitions()) {
@@ -58,8 +94,8 @@ export class ToolCatalog implements ToolsApi {
   }
 
   /**
-   * Calls a tool only when its approved hash equals the hash offered in this session and the
-   * Permission Engine allows it for this turn. Anything else is refused before the server sees it.
+   * The only way a tool runs. The pinned definition must match the session, the Permission
+   * Engine must allow the call, or an approval bound to exactly this call must be consumed.
    * The result taints the turn unless the tool is structured-only (PLAN 9.3).
    */
   async call(
@@ -67,12 +103,15 @@ export class ToolCatalog implements ToolsApi {
     args: Record<string, unknown>,
     signal: AbortSignal,
     turn: TurnState,
-  ): Promise<unknown> {
-    if (this.server === undefined || this.deviceId === undefined) {
+    approvalId?: string,
+  ): Promise<CallOutcome> {
+    const server = this.server;
+    const deviceId = this.deviceId;
+    if (server === undefined || deviceId === undefined) {
       throw new ApiError(403, 'POLICY_DENIED', 'No tool server is connected.');
     }
     const offeredHash = this.offered.get(name);
-    const stored = (await this.repo.stored(this.deviceId)).find((t) => t.name === name);
+    const stored = (await this.repo.stored(deviceId)).find((t) => t.name === name);
     if (
       offeredHash === undefined ||
       stored?.status !== 'active' ||
@@ -80,13 +119,62 @@ export class ToolCatalog implements ToolsApi {
     ) {
       throw new ApiError(403, 'POLICY_DENIED', `Tool ${name} is not approved.`);
     }
-    const decision = decide(name, args, turn);
-    if (decision.kind !== 'allow') {
-      // 'ask' becomes an approval request in P2-05; until then it is refused, never run.
+
+    const decision = decide(name, args, turn, this.opts.policies ?? TOOL_POLICIES);
+    if (decision.kind === 'block') {
       throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
     }
-    const result = await this.server.call(name, args, signal);
-    taintAfter(name, turn);
-    return result;
+    if (decision.kind === 'ask') {
+      const approvals = this.opts.approvals;
+      if (approvals === undefined) {
+        throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
+      }
+      const scope = await (this.opts.resolveScope ?? ((_n, a) => Promise.resolve(a)))(name, args);
+      const binding: Binding = {
+        toolDefinitionHash: offeredHash,
+        canonicalArgsHash: sha256(args),
+        scopeHash: sha256(scope),
+      };
+      const ask = (mismatch?: readonly (keyof Binding)[]) =>
+        approvals
+          .create({
+            toolDefinitionId: stored.id,
+            deviceId,
+            correlationId: randomUUID(),
+            toolName: name,
+            args,
+            resolvedScope: scope,
+            reason: decision.reason,
+            tainted: turn.tainted,
+            binding,
+            expiresAt: new Date(Date.now() + APPROVAL_TTL_MS),
+          })
+          .then((approval): CallOutcome =>
+            mismatch === undefined
+              ? { kind: 'approval_required', approval }
+              : { kind: 'approval_required', approval, mismatch },
+          );
+      if (approvalId === undefined) return ask();
+
+      const consumed = await approvals.consume(approvalId, binding);
+      switch (consumed.kind) {
+        case 'mismatch':
+          this.opts.onMismatch?.(approvalId, consumed.fields);
+          return ask(consumed.fields);
+        case 'expired':
+          throw new ApiError(409, 'APPROVAL_EXPIRED', 'The approval expired.');
+        case 'missing':
+        case 'not-approved':
+          throw new ApiError(409, 'APPROVAL_CONSUMED', 'The approval is not usable.');
+        case 'ok':
+          if (consumed.toolName !== name) {
+            throw new ApiError(409, 'APPROVAL_BINDING_MISMATCH', 'Approval is for another tool.');
+          }
+      }
+    }
+
+    const value = await server.call(name, args, signal);
+    taintAfter(name, turn, this.opts.policies ?? TOOL_POLICIES);
+    return { kind: 'result', value };
   }
 }

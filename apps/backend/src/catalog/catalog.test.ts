@@ -37,6 +37,7 @@ async function withApi(
       {
         runner: idleRunner,
         tools: idleDeps.tools,
+        approvals: idleDeps.approvals,
         conversations: new ConversationService(new PgConversationRepository(pool)),
         memory: idleDeps.memory,
         catalog: new CatalogService(new PgCatalogRepository(pool), (p) => registered.push(p)),
