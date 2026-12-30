@@ -20,7 +20,10 @@ export default defineConfig(
   },
   {
     files: ['**/*.test.ts'],
-    rules: { '@typescript-eslint/no-floating-promises': 'off' },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'off',
+      '@typescript-eslint/require-await': 'off',
+    },
   },
   {
     // False positive: NestFactory.create options are a plain object literal.
