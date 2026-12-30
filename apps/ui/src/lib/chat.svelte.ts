@@ -16,10 +16,25 @@ export interface Exchange {
   ttftMs?: number;
 }
 
+/** Once per animation frame; the timer covers hidden tabs, where frames are paused. */
 const nextFrame = (fn: () => void): void => {
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fn);
-  else setTimeout(fn, 16);
+  let ran = false;
+  const run = (): void => {
+    if (ran) return;
+    ran = true;
+    fn();
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+  setTimeout(run, 100);
 };
+
+/** What the person should read when a turn fails; the backend never sends internals. */
+function explain(problem: { code: string; title: string; detail?: string | undefined }): string {
+  if (problem.code === 'INTERNAL') {
+    return 'Mell could not finish this answer. Check that the model is running, then retry.';
+  }
+  return problem.detail ?? problem.title;
+}
 
 /** State of the open conversation. Tokens are applied once per animation frame (PLAN 16.0 rule 2). */
 export class ChatState {
@@ -111,7 +126,7 @@ export class ChatState {
           case 'turn.failed':
             flush();
             ex.status = 'failed';
-            ex.error = event.data.problem.detail ?? event.data.problem.title;
+            ex.error = explain(event.data.problem);
             break;
           case 'heartbeat':
             break;

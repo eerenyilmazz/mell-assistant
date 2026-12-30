@@ -84,10 +84,15 @@
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     const text = draft.trim();
-    if (text === '' || chat.busy) return;
+    if (text === '') return;
+    draft = '';
+    await ask(text);
+  }
+
+  async function ask(text: string): Promise<void> {
+    if (chat.busy) return;
     if (activeId === undefined) await newChat();
     if (activeId === undefined) return;
-    draft = '';
     const id = activeId;
     const done = chat.send(id, text);
     scrollDown();
@@ -204,6 +209,9 @@
               {#if ex.status === 'cancelled'}<p class="state warn">Stopped.</p>{/if}
               {#if ex.status === 'failed'}
                 <p class="state blocked" role="alert">{ex.error ?? 'The turn failed.'}</p>
+                {#if ex === chat.exchanges.at(-1) && !chat.busy}
+                  <button class="retry" onclick={() => ask(ex.question)}>Retry</button>
+                {/if}
               {/if}
               {#if ex.status === 'completed' && ex.usage}
                 <p class="receipt">
@@ -409,12 +417,22 @@
   .answer :global(a) {
     color: var(--accent);
   }
+  .retry {
+    margin-top: 0.4rem;
+    padding: 0.25rem 0.7rem;
+  }
   .receipt,
   .state {
     margin: 0.4rem 0 0;
     font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--text-2);
+  }
+  /* Messages the person must read are body text, not a receipt. */
+  .state.warn,
+  .state.blocked {
+    font-family: var(--sans);
+    font-size: 0.9rem;
   }
   .state.warn {
     color: var(--warn);
