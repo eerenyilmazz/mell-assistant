@@ -19,7 +19,7 @@ const config = loadConfig();
 const logger = createLogger(config.logLevel);
 
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
-await ensureDefaults(pool);
+await ensureDefaults(pool, config.ollamaUrl);
 const repo = new PgTurnRepository(pool);
 const interrupted = await repo.markInterrupted();
 if (interrupted > 0) logger.warn({ interrupted }, 'turns left running by a crash were interrupted');

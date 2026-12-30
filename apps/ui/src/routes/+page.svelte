@@ -1,0 +1,449 @@
+<script lang="ts">
+  import type { ConversationResponse, ModelResponse, Profile } from '@mell/contracts';
+  import { onMount } from 'svelte';
+  import { ApiProblem, MellApi } from '../lib/api.js';
+  import { ChatState } from '../lib/chat.svelte.js';
+
+  const api = new MellApi();
+  const chat = new ChatState(api);
+
+  let signedIn = $state(false);
+  let launchToken = $state('');
+  let loginError = $state('');
+
+  let profiles = $state<Profile[]>([]);
+  let models = $state<ModelResponse[]>([]);
+  let conversations = $state<ConversationResponse[]>([]);
+  let selectedModelId = $state('');
+  let activeId = $state<string | undefined>();
+  let draft = $state('');
+  let newModelName = $state('');
+  let notice = $state('');
+  let thread: HTMLElement | undefined = $state();
+
+  const enabledModels = $derived(models.filter((m) => m.enabled));
+  const active = $derived(conversations.find((c) => c.id === activeId));
+  const activeModel = $derived(models.find((m) => m.id === active?.modelId));
+
+  const tierLabel = (m: ModelResponse): string => `${m.name} · ${m.dataTier}`;
+
+  async function login(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    loginError = '';
+    try {
+      await api.login(launchToken.trim());
+      launchToken = '';
+      signedIn = true;
+      await refresh();
+    } catch (error) {
+      loginError =
+        error instanceof ApiProblem && error.status === 401
+          ? 'That launch token is invalid, expired or already used. Restart the backend for a new one.'
+          : 'Could not reach the backend.';
+    }
+  }
+
+  async function refresh(): Promise<void> {
+    [profiles, models, conversations] = await Promise.all([
+      api.profiles(),
+      api.models(),
+      api.conversations(),
+    ]);
+    selectedModelId = enabledModels[0]?.id ?? '';
+  }
+
+  async function addModel(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    notice = '';
+    const provider = (await api.providers()).find((p) => p.enabled);
+    if (provider === undefined || newModelName.trim() === '') return;
+    try {
+      await api.createModel(provider.id, newModelName.trim());
+      newModelName = '';
+      await refresh();
+    } catch {
+      notice = 'Could not add the model.';
+    }
+  }
+
+  async function open(id: string): Promise<void> {
+    activeId = id;
+    chat.load(await api.messages(id));
+    scrollDown();
+  }
+
+  async function newChat(): Promise<void> {
+    const profile = profiles[0];
+    if (profile === undefined || selectedModelId === '') return;
+    const created = await api.createConversation(profile.id, selectedModelId);
+    conversations = [created, ...conversations];
+    activeId = created.id;
+    chat.clear();
+  }
+
+  async function submit(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const text = draft.trim();
+    if (text === '' || chat.busy) return;
+    if (activeId === undefined) await newChat();
+    if (activeId === undefined) return;
+    draft = '';
+    const id = activeId;
+    const done = chat.send(id, text);
+    scrollDown();
+    await done;
+    conversations = await api.conversations();
+  }
+
+  function onKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      (event.currentTarget as HTMLTextAreaElement).form?.requestSubmit();
+    }
+  }
+
+  function scrollDown(): void {
+    queueMicrotask(() => thread?.scrollTo({ top: thread.scrollHeight }));
+  }
+
+  $effect(() => {
+    // Keep the newest tokens in view while a turn streams.
+    if (chat.busy) void chat.exchanges.at(-1)?.answer, scrollDown();
+  });
+
+  onMount(() => {
+    document.title = 'Mell';
+  });
+</script>
+
+{#if !signedIn}
+  <main class="login">
+    <form onsubmit={login}>
+      <h1>Mell</h1>
+      <p class="muted">
+        Paste the launch token printed in the terminal where the backend started. It is valid for
+        five minutes and works once.
+      </p>
+      <label for="token">Launch token</label>
+      <input id="token" bind:value={launchToken} autocomplete="off" spellcheck="false" required />
+      {#if loginError}<p class="error" role="alert">{loginError}</p>{/if}
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </main>
+{:else}
+  <div class="shell">
+    <aside>
+      <div class="brand">Mell</div>
+      <button class="primary wide" onclick={newChat} disabled={selectedModelId === ''}>
+        New chat
+      </button>
+      <nav aria-label="Conversations">
+        {#each conversations as c (c.id)}
+          <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
+            {c.title || 'Untitled chat'}
+            <small>{new Date(c.updatedAt).toLocaleString()}</small>
+          </button>
+        {:else}
+          <p class="muted pad">No conversations yet.</p>
+        {/each}
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header>
+        {#if activeModel}
+          <span class="muted">Model</span>
+          <strong>{activeModel.name}</strong>
+          <span class="tier" data-tier={activeModel.dataTier}>{activeModel.dataTier}</span>
+          <span class="muted">{activeModel.costTier}</span>
+        {:else if enabledModels.length > 0}
+          <label for="model" class="muted">Model for new chats</label>
+          <select id="model" bind:value={selectedModelId}>
+            {#each enabledModels as m (m.id)}
+              <option value={m.id}>{tierLabel(m)} · {m.costTier}</option>
+            {/each}
+          </select>
+        {/if}
+      </header>
+
+      {#if enabledModels.length === 0}
+        <section class="onboarding">
+          <h2>Add a model</h2>
+          <p class="muted">
+            Mell needs one model to answer. Enter the name of a model your local Ollama already has,
+            for example <code>qwen3:8b</code>.
+          </p>
+          <form onsubmit={addModel}>
+            <label for="model-name">Model name</label>
+            <input id="model-name" bind:value={newModelName} placeholder="qwen3:8b" required />
+            <button class="primary" type="submit">Add model</button>
+          </form>
+          {#if notice}<p class="error" role="alert">{notice}</p>{/if}
+        </section>
+      {:else}
+        <section class="thread" bind:this={thread} aria-live="polite">
+          {#each chat.exchanges as ex (ex.key)}
+            <article>
+              <div class="role">You</div>
+              <p class="question">{ex.question}</p>
+              <div class="role">Mell</div>
+              <div class="answer">
+                {#each ex.blocks as block, i (i)}
+                  <!-- Sanitised by DOMPurify in toBlocks (PLAN 16.0 rule 4). -->
+                  {@html block.html}
+                {/each}
+                {#if ex.status === 'streaming' && ex.blocks.length === 0}
+                  <span class="muted">Thinking…</span>
+                {/if}
+              </div>
+              {#if ex.status === 'cancelled'}<p class="state warn">Stopped.</p>{/if}
+              {#if ex.status === 'failed'}
+                <p class="state blocked" role="alert">{ex.error ?? 'The turn failed.'}</p>
+              {/if}
+              {#if ex.status === 'completed' && ex.usage}
+                <p class="receipt">
+                  {ex.model ?? ''} · {ex.usage.inputTokens + ex.usage.outputTokens} tokens
+                  {#if ex.ttftMs !== undefined}· first token {ex.ttftMs} ms{/if}
+                </p>
+              {/if}
+            </article>
+          {:else}
+            <p class="muted pad">Ask something to start.</p>
+          {/each}
+        </section>
+
+        <form class="composer" onsubmit={submit}>
+          <textarea
+            bind:value={draft}
+            onkeydown={onKey}
+            rows="2"
+            placeholder="Write a message. Enter sends, Shift+Enter adds a line."
+            aria-label="Message"
+          ></textarea>
+          {#if chat.busy}
+            <button type="button" class="danger" onclick={() => chat.stop()}>Stop</button>
+          {:else}
+            <button class="primary" type="submit" disabled={draft.trim() === ''}>Send</button>
+          {/if}
+        </form>
+      {/if}
+    </main>
+  </div>
+{/if}
+
+<style>
+  .login {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+  }
+  .login form {
+    width: min(26rem, 92vw);
+    display: grid;
+    gap: 0.6rem;
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font-weight: 600;
+  }
+  .muted {
+    color: var(--text-2);
+  }
+  .pad {
+    padding: 0.75rem 1rem;
+  }
+  .error {
+    color: var(--blocked);
+    margin: 0;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  button {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.danger {
+    border-color: var(--blocked);
+    color: var(--blocked);
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  button.wide {
+    width: 100%;
+  }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    height: 100%;
+  }
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow: hidden;
+  }
+  .brand {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  nav {
+    overflow-y: auto;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .item {
+    text-align: left;
+    background: none;
+    border: 1px solid transparent;
+    display: grid;
+  }
+  .item small {
+    color: var(--text-3);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+  }
+  .item.current {
+    background: var(--accent-tint);
+    border-color: var(--accent);
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+  }
+  header {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--line);
+    min-height: 3rem;
+  }
+  header select {
+    width: auto;
+  }
+  .tier {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+  .tier[data-tier='local'] {
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+  .tier[data-tier='may-train'],
+  .tier[data-tier='unknown'] {
+    color: var(--warn);
+    border-color: var(--warn);
+  }
+
+  .thread {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem;
+    max-width: 52rem;
+    width: 100%;
+    margin: 0 auto;
+  }
+  article {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .role {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+    margin-top: 0.5rem;
+  }
+  .question {
+    margin: 0.15rem 0 0.5rem;
+    white-space: pre-wrap;
+  }
+  .answer :global(p) {
+    margin: 0.3rem 0;
+  }
+  .answer :global(pre) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.7rem;
+    overflow-x: auto;
+  }
+  .answer :global(a) {
+    color: var(--accent);
+  }
+  .receipt,
+  .state {
+    margin: 0.4rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-3);
+  }
+  .state.warn {
+    color: var(--warn);
+  }
+  .state.blocked {
+    color: var(--blocked);
+  }
+  .composer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    padding: 0.75rem 1.5rem 1rem;
+    border-top: 1px solid var(--line);
+    max-width: 52rem;
+    width: 100%;
+    margin: 0 auto;
+    align-items: end;
+  }
+  textarea {
+    resize: none;
+  }
+  .onboarding {
+    max-width: 30rem;
+    margin: 3rem auto;
+    padding: 0 1rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .onboarding form {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .shell {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    aside {
+      max-height: 11rem;
+    }
+  }
+</style>

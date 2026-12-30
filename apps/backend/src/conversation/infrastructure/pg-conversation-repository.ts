@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { ConversationResponse } from '@mell/contracts';
+import type { ConversationResponse, MessageResponse } from '@mell/contracts';
 import type { ConversationRepository } from '../domain/conversations.js';
 
 // Microsecond-exact UTC text, so a cursor never skips or repeats rows with close timestamps.
@@ -46,6 +46,39 @@ export class PgConversationRepository implements ConversationRepository {
             [limit, cursor.updatedAt, cursor.id],
           );
     return rows.map(toResponse);
+  }
+
+  async messages(conversationId: string): Promise<MessageResponse[] | undefined> {
+    const exists = await this.pool.query('SELECT 1 FROM conversations WHERE id = $1', [
+      conversationId,
+    ]);
+    if (exists.rowCount === 0) return undefined;
+    const { rows } = await this.pool.query<{
+      id: string;
+      turn_id: string;
+      role: MessageResponse['role'];
+      content: string;
+      tainted: boolean;
+      created_at: string;
+    }>(
+      `SELECT id, turn_id, role, content, tainted, created_at FROM (
+         SELECT m.id, m.turn_id, m.role, m.content, m.tainted,
+                to_char(m.created_at AT TIME ZONE 'UTC', ${TS}) AS created_at,
+                t.started_at, m.created_at AS ts
+           FROM messages m JOIN turns t ON t.id = m.turn_id
+          WHERE t.conversation_id = $1
+          ORDER BY t.started_at DESC, m.created_at DESC LIMIT 200
+       ) recent ORDER BY started_at, ts`,
+      [conversationId],
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      turnId: r.turn_id,
+      role: r.role,
+      content: r.content,
+      tainted: r.tainted,
+      createdAt: r.created_at,
+    }));
   }
 
   async create(input: {

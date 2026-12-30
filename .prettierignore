@@ -5,3 +5,5 @@ docs/
 .markdownlint-cli2.jsonc
 dist/
 packages/contracts/openapi/
+apps/ui/.svelte-kit/
+apps/ui/build/

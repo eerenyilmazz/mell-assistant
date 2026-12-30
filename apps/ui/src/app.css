@@ -1,0 +1,85 @@
+/* Design tokens of docs/PLAN.md 16.0: neutral surfaces, one blue accent, status colours only for state. */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f8fa;
+  --line: #d1d9e0;
+  --line-strong: #8c959f;
+  --text: #1f2328;
+  --text-2: #59636e;
+  --text-3: #818b98;
+  --accent: #0969da;
+  --accent-tint: #ddf4ff;
+  --ok: #1a7f37;
+  --blocked: #cf222e;
+  --warn: #9a6700;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --surface: #151b23;
+    --line: #30363d;
+    --line-strong: #6e7681;
+    --text: #e6edf3;
+    --text-2: #9198a1;
+    --text-3: #6e7681;
+    --accent: #4493f8;
+    --accent-tint: #0c2d6b;
+    --ok: #3fb950;
+    --blocked: #f85149;
+    --warn: #d29922;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.55 var(--sans);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
