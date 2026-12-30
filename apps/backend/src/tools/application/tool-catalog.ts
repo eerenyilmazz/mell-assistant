@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { ApprovalResponse, ToolResponse } from '@mell/contracts';
+import type { ActivityLog } from '../../activity/domain/activity.js';
 import { ApiError } from '../../common/api-error.js';
 import {
   APPROVAL_TTL_MS,
@@ -49,6 +50,7 @@ export interface CatalogOptions {
   readonly resolveScope?: ScopeResolver;
   readonly policies?: Readonly<Record<string, ToolPolicy>>;
   readonly onMismatch?: (approvalId: string, fields: readonly (keyof Binding)[]) => void;
+  readonly activity?: ActivityLog;
 }
 
 /** MCP client integration, definition pinning (PLAN 9.6) and the gate every tool call passes. */
@@ -72,7 +74,16 @@ export class ToolCatalog implements ToolsApi {
     for (const def of await this.server.listDefinitions()) {
       const hash = definitionHash(def);
       offered.set(def.name, hash);
-      await this.repo.record(deviceId, def, hash, nextStatus(stored.get(def.name), hash));
+      const before = stored.get(def.name);
+      const status = nextStatus(before, hash);
+      await this.repo.record(deviceId, def, hash, status);
+      if (before?.status !== status) {
+        await this.opts.activity?.record('tool.definition', {
+          tool: def.name,
+          status,
+          hash: hash.slice(0, 16),
+        });
+      }
     }
     this.offered = offered;
     this.deviceId = deviceId;
@@ -120,8 +131,19 @@ export class ToolCatalog implements ToolsApi {
       throw new ApiError(403, 'POLICY_DENIED', `Tool ${name} is not approved.`);
     }
 
-    const decision = decide(name, args, turn, this.opts.policies ?? TOOL_POLICIES);
+    const policies = this.opts.policies ?? TOOL_POLICIES;
+    const actionClass = policies[name]?.actionClass ?? 'Destructive';
+    const log = (decisionKind: string, outcome: string) =>
+      this.opts.activity?.record('tool.call', {
+        tool: name,
+        class: actionClass,
+        decision: decisionKind,
+        outcome,
+        tainted: turn.tainted,
+      });
+    const decision = decide(name, args, turn, policies);
     if (decision.kind === 'block') {
+      await log('block', 'denied');
       throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
     }
     if (decision.kind === 'ask') {
@@ -142,7 +164,7 @@ export class ToolCatalog implements ToolsApi {
             deviceId,
             correlationId: randomUUID(),
             toolName: name,
-            actionClass: (this.opts.policies ?? TOOL_POLICIES)[name]?.actionClass ?? 'Destructive',
+            actionClass,
             args,
             resolvedScope: scope,
             reason: decision.reason,
@@ -150,17 +172,27 @@ export class ToolCatalog implements ToolsApi {
             binding,
             expiresAt: new Date(Date.now() + APPROVAL_TTL_MS),
           })
-          .then((approval): CallOutcome =>
-            mismatch === undefined
+          .then(async (approval): Promise<CallOutcome> => {
+            await this.opts.activity?.record('approval.created', {
+              approvalId: approval.id,
+              tool: name,
+              class: actionClass,
+              tainted: turn.tainted,
+            });
+            return mismatch === undefined
               ? { kind: 'approval_required', approval }
-              : { kind: 'approval_required', approval, mismatch },
-          );
+              : { kind: 'approval_required', approval, mismatch };
+          });
       if (approvalId === undefined) return ask();
 
       const consumed = await approvals.consume(approvalId, binding);
       switch (consumed.kind) {
         case 'mismatch':
           this.opts.onMismatch?.(approvalId, consumed.fields);
+          await this.opts.activity?.record('approval.binding_mismatch', {
+            approvalId,
+            fields: consumed.fields,
+          });
           return ask(consumed.fields);
         case 'expired':
           throw new ApiError(409, 'APPROVAL_EXPIRED', 'The approval expired.');
@@ -171,11 +203,19 @@ export class ToolCatalog implements ToolsApi {
           if (consumed.toolName !== name) {
             throw new ApiError(409, 'APPROVAL_BINDING_MISMATCH', 'Approval is for another tool.');
           }
+          await this.opts.activity?.record('approval.consumed', { approvalId });
       }
     }
 
-    const value = await server.call(name, args, signal);
-    taintAfter(name, turn, this.opts.policies ?? TOOL_POLICIES);
+    let value: unknown;
+    try {
+      value = await server.call(name, args, signal);
+    } catch (e) {
+      await log(decision.kind, 'error');
+      throw e;
+    }
+    await log(decision.kind, 'ok');
+    taintAfter(name, turn, policies);
     return { kind: 'result', value };
   }
 }

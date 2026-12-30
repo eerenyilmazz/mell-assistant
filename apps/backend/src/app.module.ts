@@ -30,6 +30,9 @@ import { TOOLS } from './tools/tokens.js';
 import { ApprovalsController } from './approvals/api/approvals.controller.js';
 import type { ApprovalsApi } from './approvals/application/approval.service.js';
 import { APPROVALS } from './approvals/tokens.js';
+import { ActivityController } from './activity/api/activity.controller.js';
+import type { ActivityLog } from './activity/domain/activity.js';
+import { ACTIVITY } from './activity/tokens.js';
 import { SecretsController } from './secrets/api/secrets.controller.js';
 import type { SecretsMode } from './secrets/domain/secret-store.js';
 import { SECRETS_MODE } from './secrets/tokens.js';
@@ -43,6 +46,7 @@ export interface AppDeps {
   readonly memory: MemoryApi;
   readonly tools: ToolsApi;
   readonly approvals: ApprovalsApi;
+  readonly activity: ActivityLog;
   /** Extra readiness checks (database, model runtime, ...). */
   readonly checks?: readonly ReadinessCheck[];
   /** Result of the startup secret-store check; absent means normal. */
@@ -77,6 +81,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       MemoryController,
       ToolsController,
       ApprovalsController,
+      ActivityController,
     ],
     providers: [
       { provide: APP_CONFIG, useValue: config },
@@ -88,6 +93,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       { provide: MEMORY, useValue: deps.memory },
       { provide: TOOLS, useValue: deps.tools },
       { provide: APPROVALS, useValue: deps.approvals },
+      { provide: ACTIVITY, useValue: deps.activity },
       { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },
       { provide: ORIGIN_POLICY, useValue: policy },
       { provide: SECRETS_MODE, useValue: deps.secretsMode ?? 'normal' },

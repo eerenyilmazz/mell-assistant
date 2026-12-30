@@ -63,6 +63,7 @@ async function withApi(
         runner: idleRunner,
         tools: idleDeps.tools,
         approvals: idleDeps.approvals,
+        activity: idleDeps.activity,
         conversations: new ConversationService(new PgConversationRepository(pool)),
         memory: new MemoryService(new PgMemoryRepository(pool)),
         catalog,
