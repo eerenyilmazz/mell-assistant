@@ -29,6 +29,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@mell/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@nestjs/common':
         specifier: 12.7.6
         version: 12.7.6(reflect-metadata@0.2.2)(rxjs@7.8.2)

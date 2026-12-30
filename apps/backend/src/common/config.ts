@@ -2,6 +2,14 @@ import { z } from 'zod';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
 
+const origin = z.string().refine((o) => {
+  try {
+    return new URL(o).origin === o;
+  } catch {
+    return false;
+  }
+}, 'must be an origin such as http://localhost:5173');
+
 const schema = z.object({
   MELL_HOST: z
     .string()
@@ -9,16 +17,28 @@ const schema = z.object({
     .refine((h) => LOOPBACK.has(h), 'MELL_HOST must be a loopback address (PLAN.md 12.1)'),
   MELL_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   MELL_LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
+  /** Comma-separated UI origins allowed to call the API. */
+  MELL_UI_ORIGINS: z
+    .string()
+    .default('http://127.0.0.1:5173,http://localhost:5173')
+    .transform((s) => s.split(',').map((o) => o.trim()))
+    .pipe(z.array(origin).min(1)),
 });
 
 export interface AppConfig {
   host: string;
   port: number;
   logLevel: 'error' | 'warn' | 'info' | 'debug';
+  uiOrigins: string[];
 }
 
 /** Fails closed: an invalid value, including a non-loopback host, throws at startup. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = schema.parse(env);
-  return { host: parsed.MELL_HOST, port: parsed.MELL_PORT, logLevel: parsed.MELL_LOG_LEVEL };
+  return {
+    host: parsed.MELL_HOST,
+    port: parsed.MELL_PORT,
+    logLevel: parsed.MELL_LOG_LEVEL,
+    uiOrigins: parsed.MELL_UI_ORIGINS,
+  };
 }
