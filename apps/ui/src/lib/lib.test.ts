@@ -181,3 +181,38 @@ describe('activity rows (PLAN 16.5)', async () => {
     expect(m.detail).toBe('entryId=01234567');
   });
 });
+
+describe('Memory Center helpers (PLAN 16.3)', async () => {
+  const { countsByScope, deleteWarning, inScope, scopeName } = await import('./memory-center.js');
+  const entry = (id: string, scopeId: string | null) => ({
+    id,
+    profileId: 'p',
+    scopeId,
+    memoryType: 'semantic' as const,
+    content: id,
+    sensitivity: 'normal' as const,
+    confirmed: true,
+    originTainted: false,
+    validFrom: '',
+    validUntil: null,
+    supersededBy: null,
+    createdAt: '',
+  });
+  const entries = [entry('a', null), entry('b', 's1'), entry('c', 's1')];
+
+  it('counts entries per scope and filters by scope, global and all', () => {
+    const counts = countsByScope(entries);
+    expect(counts.get(null)).toBe(1);
+    expect(counts.get('s1')).toBe(2);
+    expect(inScope(entries, undefined)).toHaveLength(3);
+    expect(inScope(entries, null).map((e) => e.id)).toEqual(['a']);
+    expect(inScope(entries, 's1').map((e) => e.id)).toEqual(['b', 'c']);
+  });
+
+  it('names scopes and states what a delete removes, including backups', () => {
+    const scopes = [{ id: 's1', profileId: 'p', name: 'Mell', createdAt: '' }];
+    expect(scopeName(scopes, null)).toBe('global');
+    expect(scopeName(scopes, 's1')).toBe('Mell');
+    expect(deleteWarning({ content: 'Uses PG 17' })).toMatch(/earlier versions.*three months/);
+  });
+});

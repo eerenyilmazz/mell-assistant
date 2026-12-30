@@ -25,6 +25,10 @@ export const MemoryEntryResponse = z.object({
   memoryType: MemoryType,
   content: z.string(),
   sensitivity: z.enum(['normal', 'sensitive']),
+  /** False for a candidate waiting for review (PLAN 10.3). */
+  confirmed: z.boolean(),
+  /** The entry came from a turn that had read untrusted content. */
+  originTainted: z.boolean(),
   validFrom: z.string(),
   validUntil: z.string().nullable(),
   supersededBy: z.uuid().nullable(),
@@ -41,6 +45,22 @@ export const CreateMemoryEntryRequest = z.object({
   sensitivity: z.enum(['normal', 'sensitive']).default('normal'),
 });
 export type CreateMemoryEntryRequest = z.infer<typeof CreateMemoryEntryRequest>;
+
+/** One entry in a full export, with its scope name and sources (PLAN 10.5). */
+export const MemoryExportEntry = MemoryEntryResponse.extend({
+  scopeName: z.string().nullable(),
+  sources: z.array(
+    z.object({ type: z.string(), ref: z.string().nullable(), createdAt: z.string() }),
+  ),
+});
+export type MemoryExportEntry = z.infer<typeof MemoryExportEntry>;
+
+export const MemoryExportResponse = z.object({
+  filename: z.string(),
+  mediaType: z.enum(['application/json', 'text/markdown']),
+  content: z.string(),
+});
+export type MemoryExportResponse = z.infer<typeof MemoryExportResponse>;
 
 export const SupersedeMemoryEntryRequest = z.object({
   content: z.string().trim().min(1).max(2000),

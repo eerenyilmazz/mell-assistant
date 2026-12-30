@@ -2,11 +2,13 @@ import type {
   CreateMemoryEntryRequest,
   CreateMemoryScopeRequest,
   MemoryEntryResponse,
+  MemoryExportResponse,
   MemoryScopeResponse,
 } from '@mell/contracts';
 import type { ActivityLog } from '../../activity/domain/activity.js';
 import { ApiError } from '../../common/api-error.js';
 import { memoryWriteMode, type TurnState } from '../../policy/domain/permission-engine.js';
+import { toMarkdown } from '../domain/memory-export.js';
 import { fuseRanks, isPolicyLike, withinBudget, type MemoryRepository } from '../domain/memory.js';
 
 export interface MemoryApi {
@@ -16,6 +18,9 @@ export interface MemoryApi {
   create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse>;
   supersede(id: string, content: string): Promise<MemoryEntryResponse>;
   remove(id: string): Promise<void>;
+  byStatus(profileId: string, status: 'candidate' | 'superseded'): Promise<MemoryEntryResponse[]>;
+  confirm(id: string): Promise<MemoryEntryResponse>;
+  exportAll(profileId: string, format: 'json' | 'markdown'): Promise<MemoryExportResponse>;
   search(
     profileId: string,
     scopeId: string | undefined,
@@ -123,6 +128,36 @@ export class MemoryService implements MemoryApi {
     if (this.vector !== undefined)
       lists.push(await this.vector.search(profileId, scopeId, query, TOP));
     return withinBudget(fuseRanks(lists), MEMORY_TOKEN_BUDGET);
+  }
+
+  byStatus(profileId: string, status: 'candidate' | 'superseded'): Promise<MemoryEntryResponse[]> {
+    return this.repo.byStatus(profileId, status);
+  }
+
+  /** The user confirms a candidate in the Memory Center review queue (PLAN 10.3). */
+  async confirm(id: string): Promise<MemoryEntryResponse> {
+    const entry = await this.repo.confirm(id);
+    if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'No candidate with this id.');
+    await this.activity?.record('memory.confirm', { entryId: id });
+    return entry;
+  }
+
+  async exportAll(profileId: string, format: 'json' | 'markdown'): Promise<MemoryExportResponse> {
+    const entries = await this.repo.exportAll(profileId);
+    const at = new Date().toISOString();
+    const day = at.slice(0, 10);
+    await this.activity?.record('memory.export', { format, entries: entries.length });
+    return format === 'json'
+      ? {
+          filename: `mell-memory-${day}.json`,
+          mediaType: 'application/json',
+          content: JSON.stringify({ exportedAt: at, entries }, null, 2),
+        }
+      : {
+          filename: `mell-memory-${day}.md`,
+          mediaType: 'text/markdown',
+          content: toMarkdown(entries, at),
+        };
   }
 
   async remove(id: string): Promise<void> {

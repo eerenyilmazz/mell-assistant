@@ -18,6 +18,7 @@ import {
   CreateMemoryEntryRequest,
   CreateMemoryScopeRequest,
   MemoryEntryResponse,
+  MemoryExportResponse,
   MemoryScopeResponse,
   SupersedeMemoryEntryRequest,
 } from './memory.js';
@@ -47,6 +48,7 @@ const schemas = {
   MemoryEntryResponse,
   CreateMemoryEntryRequest,
   SupersedeMemoryEntryRequest,
+  MemoryExportResponse,
   ToolResponse,
   DefinitionApprovalRequest,
   ApprovalResponse,

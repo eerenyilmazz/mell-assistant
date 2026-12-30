@@ -1,5 +1,9 @@
 import type {
   ActivityResponse,
+  CreateMemoryEntryRequest,
+  MemoryEntryResponse,
+  MemoryExportResponse,
+  MemoryScopeResponse,
   ApprovalResponse,
   ConversationResponse,
   MessageResponse,
@@ -105,6 +109,55 @@ export class MellApi {
     return this.list<ActivityResponse>(`/api/activity?limit=200${q}`);
   }
 
+  memoryScopes(profileId: string): Promise<MemoryScopeResponse[]> {
+    return this.list<MemoryScopeResponse>(`/api/memory/scopes?profileId=${profileId}`);
+  }
+
+  createMemoryScope(profileId: string, name: string): Promise<MemoryScopeResponse> {
+    return this.post<MemoryScopeResponse>('/api/memory/scopes', { profileId, name });
+  }
+
+  memoryEntries(
+    profileId: string,
+    status: 'current' | 'candidate' | 'superseded',
+  ): Promise<MemoryEntryResponse[]> {
+    return this.list<MemoryEntryResponse>(
+      `/api/memory/entries?profileId=${profileId}&status=${status}`,
+    );
+  }
+
+  searchMemory(profileId: string, q: string): Promise<MemoryEntryResponse[]> {
+    return this.list<MemoryEntryResponse>(
+      `/api/memory/search?profileId=${profileId}&q=${encodeURIComponent(q)}`,
+    );
+  }
+
+  createMemory(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse> {
+    return this.post<MemoryEntryResponse>('/api/memory/entries', input);
+  }
+
+  supersedeMemory(id: string, content: string): Promise<MemoryEntryResponse> {
+    return this.post<MemoryEntryResponse>(`/api/memory/entries/${id}/supersession`, { content });
+  }
+
+  confirmMemory(id: string): Promise<MemoryEntryResponse> {
+    return this.post<MemoryEntryResponse>(`/api/memory/entries/${id}/confirmation`, {});
+  }
+
+  async deleteMemory(id: string): Promise<void> {
+    await this.request(`/api/memory/entries/${id}`, { method: 'DELETE' });
+  }
+
+  async exportMemory(
+    profileId: string,
+    format: 'json' | 'markdown',
+  ): Promise<MemoryExportResponse> {
+    const res = await this.request(`/api/memory/export?profileId=${profileId}&format=${format}`, {
+      method: 'GET',
+    });
+    return (await res.json()) as MemoryExportResponse;
+  }
+
   pendingApprovals(): Promise<ApprovalResponse[]> {
     return this.list<ApprovalResponse>('/api/approvals/pending');
   }
@@ -129,14 +182,15 @@ export class MellApi {
 
   private async request(
     path: string,
-    opts: { method: 'GET' | 'POST'; body?: unknown; signal?: AbortSignal | undefined },
+    opts: { method: 'GET' | 'POST' | 'DELETE'; body?: unknown; signal?: AbortSignal | undefined },
   ): Promise<Response> {
     const headers: Record<string, string> = {};
     if (opts.method === 'POST') {
       headers['content-type'] = 'application/json';
       headers['idempotency-key'] = crypto.randomUUID();
-      if (this.csrf !== undefined) headers['x-csrf-token'] = this.csrf;
     }
+    // Every mutating request carries the CSRF token (DELETE as well as POST).
+    if (opts.method !== 'GET' && this.csrf !== undefined) headers['x-csrf-token'] = this.csrf;
     const res = await this.fetcher(`${this.base}${path}`, {
       method: opts.method,
       credentials: 'include',
