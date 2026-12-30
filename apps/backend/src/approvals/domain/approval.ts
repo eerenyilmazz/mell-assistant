@@ -20,6 +20,7 @@ export interface NewApproval {
   readonly turnId?: string;
   readonly correlationId: string;
   readonly toolName: string;
+  readonly actionClass: ApprovalResponse['actionClass'];
   readonly args: Record<string, unknown>;
   readonly resolvedScope: unknown;
   readonly reason: string;

@@ -1,4 +1,5 @@
 import type {
+  ApprovalResponse,
   ConversationResponse,
   MessageResponse,
   ModelResponse,
@@ -96,6 +97,14 @@ export class MellApi {
     });
     if (res.body === null) return;
     yield* readEvents(res.body);
+  }
+
+  pendingApprovals(): Promise<ApprovalResponse[]> {
+    return this.list<ApprovalResponse>('/api/approvals/pending');
+  }
+
+  decideApproval(id: string, decision: 'approve' | 'reject'): Promise<ApprovalResponse> {
+    return this.post<ApprovalResponse>(`/api/approvals/${id}/decision`, { decision });
   }
 
   async cancel(turnId: string): Promise<void> {

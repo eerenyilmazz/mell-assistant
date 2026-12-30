@@ -9,13 +9,14 @@ import {
 } from '../domain/approval.js';
 
 const TS = `'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'`;
-const COLUMNS = `id, tool_name, args, resolved_scope, reason, tainted, status,
+const COLUMNS = `id, tool_name, action_class, args, resolved_scope, reason, tainted, status,
   to_char(created_at AT TIME ZONE 'UTC', ${TS}) AS created_at,
   to_char(expires_at AT TIME ZONE 'UTC', ${TS}) AS expires_at`;
 
 interface Row {
   id: string;
   tool_name: string;
+  action_class: ApprovalResponse['actionClass'];
   args: Record<string, unknown>;
   resolved_scope: unknown;
   reason: string;
@@ -28,6 +29,7 @@ interface Row {
 const toResponse = (r: Row): ApprovalResponse => ({
   id: r.id,
   toolName: r.tool_name,
+  actionClass: r.action_class,
   args: r.args,
   resolvedScope: r.resolved_scope,
   reason: r.reason,
@@ -44,8 +46,9 @@ export class PgApprovalRepository implements ApprovalRepository {
     const { rows } = await this.pool.query<Row>(
       `INSERT INTO approval_requests
          (turn_id, tool_definition_id, device_id, correlation_id, tool_name, args, resolved_scope,
-          reason, tainted, tool_definition_hash, canonical_args_hash, scope_hash, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          reason, tainted, tool_definition_hash, canonical_args_hash, scope_hash, expires_at,
+          action_class)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        RETURNING ${COLUMNS}`,
       [
         a.turnId ?? null,
@@ -61,6 +64,7 @@ export class PgApprovalRepository implements ApprovalRepository {
         a.binding.canonicalArgsHash,
         a.binding.scopeHash,
         a.expiresAt,
+        a.actionClass,
       ],
     );
     const row = rows[0];

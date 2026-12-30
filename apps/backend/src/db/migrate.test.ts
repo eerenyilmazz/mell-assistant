@@ -61,10 +61,12 @@ test(
         '0002_memory',
         '0003_tools',
         '0004_approvals',
+        '0005_approval_class',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0005_approval_class');
       assert.equal(await migrateDown(client, dir), '0004_approvals');
       assert.equal(await migrateDown(client, dir), '0003_tools');
       assert.equal(await migrateDown(client, dir), '0002_memory');
@@ -77,6 +79,7 @@ test(
         '0002_memory',
         '0003_tools',
         '0004_approvals',
+        '0005_approval_class',
       ]);
     });
   },

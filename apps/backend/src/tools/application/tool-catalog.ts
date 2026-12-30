@@ -142,6 +142,7 @@ export class ToolCatalog implements ToolsApi {
             deviceId,
             correlationId: randomUUID(),
             toolName: name,
+            actionClass: (this.opts.policies ?? TOOL_POLICIES)[name]?.actionClass ?? 'Destructive',
             args,
             resolvedScope: scope,
             reason: decision.reason,

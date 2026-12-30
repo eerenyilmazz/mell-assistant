@@ -4,6 +4,16 @@ import { z } from 'zod';
 export const ApprovalResponse = z.object({
   id: z.uuid(),
   toolName: z.string(),
+  actionClass: z.enum([
+    'Read',
+    'Launch',
+    'Control',
+    'Write',
+    'Destructive',
+    'Delegate',
+    'External',
+    'Financial',
+  ]),
   args: z.record(z.string(), z.unknown()),
   resolvedScope: z.unknown(),
   reason: z.string(),
