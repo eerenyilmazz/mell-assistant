@@ -6,8 +6,8 @@ Runbook for the single Linux host (ADR 0013). It covers the backup job from [dat
 
 | Item | Value |
 | --- | --- |
-| Script | `scripts/backup/mell-backup.sh` with `backup`, `check` and `age` |
-| Units | `infrastructure/systemd/mell-backup.{service,timer}` (daily 03:30), `mell-backup-check.{service,timer}` (Sundays 05:00) |
+| Script | `scripts/backup/mell-backup.sh` with `backup`, `check`, `age` and `restore-test` |
+| Units | `infrastructure/systemd/mell-backup.{service,timer}` (daily 03:30), `mell-backup-check.{service,timer}` (Sundays 05:00), `mell-restore-test.{service,timer}` (1st of the month 06:00) |
 | Retention | 7 daily, 4 weekly, 3 monthly (`restic forget --prune`) |
 | Alert | `age` exits non-zero when the newest snapshot is older than 36 hours |
 
@@ -16,7 +16,7 @@ Runbook for the single Linux host (ADR 0013). It covers the backup job from [dat
 1. Install `restic` and Docker; run `docker compose -f infrastructure/docker-compose.yml up -d`.
 2. Create the repository on the second disk or external drive: `restic init -r /mnt/backup/mell --password-file ~/.config/mell/restic-password`. The password file is mode 0600; keep an offline paper copy.
 3. Create `~/.config/mell/backup.env` (mode 0600) with `MELL_BACKUP_REPO=/mnt/backup/mell` and `MELL_RESTIC_PASSWORD_FILE=/home/<user>/.config/mell/restic-password` (an absolute path; `%h` is not expanded in env files). Optional: `MELL_PG_DUMP`, `MELL_BACKUP_PATHS` (configuration and pinned tool definitions, no secrets).
-4. Copy the units to `~/.config/systemd/user/`, then `systemctl --user daemon-reload` and `systemctl --user enable --now mell-backup.timer mell-backup-check.timer`.
+4. Copy the units to `~/.config/systemd/user/`, then `systemctl --user daemon-reload` and `systemctl --user enable --now mell-backup.timer mell-backup-check.timer mell-restore-test.timer`.
 
 ### Verify
 
@@ -30,6 +30,17 @@ systemctl --user start mell-backup-check.service   # restic check, must report n
 
 `systemctl --user disable --now mell-backup.timer mell-backup-check.timer`. The repository is left untouched.
 
+### Restore test
+
+`restore-test` takes the newest snapshot, restores its dump into a scratch database, checks the schema version, compares exact row counts with the counts saved at backup time, runs a Turkish full-text query, then removes the scratch database. By default the scratch database is a throwaway container published on `127.0.0.1` with a random port; `MELL_RESTORE_SCRATCH=database` uses a scratch database on an existing server instead.
+
 ### Status
 
-The script was run against restic 0.18 and PostgreSQL 18: snapshot created, `restic check` clean, failing dump and missing password file exit non-zero. The systemd units and the restore test (P2-08) have not run on the Kubuntu host yet.
+Run against restic 0.18 and PostgreSQL 18:
+
+- snapshot created, `restic check` clean, a failing dump and a missing password file exit non-zero;
+- retention groups snapshots by host and tag (grouping by path, restic's default, never pruned because the staging directory differs every run);
+- `restore-test` in database mode: schema version and 16 table counts match; a count mismatch exits non-zero; no scratch database is left behind;
+- SEC-21: the repository holds no plaintext, and a database restored from a backup taken after a deletion does not contain the deleted entry.
+
+Not yet run: the container mode of `restore-test` and the systemd units on the Kubuntu host.

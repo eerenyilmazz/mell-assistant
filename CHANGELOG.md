@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Restore test (P2-08): `mell-backup.sh restore-test` restores the newest dump into a scratch database (loopback container or scratch database), checks the schema version, compares exact row counts saved at backup time, runs a retrieval query and removes the scratch copy; monthly systemd timer. SEC-21 verified: no plaintext in the repository, deleted entries absent from a backup taken after deletion.
 - Memory Center (P2-07): `/memory` page with scopes and counts, Confirmed / Candidates / Superseded tabs, search, add, edit (supersede), confirm or reject candidates, delete with a warning that names earlier versions and backups, and JSON or Markdown export. API: `status` filter on `GET /api/memory/entries`, `POST /api/memory/entries/{id}/confirmation`, `GET /api/memory/export`; entries now report `confirmed` and `originTainted`. Journeys J2 and J3 pass end to end through the API; deleting source messages on request is still open.
 - Activity log (P2-06): migration 0006 (`activity_logs`) with a trigger that refuses updates and deletes inside the 13-month retention; payload keys allowed per event type and only identifier-like values accepted, so no content can be recorded; tool calls, definition changes, approvals (with time to decide) and memory changes are logged; `GET /api/activity` with a type prefix filter and an Activity page (PLAN 16.5).
 - Approval UI (P2-05, part 2): pending approvals above the thread, built from the binding (class, tool, arguments, exact targets, taint notice, expiry countdown); Destructive and Financial need the tool name typed, risky classes have their own colour, and fast risky approvals are noted once (SEC-20). Migration 0005 adds `action_class` to approvals, defaulting to the strictest class. Approvals are polled every 3 s until they join the turn stream.
@@ -41,6 +42,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - Threat model: assets, adversaries, trust boundaries, STRIDE per boundary, OWASP Agentic Top 10 mapping, abuse cases and security tests.
 - Plan v0.5.1: size, count and depth limits for read tools (Section 9.7); Section 12 links to the threat model.
 - README sections required by agent-playbook: Run, Owner, Playbook, Overrides, Out of scope.
+
+### Fixed
+
+- Backup retention never pruned: snapshots were grouped by path and every run uses a new staging directory. `forget` now groups by host and tag, and the newest snapshot is read from the flat list (also fixes `age` reading an old group).
 
 ## [plan-v0.5] - 2026-11-26
 
