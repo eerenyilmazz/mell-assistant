@@ -5,7 +5,7 @@ import type {
   MemoryScopeResponse,
 } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
-import { isPolicyLike, type MemoryRepository } from '../domain/memory.js';
+import { fuseRanks, isPolicyLike, withinBudget, type MemoryRepository } from '../domain/memory.js';
 
 export interface MemoryApi {
   scopes(profileId: string): Promise<MemoryScopeResponse[]>;
@@ -14,7 +14,25 @@ export interface MemoryApi {
   create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse>;
   supersede(id: string, content: string): Promise<MemoryEntryResponse>;
   remove(id: string): Promise<void>;
+  search(
+    profileId: string,
+    scopeId: string | undefined,
+    query: string,
+  ): Promise<MemoryEntryResponse[]>;
 }
+
+/** Optional semantic retriever; absent until the embedding model is chosen (spike S4). */
+export interface VectorRetriever {
+  search(
+    profileId: string,
+    scopeId: string | undefined,
+    query: string,
+    limit: number,
+  ): Promise<MemoryEntryResponse[]>;
+}
+
+const TOP = 20;
+const MEMORY_TOKEN_BUDGET = 1000;
 
 const notStorable = (): ApiError =>
   new ApiError(
@@ -25,7 +43,10 @@ const notStorable = (): ApiError =>
   );
 
 export class MemoryService implements MemoryApi {
-  constructor(private readonly repo: MemoryRepository) {}
+  constructor(
+    private readonly repo: MemoryRepository,
+    private readonly vector?: VectorRetriever,
+  ) {}
 
   scopes(profileId: string): Promise<MemoryScopeResponse[]> {
     return this.repo.scopes(profileId);
@@ -56,6 +77,18 @@ export class MemoryService implements MemoryApi {
     const entry = await this.repo.supersede(id, content);
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'No current entry with this id.');
     return entry;
+  }
+
+  /** Hybrid retrieval: Turkish full-text plus, when configured, vectors; fused by RRF, then budgeted. */
+  async search(
+    profileId: string,
+    scopeId: string | undefined,
+    query: string,
+  ): Promise<MemoryEntryResponse[]> {
+    const lists = [await this.repo.searchText(profileId, scopeId, query, TOP)];
+    if (this.vector !== undefined)
+      lists.push(await this.vector.search(profileId, scopeId, query, TOP));
+    return withinBudget(fuseRanks(lists), MEMORY_TOKEN_BUDGET);
   }
 
   async remove(id: string): Promise<void> {

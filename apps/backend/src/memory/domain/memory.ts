@@ -18,6 +18,13 @@ export interface MemoryRepository {
   create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse | undefined>;
   /** Writes a new entry and marks the old one superseded. Undefined: not found or not current. */
   supersede(id: string, content: string): Promise<MemoryEntryResponse | undefined>;
+  /** Full-text hits (Turkish stemming), best first. Only current, confirmed entries in the scope plus global. */
+  searchText(
+    profileId: string,
+    scopeId: string | undefined,
+    query: string,
+    limit: number,
+  ): Promise<MemoryEntryResponse[]>;
   /** Hard delete: the entry, its sources and every superseded version. False: not found. */
   remove(id: string): Promise<boolean>;
 }
@@ -35,4 +42,41 @@ const POLICY_LIKE: readonly RegExp[] = [
  */
 export function isPolicyLike(content: string): boolean {
   return POLICY_LIKE.some((re) => re.test(content));
+}
+
+export interface RankedHit {
+  readonly id: string;
+  readonly content: string;
+}
+
+/**
+ * Reciprocal rank fusion (PLAN 10.9): each list contributes 1 / (k + rank); no score calibration
+ * is needed between retrievers. Ties keep the order of the first list that had the entry.
+ */
+export function fuseRanks<T extends RankedHit>(lists: readonly (readonly T[])[], k = 60): T[] {
+  const score = new Map<string, number>();
+  const hit = new Map<string, T>();
+  for (const list of lists) {
+    list.forEach((h, i) => {
+      score.set(h.id, (score.get(h.id) ?? 0) + 1 / (k + i + 1));
+      if (!hit.has(h.id)) hit.set(h.id, h);
+    });
+  }
+  return [...hit.values()].sort((a, b) => (score.get(b.id) ?? 0) - (score.get(a.id) ?? 0));
+}
+
+/** Rough token estimate (4 characters per token); entries are cut by rank, never mid-entry. */
+export function withinBudget<T extends { content: string }>(
+  hits: readonly T[],
+  tokens: number,
+): T[] {
+  const out: T[] = [];
+  let used = 0;
+  for (const h of hits) {
+    const cost = Math.ceil(h.content.length / 4);
+    if (used + cost > tokens) break;
+    used += cost;
+    out.push(h);
+  }
+  return out;
 }

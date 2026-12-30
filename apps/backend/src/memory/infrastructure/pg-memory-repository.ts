@@ -175,6 +175,24 @@ export class PgMemoryRepository implements MemoryRepository {
     }
   }
 
+  async searchText(
+    profileId: string,
+    scopeId: string | undefined,
+    query: string,
+    limit: number,
+  ): Promise<MemoryEntryResponse[]> {
+    const { rows } = await this.pool.query<EntryRow>(
+      `SELECT ${ENTRY_COLUMNS} FROM memory_entries
+        WHERE profile_id = $1 AND is_confirmed AND ${CURRENT}
+          AND ($2::uuid IS NULL OR scope_id = $2 OR scope_id IS NULL)
+          AND content_tsv @@ websearch_to_tsquery('turkish', $3)
+        ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('turkish', $3)) DESC, id DESC
+        LIMIT $4`,
+      [profileId, scopeId ?? null, query, limit],
+    );
+    return rows.map(toEntry);
+  }
+
   async remove(id: string): Promise<boolean> {
     // Sources and every superseded version go with it (ON DELETE CASCADE).
     const r = await this.pool.query('DELETE FROM memory_entries WHERE id = $1', [id]);
