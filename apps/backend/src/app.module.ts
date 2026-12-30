@@ -21,6 +21,9 @@ import { LaunchTokenStore } from './security/domain/launch-token.js';
 import type { OriginPolicy } from './security/domain/origin-policy.js';
 import { SessionStore } from './security/domain/session-store.js';
 import { ORIGIN_POLICY } from './security/tokens.js';
+import { MemoryController } from './memory/api/memory.controller.js';
+import type { MemoryApi } from './memory/application/memory.service.js';
+import { MEMORY } from './memory/tokens.js';
 import { SecretsController } from './secrets/api/secrets.controller.js';
 import type { SecretsMode } from './secrets/domain/secret-store.js';
 import { SECRETS_MODE } from './secrets/tokens.js';
@@ -31,6 +34,7 @@ export interface AppDeps {
   readonly runner: TurnRunner;
   readonly conversations: ConversationApi;
   readonly catalog: CatalogApi;
+  readonly memory: MemoryApi;
   /** Extra readiness checks (database, model runtime, ...). */
   readonly checks?: readonly ReadinessCheck[];
   /** Result of the startup secret-store check; absent means normal. */
@@ -62,6 +66,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       ConversationsController,
       CatalogController,
       SecretsController,
+      MemoryController,
     ],
     providers: [
       { provide: APP_CONFIG, useValue: config },
@@ -70,6 +75,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       { provide: TURN_RUNNER, useValue: deps.runner },
       { provide: CONVERSATIONS, useValue: deps.conversations },
       { provide: CATALOG, useValue: deps.catalog },
+      { provide: MEMORY, useValue: deps.memory },
       { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },
       { provide: ORIGIN_POLICY, useValue: policy },
       { provide: SECRETS_MODE, useValue: deps.secretsMode ?? 'normal' },

@@ -5,6 +5,8 @@ import { loadProviders } from './ai/infrastructure/pg-provider-loader.js';
 import { ollamaAdapter } from './ai/infrastructure/ollama.adapter.js';
 import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
+import { MemoryService } from './memory/application/memory.service.js';
+import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { createApp } from './bootstrap.js';
 import { loadConfig } from './common/config.js';
 import { createLogger } from './common/logger.js';
@@ -39,6 +41,7 @@ for (const provider of await loadProviders(pool)) {
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger),
   conversations: new ConversationService(new PgConversationRepository(pool)),
+  memory: new MemoryService(new PgMemoryRepository(pool)),
   catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
     gateway.register(p);
   }),

@@ -8,7 +8,7 @@ import { PgConversationRepository } from '../conversation/infrastructure/pg-conv
 import { migrateUp } from '../db/migrate.js';
 import { ensureDefaults } from '../db/defaults.js';
 import { migrationsDir, testDbUrl, withScratchDb } from '../db/test-db.js';
-import { UI_ORIGIN, idleRunner, startTestApp } from '../testing.js';
+import { UI_ORIGIN, idleDeps, idleRunner, startTestApp } from '../testing.js';
 import { CatalogService } from './application/catalog.service.js';
 import { PgCatalogRepository } from './infrastructure/pg-catalog-repository.js';
 
@@ -37,6 +37,7 @@ async function withApi(
       {
         runner: idleRunner,
         conversations: new ConversationService(new PgConversationRepository(pool)),
+        memory: idleDeps.memory,
         catalog: new CatalogService(new PgCatalogRepository(pool), (p) => registered.push(p)),
       },
     );

@@ -18,6 +18,9 @@ const TABLES = [
   'turns',
   'messages',
   'model_usage_logs',
+  'memory_scopes',
+  'memory_entries',
+  'memory_sources',
 ];
 
 async function withScratchDb(run: (client: pg.Client) => Promise<void>): Promise<void> {
@@ -46,19 +49,20 @@ const tableNames = async (client: pg.Client): Promise<string[]> =>
   ).rows.map((r) => r.table_name);
 
 test(
-  'up creates every Phase 1 table; down removes them; up again works',
+  'up creates every table; down removes them; up again works',
   { skip: url === undefined },
   async () => {
     await withScratchDb(async (client) => {
-      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation']);
+      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation', '0002_memory']);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0002_memory');
       assert.equal(await migrateDown(client, dir), '0001_chat_foundation');
       assert.deepEqual(await tableNames(client), []);
       assert.equal(await migrateDown(client, dir), null);
 
-      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation']);
+      assert.deepEqual(await migrateUp(client, dir), ['0001_chat_foundation', '0002_memory']);
     });
   },
 );

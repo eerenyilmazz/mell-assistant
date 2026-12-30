@@ -14,6 +14,13 @@ import {
   ProviderResponse,
   UsageSummary,
 } from './catalog.js';
+import {
+  CreateMemoryEntryRequest,
+  CreateMemoryScopeRequest,
+  MemoryEntryResponse,
+  MemoryScopeResponse,
+  SupersedeMemoryEntryRequest,
+} from './memory.js';
 
 const schemas = {
   HealthResponse,
@@ -32,6 +39,11 @@ const schemas = {
   ConversationResponse,
   CreateConversationRequest,
   MessageResponse,
+  MemoryScopeResponse,
+  CreateMemoryScopeRequest,
+  MemoryEntryResponse,
+  CreateMemoryEntryRequest,
+  SupersedeMemoryEntryRequest,
 };
 
 const KEY_HEADERS = [
@@ -130,6 +142,18 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
         },
       },
       '/api/profiles': collection('Profiles', 'Profile'),
+      '/api/memory/scopes': collection(
+        'MemoryScopes',
+        'MemoryScopeResponse',
+        'MemoryScopeResponse',
+        'CreateMemoryScopeRequest',
+      ),
+      '/api/memory/entries': collection(
+        'MemoryEntries',
+        'MemoryEntryResponse',
+        'MemoryEntryResponse',
+        'CreateMemoryEntryRequest',
+      ),
       '/api/ai/providers': collection(
         'Providers',
         'ProviderResponse',
