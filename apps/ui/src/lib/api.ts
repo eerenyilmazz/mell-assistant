@@ -47,6 +47,14 @@ export class MellApi {
     this.csrf = ((await res.json()) as SessionCreateResponse).csrfToken;
   }
 
+  /** After a page reload: pick the session cookie back up. False when there is none. */
+  async resume(): Promise<boolean> {
+    const res = await this.fetcher(`${this.base}/api/session`, { credentials: 'include' });
+    if (!res.ok) return false;
+    this.csrf = ((await res.json()) as SessionCreateResponse).csrfToken;
+    return true;
+  }
+
   profiles(): Promise<Profile[]> {
     return this.list<Profile>('/api/profiles');
   }

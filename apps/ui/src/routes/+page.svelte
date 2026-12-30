@@ -111,8 +111,13 @@
     if (chat.busy) void chat.exchanges.at(-1)?.answer, scrollDown();
   });
 
-  onMount(() => {
+  onMount(async () => {
     document.title = 'Mell';
+    // The launch token works once; a reload must not lock the user out.
+    if (await api.resume().catch(() => false)) {
+      signedIn = true;
+      await refresh();
+    }
   });
 </script>
 
@@ -140,7 +145,7 @@
       <nav aria-label="Conversations">
         {#each conversations as c (c.id)}
           <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
-            {c.title || 'Untitled chat'}
+            <span class="title">{c.title || 'Untitled chat'}</span>
             <small>{new Date(c.updatedAt).toLocaleString()}</small>
           </button>
         {:else}
@@ -273,8 +278,8 @@
     background: var(--surface);
   }
   button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-fill);
+    border-color: var(--accent-fill);
     color: #fff;
   }
   button.danger {
@@ -317,6 +322,13 @@
     background: none;
     border: 1px solid transparent;
     display: grid;
+  }
+  .item .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .item small {
     color: var(--text-3);
@@ -378,10 +390,11 @@
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-3);
+    color: var(--text-2);
     margin-top: 0.5rem;
   }
   .question {
+    font-weight: 500;
     margin: 0.15rem 0 0.5rem;
     white-space: pre-wrap;
   }
@@ -403,7 +416,7 @@
     margin: 0.4rem 0 0;
     font-family: var(--mono);
     font-size: 0.78rem;
-    color: var(--text-3);
+    color: var(--text-2);
   }
   .state.warn {
     color: var(--warn);

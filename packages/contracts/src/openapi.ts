@@ -218,6 +218,15 @@ export function buildOpenApi(version = '0.1.0'): Record<string, unknown> {
         },
       },
       '/api/session': {
+        get: {
+          operationId: 'getSession',
+          summary: 'The current session (a reloaded page gets its CSRF token back)',
+          responses: {
+            '200': { description: 'OK', content: jsonContent('SessionCreateResponse') },
+            '401': problem('UNAUTHENTICATED'),
+            '403': problem('ORIGIN_REJECTED'),
+          },
+        },
         post: {
           operationId: 'createSession',
           summary: 'Exchange the one-time launch token for a session cookie',

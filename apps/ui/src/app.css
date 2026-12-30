@@ -6,8 +6,10 @@
   --line-strong: #8c959f;
   --text: #1f2328;
   --text-2: #59636e;
-  --text-3: #818b98;
+  --text-3: #6e7781;
   --accent: #0969da;
+  /* Filled buttons need 4.5:1 with white text, which the lighter dark-scheme accent does not give. */
+  --accent-fill: #0969da;
   --accent-tint: #ddf4ff;
   --ok: #1a7f37;
   --blocked: #cf222e;
@@ -25,8 +27,9 @@
     --line-strong: #6e7681;
     --text: #e6edf3;
     --text-2: #9198a1;
-    --text-3: #6e7681;
+    --text-3: #8b949e;
     --accent: #4493f8;
+    --accent-fill: #1f6feb;
     --accent-tint: #0c2d6b;
     --ok: #3fb950;
     --blocked: #f85149;
