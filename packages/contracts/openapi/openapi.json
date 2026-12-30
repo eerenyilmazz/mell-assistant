@@ -239,6 +239,7 @@
               "APPROVAL_EXPIRED",
               "VERSION_CONFLICT",
               "TURN_NOT_CANCELLABLE",
+              "TURN_IN_PROGRESS",
               "DATA_TIER_INSUFFICIENT",
               "SPEND_CAP_REACHED",
               "PROFILE_FORBIDS_ACTION",

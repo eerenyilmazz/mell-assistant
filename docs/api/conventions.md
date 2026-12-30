@@ -76,6 +76,7 @@ One body for every error, in the style of RFC 9457 problem details:
 | 409 | `APPROVAL_CONSUMED`, `APPROVAL_EXPIRED` | Single-use approval already used, or expired |
 | 409 | `VERSION_CONFLICT` | `If-Match` did not match (section 6) |
 | 409 | `TURN_NOT_CANCELLABLE` | Turn already finished |
+| 409 | `TURN_IN_PROGRESS` | Same idempotency key and body, but the first turn has not completed (still running, cancelled or failed) |
 | 422 | `DATA_TIER_INSUFFICIENT` | Selected provider's data tier cannot receive this context (PLAN.md 7.6) |
 | 422 | `SPEND_CAP_REACHED` | Provider cap reached (PLAN.md 12.7) |
 | 422 | `PROFILE_FORBIDS_ACTION` | For example, a commit in the `work` profile (ADR 0021) |
