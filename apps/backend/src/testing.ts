@@ -35,6 +35,14 @@ const unavailable = (): never => {
 export const idleDeps: AppDeps = {
   runner: idleRunner,
   conversations: { list: unavailable, create: unavailable, messages: unavailable },
+  memory: {
+    scopes: unavailable,
+    createScope: unavailable,
+    entries: unavailable,
+    create: unavailable,
+    supersede: unavailable,
+    remove: unavailable,
+  },
   catalog: {
     profiles: unavailable,
     providers: unavailable,
