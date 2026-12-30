@@ -324,11 +324,9 @@
     display: grid;
   }
   .item .title {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .item small {
     color: var(--text-3);
