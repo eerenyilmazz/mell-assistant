@@ -5,6 +5,16 @@ import type {
   MemoryScopeResponse,
 } from '@mell/contracts';
 
+/** Where an entry came from and whether it is a confirmed fact (PLAN 10.3, 10.4). */
+export interface MemoryOrigin {
+  readonly confirmed: boolean;
+  readonly tainted: boolean;
+  readonly sourceType: 'manual' | 'message';
+  readonly sourceRef?: string;
+}
+
+export const MANUAL: MemoryOrigin = { confirmed: true, tainted: false, sourceType: 'manual' };
+
 /** Persistence port of memory (PLAN 10). */
 export interface MemoryRepository {
   scopes(profileId: string): Promise<MemoryScopeResponse[]>;
@@ -15,7 +25,10 @@ export interface MemoryRepository {
   /** Current entries only (not superseded, not expired). With a scope: that scope plus global. */
   entries(profileId: string, scopeId: string | undefined): Promise<MemoryEntryResponse[]>;
   /** Undefined: the profile, or the scope inside that profile, does not exist. */
-  create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse | undefined>;
+  create(
+    input: CreateMemoryEntryRequest,
+    origin?: MemoryOrigin,
+  ): Promise<MemoryEntryResponse | undefined>;
   /** Writes a new entry and marks the old one superseded. Undefined: not found or not current. */
   supersede(id: string, content: string): Promise<MemoryEntryResponse | undefined>;
   /** Full-text hits (Turkish stemming), best first. Only current, confirmed entries in the scope plus global. */

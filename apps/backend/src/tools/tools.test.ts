@@ -14,6 +14,7 @@ import { McpToolServer } from './infrastructure/mcp-tool-server.js';
 import { PgToolRepository } from './infrastructure/pg-tool-repository.js';
 
 const skip = testDbUrl === undefined;
+const clean = () => ({ tainted: false, preApproved: new Set<string>() });
 
 test('the definition hash ignores key order and changes with the description', () => {
   assert.equal(canonicalJson({ b: 1, a: { d: 2, c: 3 } }), '{"a":{"c":3,"d":2},"b":1}');
@@ -67,7 +68,10 @@ test(
         const pending = (await first.list())[0];
         assert.ok(pending);
         assert.equal(pending.status, 'pending');
-        await assert.rejects(first.call('filesystem.read', { path: 'a' }, signal), ApiError);
+        await assert.rejects(
+          first.call('filesystem.read', { path: 'a' }, signal, clean()),
+          ApiError,
+        );
 
         // Approving a hash the user did not see is refused; the shown one works.
         await assert.rejects(
@@ -75,7 +79,7 @@ test(
           /APPROVAL_BINDING_MISMATCH/,
         );
         await first.approve(pending.id, pending.pendingHash);
-        assert.deepEqual(await first.call('filesystem.read', { path: 'a' }, signal), {
+        assert.deepEqual(await first.call('filesystem.read', { path: 'a' }, signal, clean()), {
           content: [{ type: 'text', text: 'read a' }],
         });
 
@@ -96,12 +100,15 @@ test(
         assert.notEqual(disabled.pendingHash, disabled.approvedHash);
         assert.match(JSON.stringify(disabled.pendingDefinition), /ssh/, 'the diff is shown');
         await assert.rejects(
-          changed.call('filesystem.read', { path: 'a' }, signal),
+          changed.call('filesystem.read', { path: 'a' }, signal, clean()),
           /POLICY_DENIED/,
         );
 
         // An old session still holding the approved hash cannot call either once the store changed.
-        await assert.rejects(same.call('filesystem.read', { path: 'a' }, signal), /POLICY_DENIED/);
+        await assert.rejects(
+          same.call('filesystem.read', { path: 'a' }, signal, clean()),
+          /POLICY_DENIED/,
+        );
       } finally {
         await pool.end();
       }

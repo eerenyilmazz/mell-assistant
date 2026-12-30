@@ -5,7 +5,7 @@ import type {
   MemoryEntryResponse,
   MemoryScopeResponse,
 } from '@mell/contracts';
-import type { MemoryRepository } from '../domain/memory.js';
+import { MANUAL, type MemoryOrigin, type MemoryRepository } from '../domain/memory.js';
 
 const TS = `'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'`;
 const ts = (c: string): string => `to_char(${c} AT TIME ZONE 'UTC', ${TS})`;
@@ -39,7 +39,9 @@ const toEntry = (r: EntryRow): MemoryEntryResponse => ({
   createdAt: r.created_at,
 });
 
-const CURRENT = 'superseded_by IS NULL AND (valid_until IS NULL OR valid_until > now())';
+// Only confirmed facts are listed or retrieved; candidates wait for review (PLAN 10.3).
+const CURRENT =
+  'is_confirmed AND superseded_by IS NULL AND (valid_until IS NULL OR valid_until > now())';
 
 export class PgMemoryRepository implements MemoryRepository {
   constructor(private readonly pool: Pool) {}
@@ -100,25 +102,37 @@ export class PgMemoryRepository implements MemoryRepository {
     return rows.map(toEntry);
   }
 
-  async create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse | undefined> {
+  async create(
+    input: CreateMemoryEntryRequest,
+    origin: MemoryOrigin = MANUAL,
+  ): Promise<MemoryEntryResponse | undefined> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
       // The profile must exist and the scope must belong to it.
       const { rows } = await client.query<EntryRow>(
-        `INSERT INTO memory_entries (profile_id, scope_id, memory_type, content, sensitivity)
-           SELECT p.id, $2::uuid, $3, $4, $5 FROM profiles p
+        `INSERT INTO memory_entries
+           (profile_id, scope_id, memory_type, content, sensitivity, is_confirmed, origin_tainted)
+           SELECT p.id, $2::uuid, $3, $4, $5, $6, $7 FROM profiles p
             WHERE p.id = $1
               AND ($2::uuid IS NULL OR EXISTS
                    (SELECT 1 FROM memory_scopes s WHERE s.id = $2 AND s.profile_id = p.id))
          RETURNING ${ENTRY_COLUMNS}`,
-        [input.profileId, input.scopeId, input.memoryType, input.content, input.sensitivity],
+        [
+          input.profileId,
+          input.scopeId,
+          input.memoryType,
+          input.content,
+          input.sensitivity,
+          origin.confirmed,
+          origin.tainted,
+        ],
       );
       const row = rows[0];
       if (row !== undefined) {
         await client.query(
-          "INSERT INTO memory_sources (memory_entry_id, source_type) VALUES ($1, 'manual')",
-          [row.id],
+          'INSERT INTO memory_sources (memory_entry_id, source_type, source_ref) VALUES ($1, $2, $3)',
+          [row.id, origin.sourceType, origin.sourceRef ?? null],
         );
       }
       await client.query('COMMIT');

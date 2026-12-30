@@ -5,6 +5,7 @@ import type {
   MemoryScopeResponse,
 } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
+import { memoryWriteMode, type TurnState } from '../../policy/domain/permission-engine.js';
 import { fuseRanks, isPolicyLike, withinBudget, type MemoryRepository } from '../domain/memory.js';
 
 export interface MemoryApi {
@@ -68,6 +69,26 @@ export class MemoryService implements MemoryApi {
   async create(input: CreateMemoryEntryRequest): Promise<MemoryEntryResponse> {
     if (isPolicyLike(input.content)) throw notStorable();
     const entry = await this.repo.create(input);
+    if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'Unknown profile or scope.');
+    return entry;
+  }
+
+  /**
+   * A memory write proposed during a turn ("remember that ..."). In a tainted turn it is stored
+   * only as an unconfirmed candidate with origin_tainted, never used as a fact (SEC-02).
+   */
+  async proposeFromTurn(
+    input: CreateMemoryEntryRequest,
+    turn: Readonly<TurnState>,
+    messageId: string,
+  ): Promise<MemoryEntryResponse> {
+    if (isPolicyLike(input.content)) throw notStorable();
+    const entry = await this.repo.create(input, {
+      confirmed: memoryWriteMode(turn) === 'confirmed',
+      tainted: turn.tainted,
+      sourceType: 'message',
+      sourceRef: messageId,
+    });
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'Unknown profile or scope.');
     return entry;
   }
