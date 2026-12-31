@@ -24,6 +24,7 @@ import { ORIGIN_POLICY } from './security/tokens.js';
 import { MemoryController } from './memory/api/memory.controller.js';
 import type { MemoryApi } from './memory/application/memory.service.js';
 import { MEMORY } from './memory/tokens.js';
+import { ApprovedCallController } from './tools/api/approved-call.controller.js';
 import { ToolsController } from './tools/api/tools.controller.js';
 import type { ToolsApi } from './tools/application/tool-catalog.js';
 import { TOOLS } from './tools/tokens.js';
@@ -80,6 +81,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       SecretsController,
       MemoryController,
       ToolsController,
+      ApprovedCallController,
       ApprovalsController,
       ActivityController,
     ],

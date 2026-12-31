@@ -46,6 +46,10 @@ export interface ApprovalRepository {
    * moves it to 'mismatch'. A second consume of the same id never returns ok.
    */
   consume(id: string, current: Binding): Promise<ConsumeResult>;
+  /** An approved, unexpired, not yet consumed approval: what it allows to run. */
+  approved(
+    id: string,
+  ): Promise<{ toolName: string; args: Record<string, unknown>; tainted: boolean } | undefined>;
   /** Marks pending approvals past their expiry; returns how many. */
   expire(): Promise<number>;
 }
