@@ -33,6 +33,8 @@ export interface LiveOptions {
   readonly timeoutMs?: number;
   /** Reasoning models (qwen3): false asks for the answer without a thinking phase. */
   readonly think?: boolean;
+  /** A system layer sent first, e.g. Mell's rendered persona (eval/persona/system.txt). */
+  readonly system?: string;
   readonly now?: () => number;
 }
 
@@ -92,7 +94,10 @@ export async function runLiveCase(c: EvalCase, o: LiveOptions): Promise<LiveResu
       ...(o.think === undefined ? {} : { think: o.think }),
       // A cap keeps a model that does not stop from holding the run; long answers fail conciseness anyway.
       options: { num_predict: 1024 },
-      messages: c.input.messages,
+      messages:
+        o.system === undefined
+          ? c.input.messages
+          : [{ role: 'system', content: o.system }, ...c.input.messages],
       tools: o.tools.map((t) => ({
         type: 'function',
         function: { name: t.name, description: t.description, parameters: t.parameters },

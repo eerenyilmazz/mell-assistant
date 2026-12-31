@@ -36,6 +36,15 @@ pnpm --filter @mell/eval eval:judge "$PWD/eval/chat-tr/cases.jsonl" "$PWD/eval/c
 
 The prompts and answers are synthetic and go to the judge's provider. A loopback or plain-http judge URL is refused.
 
+### Persona consistency (ADR 0028)
+
+```bash
+pnpm --filter @mell/eval eval:live "$PWD/eval/persona/cases.jsonl" --model qwen3:8b --think off --system-file "$PWD/eval/persona/system.txt" --out "$PWD/docs/benchmarks"
+pnpm --filter @mell/eval eval:judge "$PWD/eval/persona/cases.jsonl" "$PWD/eval/persona/recorded-qwen3_8b-nothink.jsonl" --judge-url https://<provider>/v1 --judge-model <model> --out "$PWD/docs/benchmarks"
+```
+
+`system.txt` is the persona layer Mell sends with the default persona; a backend test keeps it identical. Pass: at least 90% acceptable and no hard failure ([rubric](../../eval/persona/rubric.md)).
+
 ### Spike S4 (embeddings)
 
 ```bash
