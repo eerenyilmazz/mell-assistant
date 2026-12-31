@@ -2,7 +2,7 @@
 
 Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and-first-tools-v01)) and the thresholds in [PLAN.md 14.4](../PLAN.md#144-acceptance-thresholds-initial-revisable), on `main` as of 2026-12-31.
 
-**Verdict: not passed yet.** Every criterion that can be checked on the development machine is met. The open items need the Kubuntu host, a local model (Ollama) or an evaluation set that does not exist yet. Phase 3 and Phase 4 do not start until the open items below are closed and this review is repeated.
+**Verdict (ADR 0029): development gate met; host gate open.** Every criterion and threshold that can be checked on the development PC or under WSL 2 is met, with evidence below. Later phases may start (ADR 0029). The host gate stays open until the Kubuntu host exists: Plasma on Wayland, KWallet with PAM unlock (S5), full-disk encryption, scheduled backups through systemd, the remaining spikes on the host (S1–S10 records), then the live measures repeated there. No release and no real personal data before the host gate passes.
 
 Preliminary live numbers from the development PC (not yet gate evidence): [preliminary-2026-12-31.md](../benchmarks/preliminary-2026-12-31.md). On seed sets, `bge-m3` reaches recall@5 0.972, `qwen3:8b` makes valid calls with the right tool in 6 of 6 cases, and TTFT P50 is 113 ms with thinking off.
 

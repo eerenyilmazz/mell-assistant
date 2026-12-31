@@ -1543,7 +1543,7 @@ flowchart LR
     class P0,P1,P2 v01
 ```
 
-Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the Phase 2 gate is passed.
+Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the Phase 2 gate is passed. Until the host exists, the gate is split into a development gate and a host gate, and later phases may start after the development gate ([ADR 0029](adr/0029-development-before-the-host.md)).
 
 ### Phase 0 — Foundation
 
