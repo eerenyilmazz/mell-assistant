@@ -19,6 +19,7 @@ import { PgSpendGuard } from './catalog/infrastructure/pg-spend-guard.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { ToolCatalog } from './tools/application/tool-catalog.js';
 import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
+import { SupervisedToolServer } from './tools/application/supervised-tool-server.js';
 import { PgToolRepository } from './tools/infrastructure/pg-tool-repository.js';
 import { ApprovalService } from './approvals/application/approval.service.js';
 import { PgApprovalRepository } from './approvals/infrastructure/pg-approval-repository.js';
@@ -65,10 +66,21 @@ for (const provider of await loadProviders(pool)) {
 
 // The device MCP server is optional: without MELL_DEVICE_MCP no tool is offered.
 const deviceScript = process.env['MELL_DEVICE_MCP'];
+// Supervised: a crash shows "restarting" and the server is restarted with backoff, its
+// definitions pinned again before any call (PLAN 15, Phase 3).
+let resync: () => Promise<void> = () => Promise.resolve();
 const toolServer =
   deviceScript === undefined
     ? undefined
-    : await McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? '');
+    : new SupervisedToolServer(
+        () => McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? ''),
+        {
+          onUp: () => resync(),
+          onStateChange: (s) => {
+            logger.warn({ state: s.state, restarts: s.restarts }, 'device tool server state');
+          },
+        },
+      );
 const activity = new PgActivityLog(pool);
 const approvalRepo = new PgApprovalRepository(pool);
 // Capability packs (PLAN 6.3): manifests ship with Mell; the user turns them on.
@@ -85,7 +97,9 @@ const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
     );
   },
 });
-await tools.sync();
+resync = () => tools.sync();
+if (toolServer === undefined) await tools.sync();
+else await toolServer.start();
 
 // Vector retrieval with a local embedding model (spike S4); entries written while it was down are
 // indexed in the background at start. Without it, retrieval is full-text only.

@@ -1,13 +1,13 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
-import type { ToolServer } from '../application/tool-catalog.js';
+import type { ClosableToolServer } from '../application/supervised-tool-server.js';
 import type { ToolDefinition } from '../domain/tool-definition.js';
 
 const CALL_TIMEOUT_MS = 15_000;
 
 /** MCP client for one first-party server. */
-export class McpToolServer implements ToolServer {
+export class McpToolServer implements ClosableToolServer {
   private constructor(private readonly client: Client) {}
 
   static async connect(transport: Transport): Promise<McpToolServer> {
@@ -44,6 +44,11 @@ export class McpToolServer implements ToolServer {
       signal,
       timeout: CALL_TIMEOUT_MS,
     });
+  }
+
+  /** Called when the connection ends: the server exited or crashed. */
+  onClose(handler: () => void): void {
+    this.client.onclose = handler;
   }
 
   close(): Promise<void> {

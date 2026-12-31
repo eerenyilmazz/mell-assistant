@@ -5,7 +5,7 @@
     ModelResponse,
     Profile,
   } from '@mell/contracts';
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { ApiProblem, MellApi } from '../lib/api.js';
   import ApprovalPanel from '../lib/ApprovalPanel.svelte';
   import { ChatState } from '../lib/chat.svelte.js';
@@ -56,6 +56,7 @@
       launchToken = '';
       signedIn = true;
       await refresh();
+      await checkTools();
     } catch (error) {
       loginError =
         error instanceof ApiProblem && error.status === 401
@@ -137,8 +138,23 @@
     if (chat.busy) void chat.exchanges.at(-1)?.answer, scrollDown();
   });
 
+  let toolState = $state<'up' | 'restarting' | 'none' | undefined>();
+  let toolTimer: ReturnType<typeof setInterval> | undefined;
+  onDestroy(() => {
+    clearInterval(toolTimer);
+  });
+  async function checkTools(): Promise<void> {
+    toolState = await api
+      .toolStatus()
+      .then((s) => s.state)
+      .catch(() => undefined);
+  }
+
   onMount(async () => {
     document.title = 'Mell';
+    toolTimer = setInterval(() => {
+      if (signedIn) void checkTools();
+    }, 15_000);
     // The launch token works once; a reload must not lock the user out.
     if (await api.resume().catch(() => false)) {
       signedIn = true;
@@ -171,6 +187,11 @@
       <a class="activity-link" href="/activity">Activity log</a>
       <a class="activity-link" href="/memory">Memory Center</a>
       <a class="activity-link" href="/settings">Model providers</a>
+      {#if toolState === 'restarting'}
+        <p class="tool-state" role="status">Device tools are restarting; file tools wait.</p>
+      {:else if toolState === 'up'}
+        <p class="tool-state ok">Device tools ready</p>
+      {/if}
       <nav aria-label="Conversations">
         {#each conversations as c (c.id)}
           <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
@@ -390,6 +411,14 @@
     flex-direction: column;
     gap: 0.75rem;
     overflow: hidden;
+  }
+  .tool-state {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
+    color: var(--warn);
+  }
+  .tool-state.ok {
+    color: var(--text-2);
   }
   .activity-link {
     color: var(--accent);

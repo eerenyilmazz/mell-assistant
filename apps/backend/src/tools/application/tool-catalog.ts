@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { ApprovalResponse, ApprovedCallResponse, ToolResponse } from '@mell/contracts';
+import type {
+  ApprovalResponse,
+  ApprovedCallResponse,
+  ToolResponse,
+  ToolServerStatusResponse,
+} from '@mell/contracts';
 import type { ActivityLog } from '../../activity/domain/activity.js';
 import { ApiError } from '../../common/api-error.js';
 import {
@@ -35,6 +40,7 @@ export interface ToolsApi {
   list(): Promise<ToolResponse[]>;
   approve(id: string, hash: string): Promise<ToolResponse>;
   runApproved(approvalId: string, signal: AbortSignal): Promise<ApprovedCallResponse>;
+  serverStatus(): ToolServerStatusResponse;
 }
 
 export type CallOutcome =
@@ -120,6 +126,17 @@ export class ToolCatalog implements ToolsApi {
 
   list(): Promise<ToolResponse[]> {
     return this.repo.list();
+  }
+
+  /** The server's health when it is supervised; `none` without a tool server. */
+  serverStatus(): ToolServerStatusResponse {
+    const s = (
+      this.server as
+        | { status?: () => { state: 'up' | 'restarting'; restarts: number; since: string } }
+        | undefined
+    )?.status?.();
+    if (this.server === undefined) return { state: 'none', restarts: 0, since: null };
+    return s ?? { state: 'up', restarts: 0, since: null };
   }
 
   async approve(id: string, hash: string): Promise<ToolResponse> {
