@@ -52,9 +52,22 @@ pub fn start() -> Option<(Child, mpsc::Receiver<String>)> {
     Some((child, rx))
 }
 
-/// Waits for the token; gives up after `limit` so the window still opens with the sign-in form.
-pub fn wait(rx: &mpsc::Receiver<String>, limit: Duration) -> Option<String> {
-    rx.recv_timeout(limit).ok()
+/// Waits for the token; gives up after `limit`, or as soon as the backend exits, so the window
+/// still opens with the sign-in form.
+pub fn wait(rx: &mpsc::Receiver<String>, child: &mut Child, limit: Duration) -> Option<String> {
+    let deadline = std::time::Instant::now() + limit;
+    while std::time::Instant::now() < deadline {
+        match rx.recv_timeout(Duration::from_millis(250)) {
+            Ok(token) => return Some(token),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return None,
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+        }
+        if let Ok(Some(status)) = child.try_wait() {
+            eprintln!("mell: the backend stopped ({status}); see the messages above");
+            return None;
+        }
+    }
+    None
 }
 
 #[cfg(test)]

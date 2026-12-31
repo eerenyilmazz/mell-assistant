@@ -52,10 +52,10 @@ fn main() {
         .manage(Backend(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![take_launch_token])
         .setup(move |app| {
-            if let Some((child, rx)) = backend::start() {
-                *app.state::<Backend>().0.lock().expect("backend lock") = Some(child);
-                let token = backend::wait(&rx, Duration::from_secs(30));
+            if let Some((mut child, rx)) = backend::start() {
+                let token = backend::wait(&rx, &mut child, Duration::from_secs(30));
                 *app.state::<Launch>().0.lock().expect("token lock") = token;
+                *app.state::<Backend>().0.lock().expect("backend lock") = Some(child);
             }
 
             let url = backend::URL.parse().expect("backend URL");
