@@ -51,8 +51,20 @@ if [ -r /etc/os-release ]; then
   [ "${VERSION_ID:-}" = 26.04 ] || note 'WARNING: tested target is Kubuntu 26.04 LTS (ADR 0020).'
 fi
 
+# Interim host (docs/operations/wsl-interim.md): WSL 2 with Docker Desktop provides Docker and the
+# GPU from Windows; installing docker.io inside the distribution would compete with it.
+WSL=0
+grep -qi microsoft /proc/version 2>/dev/null && WSL=1
+DOCKER_DESKTOP=0
+[ "$(docker info --format '{{.OperatingSystem}}' 2>/dev/null)" = 'Docker Desktop' ] && DOCKER_DESKTOP=1
+[ "$WSL" = 1 ] && note "WSL 2 interim host$([ "$DOCKER_DESKTOP" = 1 ] && echo ', Docker from Docker Desktop')"
+
 step 'Packages from the Ubuntu archive'
-PKGS=(ca-certificates curl git jq iproute2 openssl restic libsecret-tools postgresql-client docker.io docker-compose-v2)
+PKGS=(ca-certificates curl git jq iproute2 openssl restic libsecret-tools postgresql-client)
+[ "$DOCKER_DESKTOP" = 1 ] || PKGS+=(docker.io docker-compose-v2)
+if [ "$WSL" = 1 ] && [ "$DOCKER_DESKTOP" = 0 ]; then
+  todo 'start Docker Desktop with WSL integration for this distribution, then re-run'
+fi
 MISSING=()
 for p in "${PKGS[@]}"; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' || MISSING+=("$p")
@@ -63,7 +75,7 @@ if [ ${#MISSING[@]} -gt 0 ]; then
 else
   note 'all present'
 fi
-if ! id -nG | tr ' ' '\n' | grep -qx docker; then
+if [ "$DOCKER_DESKTOP" = 0 ] && ! id -nG | tr ' ' '\n' | grep -qx docker; then
   run sudo usermod -aG docker "$(id -un)"
   todo 'log out and in again (docker group), then re-run this script'
 fi
@@ -75,13 +87,18 @@ if [ "$NODE_MAJOR" -lt 24 ]; then
   todo 'install Node.js 24 LTS (the archive version is older): https://nodejs.org/en/download, then re-run'
 else
   note "node $(node -v)"
-  have pnpm || run corepack enable pnpm
+  # Under WSL the Windows pnpm (/mnt/...) can be first on PATH; it would install Windows packages.
+  case "$(command -v pnpm 2>/dev/null)" in
+    '' | /mnt/*) run corepack enable pnpm ;;
+    *) note "pnpm $(pnpm -v)" ;;
+  esac
 fi
 
 step 'GPU'
 if have nvidia-smi; then
   note "$(nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader 2>/dev/null || echo 'nvidia-smi failed')"
-  if docker info 2>/dev/null | grep -q 'Runtimes:.*nvidia'; then
+  if [ "$DOCKER_DESKTOP" = 1 ] || docker info 2>/dev/null | grep -q 'Runtimes:.*nvidia'; then
+    # Docker Desktop passes the GPU through to containers itself (WSL 2 GPU support).
     GPU=1
   else
     GPU=0

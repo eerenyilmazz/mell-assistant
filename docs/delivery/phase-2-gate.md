@@ -6,6 +6,8 @@ Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and
 
 Preliminary live numbers from the development PC (not yet gate evidence): [preliminary-2026-12-31.md](../benchmarks/preliminary-2026-12-31.md). On seed sets, `bge-m3` reaches recall@5 0.972, `qwen3:8b` makes valid calls with the right tool in 6 of 6 cases, and TTFT P50 is 113 ms with thinking off.
 
+Until the Kubuntu SSD exists, host checks run under WSL 2 on the development PC ([wsl-interim.md](../operations/wsl-interim.md)); such results are marked WSL and stay preliminary.
+
 ## 1. Exit criteria
 
 | Criterion | State | Evidence |

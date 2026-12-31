@@ -4,6 +4,8 @@ Runbook for the single Linux host (ADR 0013). It covers the backup job from [dat
 
 ## 0. First-time setup
 
+Until the Kubuntu host exists, the same steps run under WSL 2: [wsl-interim.md](wsl-interim.md).
+
 On the host, from the checkout:
 
 ```bash

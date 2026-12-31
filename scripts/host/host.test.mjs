@@ -63,3 +63,9 @@ test('the container names the backup script uses exist in compose (found in host
     assert.ok(names.includes(used), `${used} is not a compose container name`);
   }
 });
+
+test('under WSL with Docker Desktop, setup installs no Docker and never uses a Windows pnpm', () => {
+  assert.match(setup, /grep -qi microsoft \/proc\/version/);
+  assert.match(setup, /\[ "\$DOCKER_DESKTOP" = 1 \] \|\| PKGS\+=\(docker\.io docker-compose-v2\)/);
+  assert.match(setup, /'' \| \/mnt\/\*\) run corepack enable pnpm/);
+});
