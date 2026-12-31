@@ -104,7 +104,18 @@ fn main() {
     }
 
     let hotkey = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyM);
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    // The updater needs a key; without one it is not loaded and update_check says so.
+    let builder = if update::configured() {
+        builder.plugin(
+            tauri_plugin_updater::Builder::new()
+                .pubkey(update::PUBKEY.trim())
+                .build(),
+        )
+    } else {
+        builder
+    };
+    let app = builder
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(move |app, shortcut, event| {
@@ -118,11 +129,6 @@ fn main() {
         .manage(Backend(Mutex::new(None)))
         .manage(Pending(Mutex::new(None)))
         .plugin(tauri_plugin_process::init())
-        .plugin(
-            tauri_plugin_updater::Builder::new()
-                .pubkey(update::PUBKEY.trim())
-                .build(),
-        )
         .invoke_handler(tauri::generate_handler![
             take_launch_token,
             update_check,

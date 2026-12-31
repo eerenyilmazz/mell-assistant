@@ -13,5 +13,13 @@
   "bundle": {
     "active": false,
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png"]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": [
+        "https://github.com/eerenyilmazz/mell-assistant/releases/latest/download/latest.json"
+      ]
+    }
   }
 }
