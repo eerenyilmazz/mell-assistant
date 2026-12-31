@@ -61,6 +61,24 @@ Each package is one or more pull requests under 400 changed lines, with its own 
 | P2-08 | Backup restore test (monthly job) and SEC-21 | P0-07, P2-01 | Restored scratch database passes |
 | P2-09 | Phase 2 gate review | All above | Every exit criterion in PLAN.md 15 met, with evidence linked ([review](phase-2-gate.md)) |
 
+### Phase 3 — Desktop Shell and Host Control
+
+Started under ADR 0029 before the host exists. `portable` packages are finished now; `host` packages are built against their interfaces with fakes and contract tests and count as done only after they pass on the Kubuntu host. Entry review: [phase-3-entry-review.md](phase-3-entry-review.md).
+
+| Id | Package | Tag | Depends on | Acceptance |
+| --- | --- | --- | --- | --- |
+| P3-01 | Phase-entry review and this breakdown | portable | P2-09 (development gate) | Review recorded; ADRs 0013, 0020, 0027 re-read |
+| P3-02 | Capability packs: `capabilities` table, pack manifest (tools, action class, structured-only), per-pack pre-approval in the Permission Engine; disabling a pack removes its tools at once | portable | P2-04 | SEC-12 passes; a disabled pack's tool is refused in the same turn |
+| P3-03 | Tool server health: an MCP server crash gives a clear status and a restart with backoff | portable | P2-03 | Exit criterion "an MCP server crash produces a clear status and a restart" passes against a fake server |
+| P3-04 | Apps and URLs pack: launch applications from their `.desktop` entries, open URLs (Launch class); adapter interface plus a Linux adapter | portable logic, host adapter | P3-02 | "IntelliJ'de projeyi aç" resolves to the right entry in a contract test; runs on the host |
+| P3-05 | System controls pack: volume, mute, media keys, brightness (Control class) through PipeWire (`wpctl`) and D-Bus | host | P3-02 | "sesi yarıya indir" sets 50% on the host; contract tests with a fake adapter |
+| P3-06 | Window control through KWin scripting over D-Bus (ADR 0020) | host | P3-02, S9 | Focus, move and list windows on Plasma Wayland |
+| P3-07 | Spike S10: Turkish STT and TTS engines on the GPU | portable | — | Report with word error rate and latency; engine pair chosen |
+| P3-08 | Push-to-talk voice loop v0: hotkey, whole-utterance STT, normal turn, TTS of the reply; microphone state always visible; a spoken request needing approval shows the approval on screen | portable core, host audio | P3-07 | Loop passes with recorded audio files; live microphone on the host |
+| P3-09 | Tauri 2 shell around the UI: launch-token sign-in, tray, global hotkey, NVIDIA environment (ADR 0020) | portable build, host verify | — | App builds and runs; S6 passes on the host |
+| P3-10 | Signed releases: CI builds AppImage and `.deb`, SHA256SUMS, SBOM, attestation; in-app update with pre-update snapshot, migration check and rollback (ADR 0027) | portable pipeline, host install | P3-09 | A test release installs and updates on the host; downgrade refused |
+| P3-11 | Phase 3 gate review | portable | All above | Every exit criterion in PLAN.md 15 met, host items checked on the host |
+
 ## 3. Order and parallel work
 
 ```mermaid
