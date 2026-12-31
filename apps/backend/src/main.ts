@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { ModelGateway } from './ai/application/model-gateway.js';
@@ -15,6 +17,8 @@ import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
 import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
 import { turnTools } from './tools/application/turn-tools.js';
 import { PackService } from './packs/application/pack.service.js';
+import { UpdatePreflight } from './updates/application/update-preflight.js';
+import { shellSnapshot } from './updates/infrastructure/shell-snapshot.js';
 import { VoiceService } from './voice/application/voice.service.js';
 import { HttpVoiceClient } from './voice/infrastructure/http-voice-client.js';
 import { SHIPPED_PACKS } from './packs/shipped.js';
@@ -147,6 +151,16 @@ const app = await createApp(config, logger, {
   tools,
   approvals: new ApprovalService(approvalRepo, activity),
   packs,
+  // An update first takes the nightly backup job's snapshot (ADR 0027); without backups set up,
+  // MELL_BACKUP_SCRIPT is unset and every update is refused.
+  updates: new UpdatePreflight(
+    process.env['MELL_BACKUP_SCRIPT'] === undefined
+      ? undefined
+      : shellSnapshot(
+          process.env['MELL_BACKUP_SCRIPT'],
+          process.env['MELL_BACKUP_ENV'] ?? join(homedir(), '.config', 'mell', 'backup.env'),
+        ),
+  ),
   voice: new VoiceService(
     config.voice === null
       ? undefined

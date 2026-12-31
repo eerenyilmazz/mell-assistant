@@ -17,6 +17,11 @@ export class ActiveTurns {
     this.controllers.delete(turnId);
   }
 
+  /** Turns streaming right now; an update waits until this is zero (ADR 0027). */
+  count(): number {
+    return this.controllers.size;
+  }
+
   /** True if the turn was running and has been asked to stop. */
   cancel(turnId: string): boolean {
     const controller = this.controllers.get(turnId);
