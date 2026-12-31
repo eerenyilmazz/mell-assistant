@@ -79,6 +79,7 @@ test('the host scripts are executable in git (systemd and the runbook call them 
     'scripts/host/check.sh',
     'scripts/backup/mell-backup.sh',
   ]) {
-    assert.match(modes, new RegExp(`^100755 \S+ \d\t${f.replaceAll('.', '\.')}$`, 'm'), f);
+    const line = modes.split('\n').find((l) => l.endsWith(`\t${f}`));
+    assert.ok(line?.startsWith('100755 '), `${f} is not executable in git`);
   }
 });
