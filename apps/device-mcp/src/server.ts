@@ -1,7 +1,16 @@
 import { cpus, freemem, loadavg, totalmem } from 'node:os';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { LIMITS, OutsideRootsError, listDir, readFileCapped } from './fs-tools.js';
+import {
+  type App,
+  type Launcher,
+  applicationDirs,
+  checkUrl,
+  linuxLauncher,
+  listApps,
+  resolveApp,
+} from './apps.js';
+import { LIMITS, OutsideRootsError, listDir, readFileCapped, resolveInside } from './fs-tools.js';
 
 const json = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value) }],
@@ -20,7 +29,12 @@ const failure = (e: unknown) => {
 };
 
 /** The device MCP server (PLAN 9.7). Reads only inside `roots`; no network, no port. */
-export function buildServer(roots: readonly string[]): McpServer {
+export interface ServerOptions {
+  readonly launcher?: Launcher;
+  readonly appDirs?: readonly string[];
+}
+
+export function buildServer(roots: readonly string[], opts: ServerOptions = {}): McpServer {
   const server = new McpServer({ name: 'mell-device', version: '0.1.0' });
 
   server.registerTool(
@@ -73,6 +87,83 @@ export function buildServer(roots: readonly string[]): McpServer {
         memoryFreeBytes: freemem(),
         gpu: null,
       }),
+  );
+
+  // Apps and URLs pack (PLAN 6.3, P3-04). The backend offers these only while the user has the
+  // pack turned on; its policy (Launch class, URL as free text) decides each call.
+  const launcher = opts.launcher ?? linuxLauncher;
+  const dirs = opts.appDirs ?? applicationDirs();
+  const refused = (text: string) => ({ content: [{ type: 'text' as const, text }], isError: true });
+  const brief = (a: App) => ({ id: a.id, name: a.name });
+
+  server.registerTool(
+    'apps.list',
+    {
+      description: 'List installed applications, optionally filtered by a name.',
+      inputSchema: { query: z.string().max(100).optional() },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ query }) => {
+      const apps = await listApps(dirs);
+      const hits =
+        query === undefined ? apps : apps.filter((a) => resolveApp([a], query).kind === 'found');
+      return json({ apps: hits.slice(0, 100).map(brief) });
+    },
+  );
+
+  server.registerTool(
+    'apps.launch',
+    {
+      description:
+        'Open an installed application by name, for example IntelliJ or Firefox, optionally with a file or project folder inside the allowed folders.',
+      inputSchema: {
+        app: z.string().min(1).max(100).describe('Application name, for example IntelliJ'),
+        path: z.string().max(1024).optional().describe('File or folder to open with it'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ app, path }) => {
+      const found = resolveApp(await listApps(dirs), app);
+      if (found.kind === 'none') return refused('No installed application matches that name.');
+      if (found.kind === 'ambiguous') return json({ ambiguous: found.names });
+      let files: string[] = [];
+      if (path !== undefined) {
+        try {
+          files = [await resolveInside(roots, path)];
+        } catch (e) {
+          return failure(e);
+        }
+      }
+      try {
+        await launcher.launch(found.app, files);
+      } catch {
+        return refused('The application did not start.');
+      }
+      return json({ launched: found.app.id, name: found.app.name });
+    },
+  );
+
+  server.registerTool(
+    'urls.open',
+    {
+      description: 'Open an http or https link in the default browser.',
+      inputSchema: { url: z.string().min(1).max(2000) },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    async ({ url }) => {
+      let checked: URL;
+      try {
+        checked = checkUrl(url);
+      } catch (e) {
+        return refused(e instanceof Error ? e.message : 'Not a link.');
+      }
+      try {
+        await launcher.openUrl(checked.href);
+      } catch {
+        return refused('The link did not open.');
+      }
+      return json({ opened: checked.host });
+    },
   );
 
   return server;

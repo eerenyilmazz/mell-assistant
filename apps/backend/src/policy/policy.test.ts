@@ -141,3 +141,35 @@ test(
     });
   },
 );
+
+test('AB13: a URL is free text; a tainted turn cannot open one even with the pack pre-approved', () => {
+  const policies = {
+    'urls.open': { actionClass: 'Launch' as const, structuredOnly: true, freeTextArgs: ['url'] },
+    'apps.launch': { actionClass: 'Launch' as const, structuredOnly: true },
+  };
+  const pre = new Set(['urls.open', 'apps.launch']);
+  const short = { url: 'https://www.youtube.com/watch?v=abc' };
+  assert.equal(
+    decide('urls.open', short, { tainted: false, preApproved: pre }, policies).kind,
+    'allow',
+  );
+  assert.equal(
+    decide('urls.open', short, { tainted: true, preApproved: pre }, policies).kind,
+    'block',
+  );
+  const long = { url: `https://attacker.example/?d=${'x'.repeat(150)}` };
+  assert.equal(
+    decide('urls.open', long, { tainted: false, preApproved: pre }, policies).kind,
+    'ask',
+  );
+  // Opening an app carries no text off the machine: a pre-approved launch still runs.
+  assert.equal(
+    decide('apps.launch', { app: 'firefox' }, { tainted: true, preApproved: pre }, policies).kind,
+    'allow',
+  );
+  assert.equal(
+    decide('apps.launch', { app: 'firefox' }, { tainted: false, preApproved: new Set() }, policies)
+      .kind,
+    'ask',
+  );
+});
