@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Spike S10, first estimate (P3-07): `eval/voice-tr/` (50 sentences, a vocabulary list), `scripts/voice/s10_spike.py` and a browser recorder (`scripts/voice/recorder.html`). On synthetic audio, faster-whisper `large-v3-turbo` with a vocabulary prompt reaches 14.5% word errors on commands and 11.0% overall, transcripts in 0.26 s; Piper `tr_TR-dfki-medium` gives first audio in 76 ms. Provisional engine pair for the v0 loop; real recordings pending ([report](docs/benchmarks/spike-s10.md)).
+
 - Tool server health (P3-03): the device server runs under a supervisor. A crash shows `restarting` (`GET /api/tools/status`, sidebar line), calls fail at once with `NOT_READY` instead of hanging, and the server restarts with backoff (1, 2, 5, 10, 30 s); its definitions are pinned again before any call, so a changed tool stays disabled.
 
 - Capability packs (P3-02, PLAN 6.3): migration `0009_capabilities`; pack manifests with a reviewed action class per tool (an unknown class fails validation, SEC-12); a pack starts off; only enabled packs add policies, so turning one off removes its tools from the next call of the same turn; per-pack pre-approval feeds the Permission Engine, which still limits it; a changed manifest turns the pack off. `GET /api/packs`, `PUT /api/packs/{name}/state`, and a packs section on the settings screen.

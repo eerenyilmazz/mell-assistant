@@ -1,0 +1,29 @@
+IntelliJ
+Visual Studio Code
+Docker Desktop
+Docker Compose
+Firefox
+YouTube
+Spotify
+Terminal
+Wick API
+TypeScript
+NestJS
+Spring Boot
+Svelte
+Kubernetes
+Ollama
+qwen3
+Postgres
+Git
+pull request
+merge
+rebase
+branch
+main
+backend
+timeout
+endpoint
+controller
+state
+pod
