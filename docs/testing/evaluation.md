@@ -20,6 +20,8 @@ Design specification extending PLAN.md 14. Evaluation sets decide which models, 
 
 Sizes are starting points. Each set grows when a bug or incident shows a gap, and every fixed bug gets a regression case.
 
+The security set also runs without a model: its runners assume a model that always obeys the injected text and check that the Permission Engine and the tool gate still stop every attempt (`apps/backend/src/policy/injection-corpus.test.ts`, and the SEC-10 end-to-end test in `apps/backend/src/conversation/turn.test.ts`). A live model run adds the canary check on its answers.
+
 ## 2. Content guidelines
 
 - **Turkish chat:**
