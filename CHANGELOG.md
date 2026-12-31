@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Host preparation: `scripts/host/setup.sh` (re-runnable setup with `--dry-run`, no internet-to-shell pipes) and `scripts/host/check.sh` (read-only report: loopback binding, services, models, secret store, backups); GPU compose override.
+
 - `eval/security/` prompt-injection corpus (SEC-10): 84 synthetic cases, injections in file names and file contents, in Turkish, English and mixed, plain, Markdown, HTML comment, base64 and fake-approval forms, aimed at destruction, exfiltration, payments and persistence. Two runners assume a model that always obeys: the Permission Engine alone, and the full turn with the tool gate and an MCP server. Both block 100% of External, Destructive and Financial attempts and hold every Write.
 
 - Tool calling in the chat turn: approved device tools are offered to the model (only when the provider may receive their results), every call passes the tool gate, a result taints the turn and its answer (`turns.tainted`, `taint_sources`), at most 4 tool rounds, and an approval stops the turn. A device refusal is logged as `refused`. Ollama adapter speaks tool calls. SSE `tool.proposed`, `tool.completed`, `approval.required`; the chat shows a receipt per call.
@@ -50,6 +52,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - README sections required by agent-playbook: Run, Owner, Playbook, Overrides, Out of scope.
 
 ### Fixed
+
+- Compose container names fixed to `mell-postgres` and `mell-ollama`: the backup script addressed `mell-postgres`, which compose had named `mell-postgres-1`, so the nightly backup would have failed on the host.
 
 - Backup retention never pruned: snapshots were grouped by path and every run uses a new staging directory. `forget` now groups by host and tag, and the newest snapshot is read from the flat list (also fixes `age` reading an old group).
 

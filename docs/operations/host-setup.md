@@ -2,6 +2,20 @@
 
 Runbook for the single Linux host (ADR 0013). It covers the backup job from [data-lifecycle.md](data-lifecycle.md) section 3; more host steps are added as phases need them.
 
+## 0. First-time setup
+
+On the host, from the checkout:
+
+```bash
+scripts/host/setup.sh --dry-run                          # shows every step, changes nothing
+scripts/host/setup.sh --backup-repo /mnt/backup/mell     # installs, starts, migrates, schedules backups
+scripts/host/check.sh --report docs/benchmarks/host-check-$(date +%F).md
+```
+
+`setup.sh` is re-runnable: each step checks first. It installs packages from the Ubuntu archive only, starts PostgreSQL and Ollama from the pinned images (with `infrastructure/docker-compose.gpu.yml` when Docker has the NVIDIA runtime), pulls the models, builds, migrates, writes `~/.config/mell/mell.env` (mode 0600) and installs the backup timers. Steps that need a third-party repository (NVIDIA container toolkit, Node.js 24 if the archive is older) are printed as manual steps, and the script exits 3 until they are done.
+
+`check.sh` is read-only and exits 1 on any failure. It checks OS and session, GPU, disk encryption, both containers, loopback-only ports (SEC-08, SEC-09), models, schema, a secret-store round trip (the quick form of spike S5), the timers and the backup age. Its report is the evidence for the phase 2 gate review.
+
 ## 1. Backup
 
 | Item | Value |
