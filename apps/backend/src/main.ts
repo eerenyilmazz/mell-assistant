@@ -12,6 +12,7 @@ import { turnMemory } from './memory/application/turn-memory.js';
 import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
 import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
 import { turnTools } from './tools/application/turn-tools.js';
+import { PgSpendGuard } from './catalog/infrastructure/pg-spend-guard.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { ToolCatalog } from './tools/application/tool-catalog.js';
 import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
@@ -97,7 +98,15 @@ if (vectorIndex !== undefined) {
 }
 const memory = new MemoryService(new PgMemoryRepository(pool), vectorIndex, activity);
 const app = await createApp(config, logger, {
-  runner: new TurnOrchestrator(repo, gateway, logger, {}, turnMemory(memory), turnTools(tools)),
+  runner: new TurnOrchestrator(
+    repo,
+    gateway,
+    logger,
+    {},
+    turnMemory(memory),
+    turnTools(tools),
+    new PgSpendGuard(pool),
+  ),
   conversations: new ConversationService(new PgConversationRepository(pool)),
   tools,
   approvals: new ApprovalService(approvalRepo, activity),

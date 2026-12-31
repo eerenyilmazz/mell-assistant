@@ -5,10 +5,12 @@ import type {
   ModelResponse,
   Profile,
   ProviderResponse,
+  SpendSummary,
   UsageSummary,
 } from '@mell/contracts';
 import type { ProviderConfig } from '../../ai/domain/ports.js';
 import type { CatalogRepository } from '../domain/catalog.js';
+import { MONTH_SPEND } from './pg-spend-guard.js';
 
 interface ProviderRow {
   id: string;
@@ -19,10 +21,11 @@ interface ProviderRow {
   data_tier: ProviderResponse['dataTier'];
   terms_checked_at: string | null;
   enabled: boolean;
+  monthly_cap_usd: string | null;
 }
 
 const PROVIDER_COLUMNS =
-  "id, adapter, base_url, key_ref, cost_tier, data_tier, to_char(terms_checked_at, 'YYYY-MM-DD') AS terms_checked_at, enabled";
+  "id, adapter, base_url, key_ref, cost_tier, data_tier, to_char(terms_checked_at, 'YYYY-MM-DD') AS terms_checked_at, enabled, monthly_cap_usd";
 
 const toResponse = (r: ProviderRow): ProviderResponse => ({
   id: r.id,
@@ -33,6 +36,7 @@ const toResponse = (r: ProviderRow): ProviderResponse => ({
   termsCheckedAt: r.terms_checked_at,
   enabled: r.enabled,
   hasKey: r.key_ref !== null,
+  monthlyCapUsd: r.monthly_cap_usd === null ? null : Number(r.monthly_cap_usd),
 });
 
 const toConfig = (r: ProviderRow): ProviderConfig => ({
@@ -100,9 +104,11 @@ export class PgCatalogRepository implements CatalogRepository {
       enabled: boolean;
       cost_tier: ModelResponse['costTier'];
       data_tier: ModelResponse['dataTier'];
+      input_usd_per_mtok: string | null;
+      output_usd_per_mtok: string | null;
     }>(
       `SELECT m.id, m.provider_id, m.name, m.context_length, m.tools_supported, m.enabled,
-              p.cost_tier, p.data_tier
+              p.cost_tier, p.data_tier, m.input_usd_per_mtok, m.output_usd_per_mtok
          FROM ai_models m JOIN ai_providers p ON p.id = m.provider_id ORDER BY p.id, m.name`,
     );
     return rows.map((r) => ({
@@ -114,21 +120,51 @@ export class PgCatalogRepository implements CatalogRepository {
       enabled: r.enabled,
       costTier: r.cost_tier,
       dataTier: r.data_tier,
+      inputUsdPerMTok: r.input_usd_per_mtok === null ? null : Number(r.input_usd_per_mtok),
+      outputUsdPerMTok: r.output_usd_per_mtok === null ? null : Number(r.output_usd_per_mtok),
     }));
   }
 
   async createModel(input: CreateModelRequest): Promise<ModelResponse | undefined> {
     const { rows } = await this.pool.query<{ id: string }>(
-      `INSERT INTO ai_models (provider_id, name, context_length, tools_supported)
-       SELECT id, $2, $3, $4 FROM ai_providers WHERE id = $1
+      `INSERT INTO ai_models (provider_id, name, context_length, tools_supported, input_usd_per_mtok, output_usd_per_mtok)
+       SELECT id, $2, $3, $4, $5, $6 FROM ai_providers WHERE id = $1
        ON CONFLICT (provider_id, name) DO UPDATE SET context_length = EXCLUDED.context_length,
-         tools_supported = EXCLUDED.tools_supported
+         tools_supported = EXCLUDED.tools_supported,
+         input_usd_per_mtok = coalesce(EXCLUDED.input_usd_per_mtok, ai_models.input_usd_per_mtok),
+         output_usd_per_mtok = coalesce(EXCLUDED.output_usd_per_mtok, ai_models.output_usd_per_mtok)
        RETURNING id`,
-      [input.providerId, input.name, input.contextLength ?? null, input.toolsSupported],
+      [
+        input.providerId,
+        input.name,
+        input.contextLength ?? null,
+        input.toolsSupported,
+        input.inputUsdPerMTok ?? null,
+        input.outputUsdPerMTok ?? null,
+      ],
     );
     const id = rows[0]?.id;
     if (id === undefined) return undefined;
     return (await this.models()).find((m) => m.id === id);
+  }
+
+  async setCap(id: string, capUsd: number | null): Promise<boolean> {
+    const res = await this.pool.query(
+      'UPDATE ai_providers SET monthly_cap_usd = $2 WHERE id = $1',
+      [id, capUsd],
+    );
+    return res.rowCount === 1;
+  }
+
+  async spend(): Promise<SpendSummary[]> {
+    const { rows } = await this.pool.query<{ id: string; spent: string; cap: string | null }>(
+      `SELECT p.id, ${MONTH_SPEND} AS spent, p.monthly_cap_usd AS cap FROM ai_providers p ORDER BY p.id`,
+    );
+    return rows.map((r) => ({
+      providerId: r.id,
+      monthUsd: Number(r.spent),
+      capUsd: r.cap === null ? null : Number(r.cap),
+    }));
   }
 
   async usage(): Promise<UsageSummary[]> {

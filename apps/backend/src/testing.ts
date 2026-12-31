@@ -57,6 +57,8 @@ export const idleDeps: AppDeps = {
     createProvider: unavailable,
     setProviderKey: unavailable,
     deleteProviderKey: unavailable,
+    setProviderCap: unavailable,
+    spend: unavailable,
     models: unavailable,
     createModel: unavailable,
     usage: unavailable,

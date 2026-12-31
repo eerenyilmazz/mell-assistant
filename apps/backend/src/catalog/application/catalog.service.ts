@@ -4,6 +4,7 @@ import type {
   ModelResponse,
   Profile,
   ProviderResponse,
+  SpendSummary,
   UsageSummary,
 } from '@mell/contracts';
 import type { ProviderConfig } from '../../ai/domain/ports.js';
@@ -18,6 +19,8 @@ export interface CatalogApi {
   createProvider(input: CreateProviderRequest): Promise<ProviderResponse>;
   setProviderKey(id: string, key: string): Promise<void>;
   deleteProviderKey(id: string): Promise<void>;
+  setProviderCap(id: string, capUsd: number | null): Promise<void>;
+  spend(): Promise<SpendSummary[]>;
   models(): Promise<ModelResponse[]>;
   createModel(input: CreateModelRequest): Promise<ModelResponse>;
   usage(): Promise<UsageSummary[]>;
@@ -49,6 +52,16 @@ export class CatalogService implements CatalogApi {
     if (config === undefined) throw new ApiError(404, 'NOT_FOUND', 'No such provider.');
     await secrets.delete(`mell-provider-${id}`);
     this.onProvider(config);
+  }
+
+  async setProviderCap(id: string, capUsd: number | null): Promise<void> {
+    if (!(await this.repo.setCap(id, capUsd))) {
+      throw new ApiError(404, 'NOT_FOUND', 'No such provider.');
+    }
+  }
+
+  spend(): Promise<SpendSummary[]> {
+    return this.repo.spend();
   }
 
   private requireSecrets(): SecretStorePort {

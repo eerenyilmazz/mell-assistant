@@ -2,6 +2,14 @@ import type { ToolCallRequest, ToolSpec } from '../../ai/domain/ports.js';
 
 export type TurnStatus = 'in_progress' | 'completed' | 'cancelled' | 'failed' | 'interrupted';
 
+/**
+ * PLAN 12.7: a paid provider runs only under its monthly cap. Returns why a turn may not run, or
+ * null. Checked before the turn starts; one turn may overshoot the cap by its own cost.
+ */
+export interface SpendGuard {
+  refusal(providerId: string, modelId: string): Promise<string | null>;
+}
+
 export interface ConversationContext {
   readonly conversationId: string;
   readonly profile: string;

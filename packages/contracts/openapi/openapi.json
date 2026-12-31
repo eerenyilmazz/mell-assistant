@@ -2083,6 +2083,12 @@
           },
           "hasKey": {
             "type": "boolean"
+          },
+          "monthlyCapUsd": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2093,7 +2099,8 @@
           "dataTier",
           "termsCheckedAt",
           "enabled",
-          "hasKey"
+          "hasKey",
+          "monthlyCapUsd"
         ],
         "additionalProperties": false
       },
@@ -2199,6 +2206,18 @@
               "may-train",
               "unknown"
             ]
+          },
+          "inputUsdPerMTok": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "outputUsdPerMTok": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2209,7 +2228,9 @@
           "toolsSupported",
           "enabled",
           "costTier",
-          "dataTier"
+          "dataTier",
+          "inputUsdPerMTok",
+          "outputUsdPerMTok"
         ],
         "additionalProperties": false
       },
@@ -2234,6 +2255,16 @@
           "toolsSupported": {
             "default": false,
             "type": "boolean"
+          },
+          "inputUsdPerMTok": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "outputUsdPerMTok": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
           }
         },
         "required": [

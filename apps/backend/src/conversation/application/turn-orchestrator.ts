@@ -11,6 +11,7 @@ import type {
   RecalledFact,
   TurnMemoryPort,
   TurnRepository,
+  SpendGuard,
   TurnToolsPort,
 } from '../domain/turn.js';
 
@@ -100,6 +101,7 @@ export class TurnOrchestrator {
     options: Partial<TurnOptions> = {},
     private readonly memory?: TurnMemoryPort,
     private readonly tools?: TurnToolsPort,
+    private readonly spend?: SpendGuard,
   ) {
     this.options = { ...DEFAULTS, ...options };
   }
@@ -129,6 +131,11 @@ export class TurnOrchestrator {
     // Stage 1: intake.
     const conversation = await this.repo.loadConversation(input.conversationId);
     if (conversation === undefined) throw new ApiError(404, 'NOT_FOUND');
+    // Spend cap (PLAN 12.7): refused before anything is stored or sent.
+    const refusal = await this.spend?.refusal(conversation.providerId, conversation.modelId);
+    if (refusal !== undefined && refusal !== null) {
+      throw new ApiError(422, 'SPEND_CAP_REACHED', refusal);
+    }
 
     const opened = await this.repo.openTurn({
       conversationId: input.conversationId,

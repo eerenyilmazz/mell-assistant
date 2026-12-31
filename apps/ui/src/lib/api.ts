@@ -15,6 +15,7 @@ import type {
   StreamEvent,
   ApprovedCallResponse,
   CreateProviderRequest,
+  SpendSummary,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -88,8 +89,21 @@ export class MellApi {
     await this.request(`/api/ai/providers/${id}/key`, { method: 'DELETE' });
   }
 
-  createModel(providerId: string, name: string): Promise<ModelResponse> {
-    return this.post<ModelResponse>('/api/ai/models', { providerId, name });
+  createModel(
+    providerId: string,
+    name: string,
+    prices?: { inputUsdPerMTok: number; outputUsdPerMTok: number },
+  ): Promise<ModelResponse> {
+    return this.post<ModelResponse>('/api/ai/models', { providerId, name, ...prices });
+  }
+
+  /** This month's cloud spend per provider (PLAN 12.7). */
+  spend(): Promise<SpendSummary[]> {
+    return this.list<SpendSummary>('/api/ai/spend');
+  }
+
+  async setProviderCap(id: string, monthlyCapUsd: number | null): Promise<void> {
+    await this.request(`/api/ai/providers/${id}/cap`, { method: 'PUT', body: { monthlyCapUsd } });
   }
 
   messages(conversationId: string): Promise<MessageResponse[]> {

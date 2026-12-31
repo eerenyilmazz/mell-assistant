@@ -149,8 +149,12 @@ export class PgTurnRepository implements TurnRepository {
         [args.turnId, args.assistantText, args.tainted],
       );
       await client.query(
-        `INSERT INTO model_usage_logs (turn_id, model_id, input_tokens, output_tokens, ttft_ms, total_ms)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
+        // Cost from the model's prices; a model without prices costs 0 (free or local).
+        `INSERT INTO model_usage_logs (turn_id, model_id, input_tokens, output_tokens, ttft_ms, total_ms, cost)
+         SELECT $1::uuid, $2::uuid, $3::int, $4::int, $5::int, $6::int,
+                ($3::int * coalesce(m.input_usd_per_mtok, 0)
+                  + $4::int * coalesce(m.output_usd_per_mtok, 0)) / 1000000
+           FROM ai_models m WHERE m.id = $2::uuid`,
         [
           args.turnId,
           args.modelId,
