@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Desktop shell (P3-09, ADR 0030): a Tauri 2 window on the UI that the backend now serves itself (`MELL_UI_DIR`), so the session cookie and CSRF rules are unchanged. The shell starts the backend, hands its launch token to the window once (the only command the page may call), keeps Mell in the tray when the window closes, brings it forward with Ctrl+Alt+M and stops the backend on Quit. CI builds, lints and tests it. Tried under WSLg; the NVIDIA and Wayland checks (spike S6) wait for the host.
+
 - Apps and URLs pack (P3-04): the device server lists installed applications from their `.desktop` entries, opens one by name (loose, Turkish-tolerant matching; ties are listed, never guessed), optionally with a file or project folder inside the allowed folders, through `gio launch`, and opens http and https links through `xdg-open`; never through a shell. The `apps` pack ships off; `apps.launch` and `urls.open` are Launch class.
 
 - Push-to-talk in the chat (P3-08, part 2): a Speak button and Ctrl+Space record one utterance (up to 30 s, 0.7 s kept after Stop), the transcript goes out as a normal message through the same permissions and on-screen approvals, and the reply is read aloud after a spoken question or when "Read replies aloud" is on. The microphone state and level are always shown; the button appears only when the host has the voice service.
@@ -98,6 +100,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - README sections required by agent-playbook: Run, Owner, Playbook, Overrides, Out of scope.
 
 ### Fixed
+
+- After a page reload the UI skipped the tool-server status and the voice check, so the Speak button stayed hidden until the next sign-in.
 
 - The Permission Engine applied the free-text rule (PLAN 9.8) to Control calls only. Launch calls now follow it too, so a URL carrying data cannot be opened in a tainted turn even when the pack is pre-approved (threat AB13), and a URL over 120 characters asks.
 
