@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { ModelGateway } from './ai/application/model-gateway.js';
 import { loadProviders } from './ai/infrastructure/pg-provider-loader.js';
@@ -13,6 +14,8 @@ import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
 import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
 import { turnTools } from './tools/application/turn-tools.js';
 import { PackService } from './packs/application/pack.service.js';
+import { VoiceService } from './voice/application/voice.service.js';
+import { HttpVoiceClient } from './voice/infrastructure/http-voice-client.js';
 import { SHIPPED_PACKS } from './packs/shipped.js';
 import { PgPackRepository } from './packs/infrastructure/pg-pack-repository.js';
 import { PgSpendGuard } from './catalog/infrastructure/pg-spend-guard.js';
@@ -132,6 +135,21 @@ const app = await createApp(config, logger, {
   tools,
   approvals: new ApprovalService(approvalRepo, activity),
   packs,
+  voice: new VoiceService(
+    config.voice === null
+      ? undefined
+      : new HttpVoiceClient(config.voice.url, readFileSync(config.voice.tokenFile, 'utf8').trim()),
+    // Names Mell knows bias recognition (spike S10): memory scopes (projects) and Mell itself.
+    async () => [
+      'Mell',
+      ...(
+        await pool.query<{ name: string }>(
+          'SELECT DISTINCT name FROM memory_scopes ORDER BY name LIMIT 150',
+        )
+      ).rows.map((r) => r.name),
+    ],
+    activity,
+  ),
   activity,
   memory,
   catalog: new CatalogService(

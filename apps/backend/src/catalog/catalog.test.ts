@@ -48,6 +48,7 @@ async function withApi(
         tools: idleDeps.tools,
         approvals: idleDeps.approvals,
         packs: idleDeps.packs,
+        voice: idleDeps.voice,
         activity: idleDeps.activity,
         conversations: new ConversationService(new PgConversationRepository(pool)),
         memory: idleDeps.memory,

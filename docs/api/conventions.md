@@ -31,6 +31,8 @@ Playbook basis: `skills/api-design`, `roles/backend/errors-and-logging.md` and `
   | Set a provider's monthly spend cap | `PUT /ai/providers/{id}/cap` with `{ "monthlyCapUsd": 10 }` (`null` removes it, which blocks a paid provider); spend so far: `GET /ai/spend` |
   | Turn a capability pack on or off, or pre-approve it | `PUT /packs/{name}/state` with `{ "enabled": true, "preApproved": false }`; turning a pack off clears its pre-approval and removes its tools from the next call |
   | Tool server health | `GET /tools/status`: `up`, `restarting` or `none`, with the restart count |
+  | Push-to-talk speech to text | `POST /voice/transcriptions` with an `audio/wav` body (16-bit PCM, up to 30 s); the client sends the returned `text` as a normal message |
+  | Read a reply aloud | `POST /voice/speech` with `{ "text": "…" }` -> `audio/wav`; `GET /voice/status` says whether voice is set up |
   | Pin a tool definition | `POST /tools/{id}/definition-approval` |
   | Run a recipe | `POST /recipes/{id}/runs` |
 

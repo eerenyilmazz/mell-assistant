@@ -16,6 +16,7 @@ export const config = {
   ollamaUrl: 'http://127.0.0.1:1',
   logLevel: 'error' as const,
   embedModel: null,
+  voice: null,
   uiOrigins: [UI_ORIGIN],
 };
 
@@ -44,6 +45,7 @@ export const idleDeps: AppDeps = {
   },
   approvals: { pending: unavailable, decide: unavailable },
   packs: { list: unavailable, setState: unavailable },
+  voice: { available: () => false, transcribe: unavailable, speak: unavailable },
   activity: { record: unavailable, list: unavailable },
   memory: {
     scopes: unavailable,
