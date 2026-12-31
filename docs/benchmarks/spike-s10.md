@@ -51,7 +51,6 @@ Reading the misses:
 
 **Decision:** keep faster-whisper `large-v3-turbo` with a vocabulary prompt for the v0 loop. Overall accuracy and speed pass; commands miss the 15% line narrowly, mostly on English app names. The voice loop (P3-08) therefore resolves commands against the names the packs know (fuzzy matching on app and project names) instead of trusting the transcript's spelling, as the device server does for folder names. Two follow-ups before Phase 3 closes: compare the full `large-v3` model on the same recordings (a 3 GB download, needs approval), and repeat on the host microphone.
 
-
 ## First real recordings (invalid)
 
 A first set of 50 real recordings (same day) gave 39.6% word errors on commands and 33.9% overall, with transcripts in 0.16 s. The result does not count: in 34 of the 50 files speech is still going on in the last 200 ms, so the recordings were cut before the sentence ended. The recorder stopped at the moment Stop was pressed and dropped its last audio buffer, which is why a final "aç" often came out as an unrelated English word. Two files also held parts of the next sentence. The recorder now keeps recording for 0.7 s after Stop and shows a level meter; the set is to be recorded again.
