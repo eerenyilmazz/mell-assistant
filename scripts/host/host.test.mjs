@@ -69,3 +69,16 @@ test('under WSL with Docker Desktop, setup installs no Docker and never uses a W
   assert.match(setup, /\[ "\$DOCKER_DESKTOP" = 1 \] \|\| PKGS\+=\(docker\.io docker-compose-v2\)/);
   assert.match(setup, /'' \| \/mnt\/\*\) run corepack enable pnpm/);
 });
+
+test('the host scripts are executable in git (systemd and the runbook call them directly)', () => {
+  const modes = execFileSync('git', ['ls-files', '-s', 'scripts/host', 'scripts/backup'], {
+    encoding: 'utf8',
+  });
+  for (const f of [
+    'scripts/host/setup.sh',
+    'scripts/host/check.sh',
+    'scripts/backup/mell-backup.sh',
+  ]) {
+    assert.match(modes, new RegExp(`^100755 \S+ \d\t${f.replaceAll('.', '\.')}$`, 'm'), f);
+  }
+});
