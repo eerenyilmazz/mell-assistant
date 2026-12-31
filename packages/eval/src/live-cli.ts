@@ -33,13 +33,27 @@ const thinkOpt = opt('think');
 const think = thinkOpt === undefined ? undefined : thinkOpt === 'on';
 const cases = parseCases(loadFile(casesPath));
 const results: LiveResult[] = [];
+// A case that errors or times out is recorded as a failure; the run goes on.
+const errors: string[] = [];
 for (const c of cases) {
-  results.push(
-    await runLiveCase(c, { baseUrl, model, tools, ...(think === undefined ? {} : { think }) }),
-  );
-  process.stderr.write('.');
+  try {
+    results.push(
+      await runLiveCase(c, {
+        baseUrl,
+        model,
+        tools,
+        timeoutMs: 120_000,
+        ...(think === undefined ? {} : { think }),
+      }),
+    );
+    process.stderr.write('.');
+  } catch {
+    errors.push(c.id);
+    process.stderr.write('x');
+  }
 }
 process.stderr.write('\n');
+if (errors.length > 0) console.error(`errors or timeouts: ${errors.join(', ')}`);
 
 const tag = `${model}${think === undefined ? '' : think ? '-think' : '-nothink'}`.replace(
   /[^\w.-]/g,
@@ -62,6 +76,7 @@ const text = `${markdown(basename(dirname(casesPath)), report, { date, commit: '
 | Valid calls | ${s.validity.toFixed(3)} | ≥ 0.95 (PLAN 14.4) |
 | TTFT P50 | ${String(s.ttftP50)} ms | ≤ 1000 ms (S2) |
 | TTFT P95 | ${String(s.ttftP95)} ms | recorded |
+| Errors or timeouts | ${String(errors.length)} | 0 |
 `;
 const outDir = opt('out');
 if (outDir !== undefined) {

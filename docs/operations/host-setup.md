@@ -25,6 +25,17 @@ pnpm --filter @mell/eval eval:live "$PWD/eval/chat-tr/cases.jsonl" --model qwen3
 
 The runner talks only to a loopback Ollama. It records the answers next to the cases (`recorded-<model>.jsonl`) and reports tool choice, valid calls and TTFT P50/P95 against the S1 and S2 targets. The sets are seeds; grow them to the sizes in [evaluation.md](../testing/evaluation.md) before the numbers decide the model.
 
+### Spike S2 quality (judge)
+
+The Turkish chat answers are graded with [eval/chat-tr/rubric.md](../../eval/chat-tr/rubric.md) by a judge from another provider (evaluation.md 4: never the provider being graded). Any OpenAI-compatible endpoint works; the key comes from the environment only:
+
+```bash
+export MELL_JUDGE_API_KEY=...   # set in the shell, never committed
+pnpm --filter @mell/eval eval:judge "$PWD/eval/chat-tr/cases.jsonl" "$PWD/eval/chat-tr/recorded-qwen3_8b-nothink.jsonl" --judge-url https://<provider>/v1 --judge-model <model> --out "$PWD/docs/benchmarks"
+```
+
+The prompts and answers are synthetic and go to the judge's provider. A loopback or plain-http judge URL is refused.
+
 ### Spike S4 (embeddings)
 
 ```bash

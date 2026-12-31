@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/chat-tr/` grown to 150 prompts (daily tasks, technical, code, knowledge, formal and informal register, code-switching, no diacritics) with a written rubric (`rubric.md`) and a judge runner `mell-eval-judge` for any OpenAI-compatible provider other than the local one (key from `MELL_JUDGE_API_KEY` only). The live runner caps answers at 1024 tokens and records a failed case instead of stopping.
+
 - `eval/tools/` grown to 200 cases and `eval/retrieval/` to 300 queries over 150 facts. On the development PC: S1 199/200 (tool choice 0.995, valid calls 1.000, TTFT P50 352 ms); S4 `bge-m3` recall@5 0.957, hybrid with full-text × 0.25 0.957.
 
 - Vector memory retrieval: migration `0007_memory_embeddings` (pgvector, 1024 dimensions, HNSW cosine index, deleted with its entry), a loopback-only Ollama embedder (`MELL_EMBED_MODEL`, default `bge-m3`, `off` for full-text only), indexing on every write, a background backfill at start, and weighted fusion with full-text at 0.25. If the embedding model is down, writes still succeed and search falls back to full-text. `eval/memory/` with `bge-m3`: recall 1.000, 0 leaks.

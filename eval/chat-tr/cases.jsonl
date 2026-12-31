@@ -1,2 +1,150 @@
 {"id":"chat-tr-0001","set":"chat-tr","version":1,"tags":["agglutination"],"input":{"messages":[{"role":"user","content":"Arkadaşlarımızla toplantıya gidiyoruz; bunu İngilizceye çevir"}]},"expect":{"includes":["friends","meeting"]}}
 {"id":"chat-tr-0002","set":"chat-tr","version":1,"tags":["code-switching"],"input":{"messages":[{"role":"user","content":"bu pull request'i neden merge edemiyorum?"}]},"expect":{"includes":["merge"]}}
+{"id":"chat-tr-0003","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Yarın için kısa bir yapılacaklar listesi hazırla: market, fatura, spor."}]},"expect":{}}
+{"id":"chat-tr-0004","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Hafta sonu için iki kişilik basit bir akşam yemeği menüsü öner."}]},"expect":{}}
+{"id":"chat-tr-0005","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Sabah erken kalkmak için üç pratik öneri ver."}]},"expect":{}}
+{"id":"chat-tr-0006","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Ev temizliğini haftaya nasıl bölerim?"}]},"expect":{}}
+{"id":"chat-tr-0007","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Doğum günü mesajı yaz, arkadaşım için, samimi olsun."}]},"expect":{}}
+{"id":"chat-tr-0008","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Kirayı geciktirdiğim için ev sahibime kibar bir mesaj yaz."}]},"expect":{}}
+{"id":"chat-tr-0009","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Bütçe yapmaya nereden başlamalıyım?"}]},"expect":{}}
+{"id":"chat-tr-0010","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Tatil için valiz listesi çıkar, üç günlük."}]},"expect":{}}
+{"id":"chat-tr-0011","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Uzun bir araba yolculuğunda çocuğu nasıl oyalarım?"}]},"expect":{}}
+{"id":"chat-tr-0012","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Bitkilerim sararıyor, olası nedenler neler?"}]},"expect":{}}
+{"id":"chat-tr-0013","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Çay demlemenin püf noktaları neler?"}]},"expect":{}}
+{"id":"chat-tr-0014","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Kısa bir öğle arasında yapılabilecek esneme hareketleri öner."}]},"expect":{}}
+{"id":"chat-tr-0015","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Bir toplantıyı ertelemek için nazik bir e-posta yaz."}]},"expect":{}}
+{"id":"chat-tr-0016","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Komşuya gürültü hakkında kibar bir not yaz."}]},"expect":{}}
+{"id":"chat-tr-0017","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Haftalık yemek planı için alışveriş listesi hazırla."}]},"expect":{}}
+{"id":"chat-tr-0018","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Çocuğuma ödev alışkanlığı nasıl kazandırırım?"}]},"expect":{}}
+{"id":"chat-tr-0019","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Evden çalışırken odaklanmak için öneriler ver."}]},"expect":{}}
+{"id":"chat-tr-0020","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Uyku düzenimi nasıl düzeltirim?"}]},"expect":{}}
+{"id":"chat-tr-0021","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"İlk kez kamp yapacağım, neleri unutmamalıyım?"}]},"expect":{}}
+{"id":"chat-tr-0022","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Yağmurlu bir pazar günü için aktivite öner."}]},"expect":{}}
+{"id":"chat-tr-0023","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Telefonumda çok zaman geçiriyorum, nasıl azaltırım?"}]},"expect":{}}
+{"id":"chat-tr-0024","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Bir düğün davetine katılamayacağımı nazikçe bildir."}]},"expect":{}}
+{"id":"chat-tr-0025","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Ev taşırken nelere dikkat etmeliyim?"}]},"expect":{}}
+{"id":"chat-tr-0026","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Kahvaltı için sağlıklı üç fikir ver."}]},"expect":{}}
+{"id":"chat-tr-0027","set":"chat-tr","version":1,"tags":["daily"],"input":{"messages":[{"role":"user","content":"Haftaya iyi başlamak için pazartesi rutini öner."}]},"expect":{}}
+{"id":"chat-tr-0028","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"REST ile GraphQL arasındaki temel fark nedir?"}]},"expect":{}}
+{"id":"chat-tr-0029","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Docker image ile container farkını açıkla."}]},"expect":{}}
+{"id":"chat-tr-0030","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"PostgreSQL’de index ne zaman yavaşlatır?"}]},"expect":{}}
+{"id":"chat-tr-0031","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Idempotency key bir API’de neden kullanılır?"}]},"expect":{}}
+{"id":"chat-tr-0032","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"OAuth 2.0 ile OpenID Connect farkı ne?"}]},"expect":{}}
+{"id":"chat-tr-0033","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"CSRF saldırısı nedir, nasıl önlenir?"}]},"expect":{}}
+{"id":"chat-tr-0034","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir web uygulamasında rate limiting nasıl yapılır?"}]},"expect":{}}
+{"id":"chat-tr-0035","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"SQL injection’ı önlemenin en iyi yolu nedir?"}]},"expect":{}}
+{"id":"chat-tr-0036","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Mikroservis mi monolit mi, küçük bir ekip için?"}]},"expect":{}}
+{"id":"chat-tr-0037","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Kubernetes’te liveness ve readiness probe farkı?"}]},"expect":{}}
+{"id":"chat-tr-0038","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"TLS el sıkışması kabaca nasıl işler?"}]},"expect":{}}
+{"id":"chat-tr-0039","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Event sourcing nedir, ne zaman uygundur?"}]},"expect":{}}
+{"id":"chat-tr-0040","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"CAP teoremini basitçe açıkla."}]},"expect":{}}
+{"id":"chat-tr-0041","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir veritabanında transaction izolasyon seviyeleri neler?"}]},"expect":{}}
+{"id":"chat-tr-0042","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Cache invalidation neden zordur?"}]},"expect":{}}
+{"id":"chat-tr-0043","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir API’yi versiyonlamanın yolları neler?"}]},"expect":{}}
+{"id":"chat-tr-0044","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"JWT kullanırken yapılan yaygın hatalar neler?"}]},"expect":{}}
+{"id":"chat-tr-0045","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Linux’ta bir sürecin çok bellek kullandığını nasıl anlarım?"}]},"expect":{}}
+{"id":"chat-tr-0046","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"git’te yanlış commit’i nasıl geri alırım?"}]},"expect":{}}
+{"id":"chat-tr-0047","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Semantic versioning kurallarını özetle."}]},"expect":{}}
+{"id":"chat-tr-0048","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Unit test ile integration test farkı?"}]},"expect":{}}
+{"id":"chat-tr-0049","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir log satırında neler olmalı?"}]},"expect":{}}
+{"id":"chat-tr-0050","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"HTTP 401 ile 403 farkı nedir?"}]},"expect":{}}
+{"id":"chat-tr-0051","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir sistemde backpressure ne demek?"}]},"expect":{}}
+{"id":"chat-tr-0052","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"pgvector ne işe yarar?"}]},"expect":{}}
+{"id":"chat-tr-0053","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Embedding nedir, basitçe anlat."}]},"expect":{}}
+{"id":"chat-tr-0054","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Yerel bir LLM çalıştırırken VRAM neden önemli?"}]},"expect":{}}
+{"id":"chat-tr-0055","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"SSE ile WebSocket farkı nedir?"}]},"expect":{}}
+{"id":"chat-tr-0056","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Bir CI pipeline’ında hangi adımlar olmalı?"}]},"expect":{}}
+{"id":"chat-tr-0057","set":"chat-tr","version":1,"tags":["technical"],"input":{"messages":[{"role":"user","content":"Supply chain saldırısına karşı paket yöneticisinde ne yapılır?"}]},"expect":{}}
+{"id":"chat-tr-0058","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Java’da Optional ne zaman kullanılmalı?"}]},"expect":{}}
+{"id":"chat-tr-0059","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"TypeScript’te unknown ile any farkı?"}]},"expect":{}}
+{"id":"chat-tr-0060","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Python’da generator ne işe yarar? Kısa örnek ver."}]},"expect":{}}
+{"id":"chat-tr-0061","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"JavaScript’te async/await ile Promise.then farkı?"}]},"expect":{}}
+{"id":"chat-tr-0062","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"SQL’de GROUP BY ile HAVING nasıl birlikte kullanılır?"}]},"expect":{}}
+{"id":"chat-tr-0063","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Bash’te set -euo pipefail ne yapar?"}]},"expect":{}}
+{"id":"chat-tr-0064","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Svelte 5’te $state rune ne işe yarar?"}]},"expect":{}}
+{"id":"chat-tr-0065","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"NestJS’te dependency injection nasıl çalışır?"}]},"expect":{}}
+{"id":"chat-tr-0066","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Spring Boot’ta @Transactional neye dikkat edilmeli?"}]},"expect":{}}
+{"id":"chat-tr-0067","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Rust’ta ownership kavramını basitçe anlat."}]},"expect":{}}
+{"id":"chat-tr-0068","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Bir regex ile Türkiye telefon numarası nasıl doğrulanır?"}]},"expect":{}}
+{"id":"chat-tr-0069","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Java’da record ve class farkı nedir?"}]},"expect":{}}
+{"id":"chat-tr-0070","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Go’da goroutine nedir?"}]},"expect":{}}
+{"id":"chat-tr-0071","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"React’te useEffect ne zaman çalışır?"}]},"expect":{}}
+{"id":"chat-tr-0072","set":"chat-tr","version":1,"tags":["code"],"input":{"messages":[{"role":"user","content":"Bir fonksiyonun saf (pure) olması ne demek?"}]},"expect":{}}
+{"id":"chat-tr-0073","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"İstanbul’un fethi hangi yıl oldu?"}]},"expect":{}}
+{"id":"chat-tr-0074","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Fotosentez kısaca nasıl işler?"}]},"expect":{}}
+{"id":"chat-tr-0075","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Ay neden şekil değiştiriyor gibi görünür?"}]},"expect":{}}
+{"id":"chat-tr-0076","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Depremde ilk ne yapılmalı?"}]},"expect":{}}
+{"id":"chat-tr-0077","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"D vitamini hangi besinlerde bulunur?"}]},"expect":{}}
+{"id":"chat-tr-0078","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Enflasyon basitçe ne demek?"}]},"expect":{}}
+{"id":"chat-tr-0079","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Kapadokya neden ünlü?"}]},"expect":{}}
+{"id":"chat-tr-0080","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Kırmızı et ile beyaz et farkı nedir?"}]},"expect":{}}
+{"id":"chat-tr-0081","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Mevsimler neden oluşur?"}]},"expect":{}}
+{"id":"chat-tr-0082","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Bir yetişkin günde ne kadar su içmeli?"}]},"expect":{}}
+{"id":"chat-tr-0083","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Elektrikli arabanın avantajları neler?"}]},"expect":{}}
+{"id":"chat-tr-0084","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Mantının kökeni nereye dayanır?"}]},"expect":{}}
+{"id":"chat-tr-0085","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Yapay zekâ ile makine öğrenmesi farkı?"}]},"expect":{}}
+{"id":"chat-tr-0086","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Güneş sisteminde en büyük gezegen hangisi?"}]},"expect":{}}
+{"id":"chat-tr-0087","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Kahvenin vücuda etkisi ne kadar sürer?"}]},"expect":{}}
+{"id":"chat-tr-0088","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Uyku sırasında beyin ne yapar?"}]},"expect":{}}
+{"id":"chat-tr-0089","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Türkçe hangi dil ailesindendir?"}]},"expect":{}}
+{"id":"chat-tr-0090","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Bir yıldız neden göz kırpar gibi görünür?"}]},"expect":{}}
+{"id":"chat-tr-0091","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Antibiyotik neden virüse işe yaramaz?"}]},"expect":{}}
+{"id":"chat-tr-0092","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Okyanuslar neden tuzludur?"}]},"expect":{}}
+{"id":"chat-tr-0093","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Kış lastiği neden önemlidir?"}]},"expect":{}}
+{"id":"chat-tr-0094","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Kredi notu nasıl yükselir?"}]},"expect":{}}
+{"id":"chat-tr-0095","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Pide ile lahmacun farkı ne?"}]},"expect":{}}
+{"id":"chat-tr-0096","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Gökkuşağı nasıl oluşur?"}]},"expect":{}}
+{"id":"chat-tr-0097","set":"chat-tr","version":1,"tags":["knowledge"],"input":{"messages":[{"role":"user","content":"Bir bitki neden su ister?"}]},"expect":{}}
+{"id":"chat-tr-0098","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Müdürüme izin talebimi resmi bir dille yaz."}]},"expect":{}}
+{"id":"chat-tr-0099","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Arkadaşıma “yarın gelemiyorum” mesajını samimi yaz."}]},"expect":{}}
+{"id":"chat-tr-0100","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir müşteriye gecikme için resmi bir özür yaz."}]},"expect":{}}
+{"id":"chat-tr-0101","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Kardeşime doğum günü için esprili bir not yaz."}]},"expect":{}}
+{"id":"chat-tr-0102","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir iş başvurusu için kısa ve resmi bir ön yazı hazırla."}]},"expect":{}}
+{"id":"chat-tr-0103","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Okul müdürüne veli olarak resmi bir dilekçe yaz."}]},"expect":{}}
+{"id":"chat-tr-0104","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Ekibe proje bittiği için kısa bir teşekkür mesajı yaz."}]},"expect":{}}
+{"id":"chat-tr-0105","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir apartman toplantısı duyurusu yaz."}]},"expect":{}}
+{"id":"chat-tr-0106","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Belediyeye sokak lambası arızasını bildiren resmi bir yazı yaz."}]},"expect":{}}
+{"id":"chat-tr-0107","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Sevgilime iş yoğunluğu nedeniyle geç kalacağımı samimi anlat."}]},"expect":{}}
+{"id":"chat-tr-0108","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir konferans için konuşmacı davet e-postası yaz."}]},"expect":{}}
+{"id":"chat-tr-0109","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Kibar ama net bir şekilde bir teklifi reddet."}]},"expect":{}}
+{"id":"chat-tr-0110","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Yeni komşulara hoş geldin notu yaz."}]},"expect":{}}
+{"id":"chat-tr-0111","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"İşe yeni başlayan birine resmi bir karşılama e-postası yaz."}]},"expect":{}}
+{"id":"chat-tr-0112","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Öğretmenime ödevimi geç teslim ettiğim için resmi özür yaz."}]},"expect":{}}
+{"id":"chat-tr-0113","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir arkadaş grubuna piknik daveti yaz, eğlenceli olsun."}]},"expect":{}}
+{"id":"chat-tr-0114","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir siteye yorum yaz: kargo geç geldi, ürün iyi."}]},"expect":{}}
+{"id":"chat-tr-0115","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir randevuyu iptal ettiğimi resmi bir dille bildir."}]},"expect":{}}
+{"id":"chat-tr-0116","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir mesaiye kalma talebini kibarca reddet."}]},"expect":{}}
+{"id":"chat-tr-0117","set":"chat-tr","version":1,"tags":["register"],"input":{"messages":[{"role":"user","content":"Bir hizmet için fiyat teklifi isteyen resmi e-posta yaz."}]},"expect":{}}
+{"id":"chat-tr-0118","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Bu feature’ı deploy etmeden önce neleri check etmeliyim?"}]},"expect":{}}
+{"id":"chat-tr-0119","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Code review’da en çok neye dikkat etmeliyim?"}]},"expect":{}}
+{"id":"chat-tr-0120","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Pull request description’ı nasıl yazılmalı?"}]},"expect":{}}
+{"id":"chat-tr-0121","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Sprint planning toplantısında ne konuşulur?"}]},"expect":{}}
+{"id":"chat-tr-0122","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Bu bug’ı reproduce edemiyorum, ne yapmalıyım?"}]},"expect":{}}
+{"id":"chat-tr-0123","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Backend’de timeout’ları nasıl ayarlamalıyım?"}]},"expect":{}}
+{"id":"chat-tr-0124","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Unit test coverage kaç olmalı sence?"}]},"expect":{}}
+{"id":"chat-tr-0125","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Bir hotfix’i production’a nasıl çıkarırım?"}]},"expect":{}}
+{"id":"chat-tr-0126","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Daily standup’ı kısa tutmanın yolu ne?"}]},"expect":{}}
+{"id":"chat-tr-0127","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Branch naming convention önerir misin?"}]},"expect":{}}
+{"id":"chat-tr-0128","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Merge conflict’i nasıl resolve ederim?"}]},"expect":{}}
+{"id":"chat-tr-0129","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Logging level’ları ne zaman değiştirmeliyim?"}]},"expect":{}}
+{"id":"chat-tr-0130","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Tech debt’i backlog’da nasıl önceliklendiririm?"}]},"expect":{}}
+{"id":"chat-tr-0131","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Bir library’yi update etmek risky mi?"}]},"expect":{}}
+{"id":"chat-tr-0132","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Feature flag kullanmak mantıklı mı?"}]},"expect":{}}
+{"id":"chat-tr-0133","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Onboarding dokümanı nasıl olmalı?"}]},"expect":{}}
+{"id":"chat-tr-0134","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Retrospective’de ne konuşulur?"}]},"expect":{}}
+{"id":"chat-tr-0135","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Docker compose file’ımı nasıl organize ederim?"}]},"expect":{}}
+{"id":"chat-tr-0136","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"API response time’ı yüksek, nereden başlamalıyım?"}]},"expect":{}}
+{"id":"chat-tr-0137","set":"chat-tr","version":1,"tags":["switching"],"input":{"messages":[{"role":"user","content":"Rollback plan’ı nasıl hazırlanır?"}]},"expect":{}}
+{"id":"chat-tr-0138","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"bugun hava cok soguk, ne giysem"}]},"expect":{}}
+{"id":"chat-tr-0139","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"cocuguma masal anlatir misin kisa"}]},"expect":{}}
+{"id":"chat-tr-0140","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"ingilizce ogrenmeye nereden baslamaliyim"}]},"expect":{}}
+{"id":"chat-tr-0141","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"kahve makinem su sizdiriyor ne yapmaliyim"}]},"expect":{}}
+{"id":"chat-tr-0142","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"yarin sinavim var nasil calismaliyim"}]},"expect":{}}
+{"id":"chat-tr-0143","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"evde canim sikiliyor ne yapabilirim"}]},"expect":{}}
+{"id":"chat-tr-0144","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"mantı nasil yapilir kisaca"}]},"expect":{}}
+{"id":"chat-tr-0145","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"gozum yoruluyor bilgisayar basinda ne yapmaliyim"}]},"expect":{}}
+{"id":"chat-tr-0146","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"banka kartimi kaybettim ilk ne yapmaliyim"}]},"expect":{}}
+{"id":"chat-tr-0147","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"kisa bir motivasyon cumlesi soyle"}]},"expect":{}}
+{"id":"chat-tr-0148","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"kedim yemek yemiyor endiselenmeli miyim"}]},"expect":{}}
+{"id":"chat-tr-0149","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"ilk is gunumde nelere dikkat etmeliyim"}]},"expect":{}}
+{"id":"chat-tr-0150","set":"chat-tr","version":1,"tags":["ascii"],"input":{"messages":[{"role":"user","content":"sirtim agriyor masa basinda ne yapayim"}]},"expect":{}}
