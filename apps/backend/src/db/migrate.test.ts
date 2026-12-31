@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import pg from 'pg';
-import { migrateDown, migrateUp } from './migrate.js';
+import { migrateDown, migrateUp, schemaStatus, startupProblem, trialMigrate } from './migrate.js';
 
 // Needs a PostgreSQL 18 (uuidv7). CI provides MELL_TEST_DATABASE_URL; locally the test is skipped.
 const url = process.env['MELL_TEST_DATABASE_URL'];
@@ -162,6 +162,40 @@ test(
         0,
         'turns are deleted with the conversation',
       );
+    });
+  },
+);
+
+test(
+  'ADR 0027: status, startup refusal on a newer or behind schema, and the update check',
+  { skip: url === undefined },
+  async () => {
+    await withScratchDb(async (client) => {
+      const fresh = await schemaStatus(client, dir);
+      assert.equal(fresh.applied.length, 0);
+      assert.ok(fresh.pending.length >= 9);
+      assert.match(startupProblem(fresh) ?? '', /needs migrations/);
+
+      // The check applies everything and leaves the database untouched.
+      const trial = await trialMigrate(client, dir);
+      assert.deepEqual(trial, fresh.pending);
+      assert.deepEqual(await schemaStatus(client, dir), fresh);
+      const tables = await client.query<{ t: string | null }>(
+        "SELECT to_regclass('memory_entries')::text AS t",
+      );
+      assert.equal(tables.rows[0]?.t, null);
+
+      await migrateUp(client, dir);
+      const current = await schemaStatus(client, dir);
+      assert.equal(startupProblem(current), null);
+      assert.equal(current.pending.length, 0);
+
+      // A newer release ran here: this build must not start, and the check refuses too.
+      await client.query("INSERT INTO schema_migrations (version) VALUES ('9999_from_the_future')");
+      const newer = await schemaStatus(client, dir);
+      assert.deepEqual(newer.unknown, ['9999_from_the_future']);
+      assert.match(startupProblem(newer) ?? '', /newer than this Mell/);
+      await assert.rejects(trialMigrate(client, dir), /newer than this release/);
     });
   },
 );

@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { ModelGateway } from './ai/application/model-gateway.js';
 import { loadProviders } from './ai/infrastructure/pg-provider-loader.js';
@@ -37,6 +38,7 @@ import { ensureDefaults } from './db/defaults.js';
 import { PgTurnRepository } from './conversation/infrastructure/pg-turn-repository.js';
 import { LaunchTokenStore } from './security/domain/launch-token.js';
 import { serveUi } from './common/ui-static.js';
+import { schemaStatus, startupProblem } from './db/migrate.js';
 import { checkSecretStore } from './secrets/domain/secret-store.js';
 import { SecretToolStore } from './secrets/infrastructure/secret-tool.store.js';
 
@@ -44,6 +46,15 @@ const config = loadConfig();
 const logger = createLogger(config.logLevel);
 
 const pool = new pg.Pool({ connectionString: config.databaseUrl });
+// ADR 0027: never run against a newer schema (downgrade) or with migrations still pending.
+const problem = startupProblem(
+  await schemaStatus(pool, fileURLToPath(new URL('../migrations', import.meta.url))),
+);
+if (problem !== null) {
+  process.stderr.write(`${problem}\n`);
+  await pool.end();
+  process.exit(1);
+}
 await ensureDefaults(pool, config.ollamaUrl);
 const repo = new PgTurnRepository(pool);
 const interrupted = await repo.markInterrupted();

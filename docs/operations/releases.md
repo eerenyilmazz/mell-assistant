@@ -54,6 +54,16 @@ sequenceDiagram
 
 The previous AppImage is kept until the next successful update.
 
+Schema checks (`apps/backend/dist/db/cli.js`, with `MELL_DATABASE_URL` set):
+
+| Command | What it does |
+| --- | --- |
+| `status` | Prints the applied, pending and unknown migrations as JSON. Reads only. |
+| `check` | Applies every pending migration of this build in one transaction and rolls it back. Exit code 1 if one fails or the schema is newer than the build. The updater runs the new release's `check` before installing. |
+| `up` | Applies the pending migrations, after the backup snapshot. |
+
+The backend refuses to start when the schema is newer than itself (downgrade protection) or when migrations are pending, and says which.
+
 ## 4. Component upgrades
 
 | Component | Pinned as | Upgrade rule |

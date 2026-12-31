@@ -75,3 +75,72 @@ export async function migrateDown(client: Client, dir: string): Promise<string |
     await client.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]);
   }
 }
+
+export interface SchemaStatus {
+  /** Applied versions this build knows. */
+  readonly applied: readonly string[];
+  /** Versions this build has that the database has not applied yet. */
+  readonly pending: readonly string[];
+  /** Applied versions this build does not know: the database is newer than the app. */
+  readonly unknown: readonly string[];
+}
+
+type Queryable = Pick<Client, 'query'>;
+
+/** Compares the database with this build's migrations; reads only. */
+export async function schemaStatus(db: Queryable, dir: string): Promise<SchemaStatus> {
+  const known = versions(dir);
+  const exists = await db.query<{ t: string | null }>(
+    "SELECT to_regclass('schema_migrations')::text AS t",
+  );
+  const done =
+    exists.rows[0]?.t == null
+      ? []
+      : (await db.query<{ version: string }>('SELECT version FROM schema_migrations')).rows.map(
+          (r) => r.version,
+        );
+  const doneSet = new Set(done);
+  const knownSet = new Set(known);
+  return {
+    applied: known.filter((v) => doneSet.has(v)),
+    pending: known.filter((v) => !doneSet.has(v)),
+    unknown: done.filter((v) => !knownSet.has(v)).sort(),
+  };
+}
+
+/** Why the app must not start against this schema, or null (ADR 0027: downgrade protection). */
+export function startupProblem(status: SchemaStatus): string | null {
+  if (status.unknown.length > 0) {
+    return `The database schema is newer than this Mell (${status.unknown.join(', ')}). Install the release that matches it, or restore the pre-update snapshot.`;
+  }
+  if (status.pending.length > 0) {
+    return `The database needs migrations ${status.pending.join(', ')}. Take a backup snapshot, then run: node dist/db/cli.js up`;
+  }
+  return null;
+}
+
+/**
+ * Update check (ADR 0027): applies every pending migration in one transaction and rolls it back,
+ * so a release's migrations are known to apply to this database before anything changes.
+ */
+export async function trialMigrate(client: Client, dir: string): Promise<string[]> {
+  await client.query('SELECT pg_advisory_lock($1)', [LOCK_KEY]);
+  try {
+    const status = await schemaStatus(client, dir);
+    if (status.unknown.length > 0) {
+      throw new Error(`schema is newer than this release: ${status.unknown.join(', ')}`);
+    }
+    await client.query('BEGIN');
+    try {
+      await ensureTable(client);
+      for (const version of status.pending) {
+        await client.query(readFileSync(join(dir, `${version}.up.sql`), 'utf8'));
+      }
+    } finally {
+      await client.query('ROLLBACK');
+    }
+    return [...status.pending];
+  } finally {
+    await client.query('SELECT pg_advisory_unlock($1)', [LOCK_KEY]);
+  }
+}
