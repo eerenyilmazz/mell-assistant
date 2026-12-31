@@ -66,7 +66,7 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   return { error: r.isError === true, data: r.structuredContent as Record<string, unknown>, r };
 };
 
-test('the server exposes the core tools and the apps pack; only the launchers change anything', async () => {
+test('the server exposes the core tools and the apps and media packs; only launchers and media keys change anything', async () => {
   const client = await connect();
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), [
@@ -74,12 +74,21 @@ test('the server exposes the core tools and the apps pack; only the launchers ch
     'apps.list',
     'filesystem.list',
     'filesystem.read',
+    'media.control',
+    'media.spotify',
+    'media.youtube',
     'system.status',
     'urls.open',
   ]);
   const writers = tools.filter((t) => t.annotations?.readOnlyHint !== true).map((t) => t.name);
-  // Neither deletes or writes; the backend's pack policy classes both as Launch.
-  assert.deepEqual(writers.sort(), ['apps.launch', 'urls.open']);
+  // None deletes or writes files; the backend's pack policies class these as Launch or Control.
+  assert.deepEqual(writers.sort(), [
+    'apps.launch',
+    'media.control',
+    'media.spotify',
+    'media.youtube',
+    'urls.open',
+  ]);
   assert.ok(tools.every((t) => t.annotations?.destructiveHint !== true));
   await client.close();
 });

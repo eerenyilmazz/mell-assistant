@@ -16,4 +16,27 @@ export const SHIPPED_PACKS: readonly unknown[] = [
       { name: 'urls.open', actionClass: 'Launch', structuredOnly: true, freeTextArgs: ['url'] },
     ],
   },
+  {
+    name: 'media',
+    version: 1,
+    description:
+      'Play music on Spotify, open or search YouTube, and play, pause or skip in the active player.',
+    tools: [
+      // The query goes to Spotify or YouTube: free text, blocked in a tainted turn (9.8, AB13).
+      {
+        name: 'media.spotify',
+        actionClass: 'Launch',
+        structuredOnly: true,
+        freeTextArgs: ['query'],
+      },
+      {
+        name: 'media.youtube',
+        actionClass: 'Launch',
+        structuredOnly: true,
+        freeTextArgs: ['query'],
+      },
+      // A fixed set of actions, no free text: structured Control (9.1).
+      { name: 'media.control', actionClass: 'Control', structuredOnly: true },
+    ],
+  },
 ];

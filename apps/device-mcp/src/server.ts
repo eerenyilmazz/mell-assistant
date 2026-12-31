@@ -11,6 +11,7 @@ import {
   resolveApp,
 } from './apps.js';
 import { LIMITS, OutsideRootsError, listDir, readFileCapped, resolveInside } from './fs-tools.js';
+import { MEDIA_ACTIONS, type MediaControl, playerctl, spotifyLink, youtubeLink } from './media.js';
 
 const json = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value) }],
@@ -32,6 +33,7 @@ const failure = (e: unknown) => {
 export interface ServerOptions {
   readonly launcher?: Launcher;
   readonly appDirs?: readonly string[];
+  readonly media?: MediaControl;
 }
 
 export function buildServer(roots: readonly string[], opts: ServerOptions = {}): McpServer {
@@ -163,6 +165,68 @@ export function buildServer(roots: readonly string[], opts: ServerOptions = {}):
         return refused('The link did not open.');
       }
       return json({ opened: checked.host });
+    },
+  );
+
+  // Media pack (P4-02). Links are built here from the query; the model never picks the address.
+  server.registerTool(
+    'media.youtube',
+    {
+      description:
+        'Open a YouTube video by its link, or search YouTube for a song, video or channel.',
+      inputSchema: {
+        query: z.string().min(1).max(300).describe('A YouTube link or what to search for'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    async ({ query }) => {
+      const link = youtubeLink(query);
+      try {
+        await launcher.openUrl(link);
+      } catch {
+        return refused('YouTube did not open.');
+      }
+      return json({ opened: new URL(link).host, search: link.includes('/results?') });
+    },
+  );
+
+  server.registerTool(
+    'media.spotify',
+    {
+      description:
+        'Play music on Spotify: opens Spotify and searches for the song, artist, album or playlist.',
+      inputSchema: {
+        query: z.string().min(1).max(300).describe('Song, artist, album or playlist'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    async ({ query }) => {
+      const installed = resolveApp(await listApps(dirs), 'spotify').kind === 'found';
+      try {
+        await launcher.openUrl(spotifyLink(query, installed));
+      } catch {
+        return refused('Spotify did not open.');
+      }
+      return json({ opened: installed ? 'spotify app' : 'open.spotify.com' });
+    },
+  );
+
+  const media = opts.media ?? playerctl;
+  server.registerTool(
+    'media.control',
+    {
+      description:
+        'Play, pause, toggle, or skip to the next or previous track in the active player.',
+      inputSchema: { action: z.enum(MEDIA_ACTIONS) },
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+    },
+    async ({ action }) => {
+      try {
+        await media.control(action);
+      } catch {
+        return refused('No media player answered.');
+      }
+      return json({ action });
     },
   );
 
