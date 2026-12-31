@@ -14,6 +14,7 @@ export const EVENT_KEYS = {
   'memory.confirm': ['entryId'],
   'memory.export': ['format', 'entries'],
   'pack.state': ['pack', 'enabled', 'preApproved'],
+  'voice.transcribed': ['words', 'durationMs', 'corrected'],
 } as const;
 
 export type EventType = keyof typeof EVENT_KEYS;

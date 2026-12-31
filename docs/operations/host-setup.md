@@ -57,6 +57,14 @@ python scripts/voice/s10_spike.py --prompts eval/voice-tr/prompts.jsonl --voice 
 
 Recordings: open `scripts/voice/recorder.html` in a browser, choose `eval/voice-tr/prompts.jsonl` and read the 50 sentences; each one is saved as `voice-NNNN.wav`. Results: [spike-s10.md](../benchmarks/spike-s10.md).
 
+### Voice service (voice loop v0)
+
+`apps/voice/server.py` runs in the S10 venv, on 127.0.0.1 only, and answers only with the token from `MELL_VOICE_TOKEN_FILE` (mode 0600, at least 32 characters, e.g. `openssl rand -hex 32`). The backend gets the same file as `MELL_VOICE_TOKEN_FILE` and the URL as `MELL_VOICE_URL` (default `http://127.0.0.1:7701`); without the token file, voice is off.
+
+```bash
+MELL_VOICE_TOKEN_FILE=~/.config/mell/voice-token python apps/voice/server.py
+```
+
 ### Spike S4 (embeddings)
 
 ```bash
