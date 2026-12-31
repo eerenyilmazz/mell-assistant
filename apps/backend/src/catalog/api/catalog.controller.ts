@@ -1,13 +1,26 @@
-import { Body, Controller, Get, Headers, HttpCode, Inject, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import {
   CreateModelRequest,
   CreateProviderRequest,
+  ProviderKeyRequest,
   type ModelResponse,
   type Profile,
   type ProviderResponse,
   type UsageSummary,
 } from '@mell/contracts';
-import { parseBody, requireIdempotencyKey } from '../../common/idempotency.js';
+import { ApiError } from '../../common/api-error.js';
+import { UUID, parseBody, requireIdempotencyKey } from '../../common/idempotency.js';
 import type { CatalogApi } from '../application/catalog.service.js';
 import { CATALOG } from '../tokens.js';
 
@@ -33,6 +46,25 @@ export class CatalogController {
   ): Promise<ProviderResponse> {
     requireIdempotencyKey(key);
     return this.catalog.createProvider(parseBody(CreateProviderRequest, body));
+  }
+
+  @Put('ai/providers/:id/key')
+  @HttpCode(204)
+  async setKey(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ): Promise<void> {
+    requireIdempotencyKey(key);
+    if (!UUID.test(id)) throw new ApiError(404, 'NOT_FOUND');
+    await this.catalog.setProviderKey(id, parseBody(ProviderKeyRequest, body).key);
+  }
+
+  @Delete('ai/providers/:id/key')
+  @HttpCode(204)
+  async deleteKey(@Param('id') id: string): Promise<void> {
+    if (!UUID.test(id)) throw new ApiError(404, 'NOT_FOUND');
+    await this.catalog.deleteProviderKey(id);
   }
 
   @Get('ai/models')

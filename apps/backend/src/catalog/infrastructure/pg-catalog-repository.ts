@@ -32,6 +32,7 @@ const toResponse = (r: ProviderRow): ProviderResponse => ({
   dataTier: r.data_tier,
   termsCheckedAt: r.terms_checked_at,
   enabled: r.enabled,
+  hasKey: r.key_ref !== null,
 });
 
 const toConfig = (r: ProviderRow): ProviderConfig => ({
@@ -78,6 +79,15 @@ export class PgCatalogRepository implements CatalogRepository {
     const row = rows[0];
     if (row === undefined) throw new Error('provider insert returned no row');
     return { response: toResponse(row), config: toConfig(row) };
+  }
+
+  async setKeyRef(id: string, keyRef: string | null): Promise<ProviderConfig | undefined> {
+    const { rows } = await this.pool.query<ProviderRow>(
+      `UPDATE ai_providers SET key_ref = $2 WHERE id = $1 RETURNING ${PROVIDER_COLUMNS}`,
+      [id, keyRef],
+    );
+    const row = rows[0];
+    return row === undefined ? undefined : toConfig(row);
   }
 
   async models(): Promise<ModelResponse[]> {

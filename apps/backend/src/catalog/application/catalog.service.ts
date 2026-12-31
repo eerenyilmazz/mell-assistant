@@ -8,6 +8,7 @@ import type {
 } from '@mell/contracts';
 import type { ProviderConfig } from '../../ai/domain/ports.js';
 import { ApiError } from '../../common/api-error.js';
+import type { SecretStorePort } from '../../secrets/domain/secret-store.js';
 import type { CatalogRepository } from '../domain/catalog.js';
 
 /** What the HTTP layer needs from the catalog. */
@@ -15,6 +16,8 @@ export interface CatalogApi {
   profiles(): Promise<Profile[]>;
   providers(): Promise<ProviderResponse[]>;
   createProvider(input: CreateProviderRequest): Promise<ProviderResponse>;
+  setProviderKey(id: string, key: string): Promise<void>;
+  deleteProviderKey(id: string): Promise<void>;
   models(): Promise<ModelResponse[]>;
   createModel(input: CreateModelRequest): Promise<ModelResponse>;
   usage(): Promise<UsageSummary[]>;
@@ -25,7 +28,35 @@ export class CatalogService implements CatalogApi {
   constructor(
     private readonly repo: CatalogRepository,
     private readonly onProvider: (provider: ProviderConfig) => void,
+    private readonly secrets?: SecretStorePort,
   ) {}
+
+  /** The key goes to the secret store only; the database keeps a reference (secrets.md 1). */
+  async setProviderKey(id: string, key: string): Promise<void> {
+    const secrets = this.requireSecrets();
+    const ref = `mell-provider-${id}`;
+    if ((await this.repo.providers()).every((p) => p.id !== id)) {
+      throw new ApiError(404, 'NOT_FOUND', 'No such provider.');
+    }
+    await secrets.set(ref, key);
+    const config = await this.repo.setKeyRef(id, ref);
+    if (config !== undefined) this.onProvider(config);
+  }
+
+  async deleteProviderKey(id: string): Promise<void> {
+    const secrets = this.requireSecrets();
+    const config = await this.repo.setKeyRef(id, null);
+    if (config === undefined) throw new ApiError(404, 'NOT_FOUND', 'No such provider.');
+    await secrets.delete(`mell-provider-${id}`);
+    this.onProvider(config);
+  }
+
+  private requireSecrets(): SecretStorePort {
+    if (this.secrets === undefined) {
+      throw new ApiError(503, 'DEGRADED_MODE', 'The secret store is unavailable; unlock it first.');
+    }
+    return this.secrets;
+  }
 
   profiles(): Promise<Profile[]> {
     return this.repo.profiles();

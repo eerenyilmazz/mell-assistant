@@ -25,6 +25,9 @@ async function withApi(
     ) => Promise<LightMyRequestResponse>;
     registered: ProviderConfig[];
     pool: pg.Pool;
+    put: (url: string, body: unknown) => Promise<LightMyRequestResponse>;
+    del: (url: string) => Promise<LightMyRequestResponse>;
+    vault: Map<string, string>;
   }) => Promise<void>,
 ): Promise<void> {
   await withScratchDb(async (client, connectionString) => {
@@ -32,6 +35,12 @@ async function withApi(
     const pool = new pg.Pool({ connectionString });
     await ensureDefaults(pool);
     const registered: ProviderConfig[] = [];
+    const vault = new Map<string, string>();
+    const secrets = {
+      get: (id: string) => Promise.resolve(vault.get(id) ?? null),
+      set: (id: string, v: string) => Promise.resolve(void vault.set(id, v)),
+      delete: (id: string) => Promise.resolve(void vault.delete(id)),
+    };
     const t = await startTestApp(
       {},
       {
@@ -41,7 +50,11 @@ async function withApi(
         activity: idleDeps.activity,
         conversations: new ConversationService(new PgConversationRepository(pool)),
         memory: idleDeps.memory,
-        catalog: new CatalogService(new PgCatalogRepository(pool), (p) => registered.push(p)),
+        catalog: new CatalogService(
+          new PgCatalogRepository(pool),
+          (p) => registered.push(p),
+          secrets,
+        ),
       },
     );
     const { cookie, csrf } = await t.login();
@@ -50,6 +63,13 @@ async function withApi(
       await run({
         pool,
         registered,
+        vault,
+        put: (url, body) =>
+          t.request('PUT', url, {
+            headers: { ...auth, 'x-csrf-token': csrf, ...KEY() },
+            payload: body,
+          }),
+        del: (url) => t.request('DELETE', url, { headers: { ...auth, 'x-csrf-token': csrf } }),
         get: (url) => t.request('GET', url, { headers: auth }),
         post: (url, body, extra = KEY()) =>
           t.request('POST', url, {
@@ -264,3 +284,41 @@ test('message history: oldest first, 404 for an unknown conversation', { skip },
     assert.equal((await get('/api/conversations/not-a-uuid/messages')).statusCode, 404);
   });
 });
+
+test(
+  'provider keys: write-only, stored in the secret store, never returned',
+  { skip },
+  async () => {
+    await withApi(async ({ post, get, put, del, registered, vault, pool }) => {
+      const created = (
+        await post('/api/ai/providers', {
+          adapter: 'anthropic',
+          baseUrl: 'https://api.anthropic.com',
+          costTier: 'paid',
+          dataTier: 'no-train',
+        })
+      ).json<{ id: string; hasKey: boolean }>();
+      assert.equal(created.hasKey, false);
+      const keyUrl = `/api/ai/providers/${created.id}/key`;
+      const ref = `mell-provider-${created.id}`;
+      assert.equal((await put(keyUrl, { key: 'sk-test-0123456789' })).statusCode, 204);
+      assert.equal(vault.get(ref), 'sk-test-0123456789');
+      assert.equal(registered.at(-1)?.keyRef, ref, 'the gateway gets the reference');
+      const listed = await get('/api/ai/providers');
+      assert.doesNotMatch(listed.body, /sk-test/);
+      const items = listed.json<{ items: { id: string; hasKey: boolean }[] }>().items;
+      assert.ok(items.some((p) => p.id === created.id && p.hasKey));
+      const row = (
+        await pool.query<{ key_ref: string }>('SELECT key_ref FROM ai_providers WHERE id = $1', [
+          created.id,
+        ])
+      ).rows[0];
+      assert.equal(row?.key_ref, ref, 'the database holds a reference only');
+      assert.equal((await put(keyUrl, { key: 'short' })).statusCode, 400);
+      const unknown = `/api/ai/providers/${crypto.randomUUID()}/key`;
+      assert.equal((await put(unknown, { key: 'sk-test-0123456789' })).statusCode, 404);
+      assert.equal((await del(keyUrl)).statusCode, 204);
+      assert.equal(vault.size, 0);
+    });
+  },
+);

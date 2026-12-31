@@ -17,6 +17,8 @@ export const ProviderResponse = z.object({
   dataTier: DataTier,
   termsCheckedAt: z.string().nullable(),
   enabled: z.boolean(),
+  /** A key is stored; the key itself is never returned (secrets.md 1). */
+  hasKey: z.boolean(),
 });
 export type ProviderResponse = z.infer<typeof ProviderResponse>;
 
@@ -30,6 +32,10 @@ export const CreateProviderRequest = z.object({
   keyRef: z.string().max(200).optional(),
 });
 export type CreateProviderRequest = z.infer<typeof CreateProviderRequest>;
+
+/** `PUT /api/ai/providers/{id}/key`: write-only, replaces any stored key. */
+export const ProviderKeyRequest = z.object({ key: z.string().trim().min(8).max(500) });
+export type ProviderKeyRequest = z.infer<typeof ProviderKeyRequest>;
 
 /** The model picker shows each model's cost tier and data tier (PLAN 7.6). */
 export const ModelResponse = z.object({

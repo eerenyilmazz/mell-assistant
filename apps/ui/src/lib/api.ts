@@ -14,6 +14,7 @@ import type {
   SessionCreateResponse,
   StreamEvent,
   ApprovedCallResponse,
+  CreateProviderRequest,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -72,6 +73,19 @@ export class MellApi {
 
   providers(): Promise<ProviderResponse[]> {
     return this.list<ProviderResponse>('/api/ai/providers');
+  }
+
+  createProvider(input: CreateProviderRequest): Promise<ProviderResponse> {
+    return this.post<ProviderResponse>('/api/ai/providers', input);
+  }
+
+  /** Write-only: the key is sent once and never read back. */
+  async setProviderKey(id: string, key: string): Promise<void> {
+    await this.request(`/api/ai/providers/${id}/key`, { method: 'PUT', body: { key } });
+  }
+
+  async deleteProviderKey(id: string): Promise<void> {
+    await this.request(`/api/ai/providers/${id}/key`, { method: 'DELETE' });
   }
 
   createModel(providerId: string, name: string): Promise<ModelResponse> {
@@ -188,10 +202,14 @@ export class MellApi {
 
   private async request(
     path: string,
-    opts: { method: 'GET' | 'POST' | 'DELETE'; body?: unknown; signal?: AbortSignal | undefined },
+    opts: {
+      method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+      body?: unknown;
+      signal?: AbortSignal | undefined;
+    },
   ): Promise<Response> {
     const headers: Record<string, string> = {};
-    if (opts.method === 'POST') {
+    if (opts.method === 'POST' || opts.method === 'PUT') {
       headers['content-type'] = 'application/json';
       headers['idempotency-key'] = crypto.randomUUID();
     }

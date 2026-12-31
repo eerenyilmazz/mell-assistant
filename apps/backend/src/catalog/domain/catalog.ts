@@ -16,6 +16,8 @@ export interface CatalogRepository {
   createProvider(
     input: CreateProviderRequest,
   ): Promise<{ response: ProviderResponse; config: ProviderConfig }>;
+  /** Points the provider at a secret-store entry (or none). Undefined: no such provider. */
+  setKeyRef(id: string, keyRef: string | null): Promise<ProviderConfig | undefined>;
   models(): Promise<ModelResponse[]>;
   /** Undefined when the provider does not exist. */
   createModel(input: CreateModelRequest): Promise<ModelResponse | undefined>;

@@ -158,6 +158,7 @@
       </button>
       <a class="activity-link" href="/activity">Activity log</a>
       <a class="activity-link" href="/memory">Memory Center</a>
+      <a class="activity-link" href="/settings">Model providers</a>
       <nav aria-label="Conversations">
         {#each conversations as c (c.id)}
           <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
