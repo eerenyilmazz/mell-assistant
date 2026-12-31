@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Downgrade protection and the update migration check (P3-10, part 1, ADR 0027): the backend refuses to start against a schema newer than itself or with migrations pending, and says what to do. `db/cli.js status` shows applied, pending and unknown migrations; `db/cli.js check` applies the pending ones in one transaction and rolls them back.
+
 - Desktop shell (P3-09, ADR 0030): a Tauri 2 window on the UI that the backend now serves itself (`MELL_UI_DIR`), so the session cookie and CSRF rules are unchanged. The shell starts the backend, hands its launch token to the window once (the only command the page may call), keeps Mell in the tray when the window closes, brings it forward with Ctrl+Alt+M and stops the backend on Quit. CI builds, lints and tests it. Tried under WSLg; the NVIDIA and Wayland checks (spike S6) wait for the host.
 
 - Apps and URLs pack (P3-04): the device server lists installed applications from their `.desktop` entries, opens one by name (loose, Turkish-tolerant matching; ties are listed, never guessed), optionally with a file or project folder inside the allowed folders, through `gio launch`, and opens http and https links through `xdg-open`; never through a shell. The `apps` pack ships off; `apps.launch` and `urls.open` are Launch class.
