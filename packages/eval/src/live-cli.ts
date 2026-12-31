@@ -28,15 +28,24 @@ const toolsPath = opt('tools');
 const tools =
   toolsPath === undefined ? [] : (JSON.parse(readFileSync(toolsPath, 'utf8')) as LiveTool[]);
 
+// --think on|off: reasoning models (qwen3) answer after a thinking phase unless it is off.
+const thinkOpt = opt('think');
+const think = thinkOpt === undefined ? undefined : thinkOpt === 'on';
 const cases = parseCases(loadFile(casesPath));
 const results: LiveResult[] = [];
 for (const c of cases) {
-  results.push(await runLiveCase(c, { baseUrl, model, tools }));
+  results.push(
+    await runLiveCase(c, { baseUrl, model, tools, ...(think === undefined ? {} : { think }) }),
+  );
   process.stderr.write('.');
 }
 process.stderr.write('\n');
 
-const recorded = join(dirname(casesPath), `recorded-${model.replace(/[^\w.-]/g, '_')}.jsonl`);
+const tag = `${model}${think === undefined ? '' : think ? '-think' : '-nothink'}`.replace(
+  /[^\w.-]/g,
+  '_',
+);
+const recorded = join(dirname(casesPath), `recorded-${tag}.jsonl`);
 writeFileSync(
   recorded,
   results.map((r) => JSON.stringify({ id: r.id, response: r.response })).join('\n') + '\n',
@@ -45,7 +54,7 @@ const report = run(cases, new Map(results.map((r) => [r.id, r.response])));
 const s = summarize(cases, results);
 const date = new Date().toISOString().slice(0, 10);
 const text = `${markdown(basename(dirname(casesPath)), report, { date, commit: 'see git log', responses: basename(recorded) })}
-## Live measures (${model})
+## Live measures (${tag})
 
 | Measure | Value | Target |
 | --- | --- | --- |
@@ -57,6 +66,6 @@ const text = `${markdown(basename(dirname(casesPath)), report, { date, commit: '
 const outDir = opt('out');
 if (outDir !== undefined) {
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, `${basename(dirname(casesPath))}-live-${date}.md`), text);
+  writeFileSync(join(outDir, `${basename(dirname(casesPath))}-live-${tag}-${date}.md`), text);
 }
 console.log(text);
