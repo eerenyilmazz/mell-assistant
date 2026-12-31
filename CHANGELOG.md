@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- First interim host run under WSL 2 (`docs/benchmarks/host-check-wsl-2026-12-31.md`): setup, migrations, models on the GPU, loopback-only ports, backup, `restic check` and the restore test in container mode pass; findings on Docker Desktop and systemd are in `wsl-interim.md`. `check.sh` no longer prints the GPU's hardware UUID.
+
 - Interim host under WSL 2 until the Kubuntu SSD exists (`docs/operations/wsl-interim.md`): what WSL can and cannot show for the phase 2 gate. `setup.sh` detects WSL and Docker Desktop, installs no Docker packages there, uses Docker Desktop's GPU support, and never runs a Windows `pnpm` from `/mnt`.
 
 - `eval/persona/`: 60 synthetic prompts (identity, register, boundaries, pressure, memory-based persona changes, mixed language) with a rubric whose hard failures include claiming to be human, skipping approvals and taking a new name. The live runner takes `--system-file` (`eval/persona/system.txt`, kept identical to the rendered default persona by a test); the judge grades multi-turn cases on the whole conversation.

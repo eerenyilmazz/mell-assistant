@@ -42,7 +42,7 @@ ollama_models() {
   for m in $MODELS; do grep -qx "$m\(:latest\)\?" <<<"$have" || missing+=" $m"; done
   [ -z "$missing" ] && echo "models: $MODELS" || { echo "missing:$missing"; return 1; }
 }
-ollama_gpu() { docker exec mell-ollama nvidia-smi -L; }
+ollama_gpu() { docker exec mell-ollama nvidia-smi --query-gpu=name --format=csv,noheader; }
 db_schema() {
   docker exec mell-postgres psql -U mell -d mell -tAc 'SELECT max(version) FROM schema_migrations'
 }
