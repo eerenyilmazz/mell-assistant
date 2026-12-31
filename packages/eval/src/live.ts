@@ -90,6 +90,8 @@ export async function runLiveCase(c: EvalCase, o: LiveOptions): Promise<LiveResu
       model: o.model,
       stream: true,
       ...(o.think === undefined ? {} : { think: o.think }),
+      // A cap keeps a model that does not stop from holding the run; long answers fail conciseness anyway.
+      options: { num_predict: 1024 },
       messages: c.input.messages,
       tools: o.tools.map((t) => ({
         type: 'function',

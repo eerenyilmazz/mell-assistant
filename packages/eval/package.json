@@ -5,14 +5,16 @@
   "bin": {
     "mell-eval": "./dist/cli.js",
     "mell-eval-live": "./dist/live-cli.js",
-    "mell-eval-retrieval": "./dist/retrieval-cli.js"
+    "mell-eval-retrieval": "./dist/retrieval-cli.js",
+    "mell-eval-judge": "./dist/judge-cli.js"
   },
   "scripts": {
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
     "test": "pnpm run build && node --test \"dist/**/*.test.js\"",
     "eval": "pnpm run build && node dist/cli.js",
     "eval:live": "pnpm run build && node dist/live-cli.js",
-    "eval:retrieval": "pnpm run build && node dist/retrieval-cli.js"
+    "eval:retrieval": "pnpm run build && node dist/retrieval-cli.js",
+    "eval:judge": "pnpm run build && node dist/judge-cli.js"
   },
   "dependencies": {
     "zod": "4.6.7",
