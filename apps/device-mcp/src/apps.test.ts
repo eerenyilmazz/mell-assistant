@@ -5,7 +5,14 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { type App, type Launcher, checkUrl, parseDesktopEntry, resolveApp } from './apps.js';
+import {
+  type App,
+  type Launcher,
+  checkUrl,
+  parseDesktopEntry,
+  editDistance,
+  resolveApp,
+} from './apps.js';
 import { buildServer } from './server.js';
 
 const entry = (fields: Record<string, string>) =>
@@ -64,6 +71,39 @@ test('app names resolve loosely; ties are not guessed', () => {
   assert.equal(name('Visual Studio Code'), 'code.desktop');
   assert.equal(name('editor'), 'ambiguous');
   assert.equal(name('spotify'), 'none');
+});
+
+test('S10: misspelled and inflected names still resolve; unrelated words do not', () => {
+  const apps = [
+    app('jetbrains-idea.desktop', 'IntelliJ IDEA Ultimate', ['intellij', 'java']),
+    app('firefox.desktop', 'Firefox', ['browser', 'web']),
+    app('code.desktop', 'Visual Studio Code', ['vscode', 'editor']),
+    app('org.kde.kate.desktop', 'Kate', ['editor']),
+  ];
+  const name = (q: string) => {
+    const r = resolveApp(apps, q);
+    return r.kind === 'found' ? r.app.id : r.kind;
+  };
+  assert.equal(name("Firefox'ta"), 'firefox.desktop');
+  assert.equal(name("Firefox'da"), 'firefox.desktop', 'the S10 spelling');
+  assert.equal(name('firefoks'), 'firefox.desktop');
+  assert.equal(name('intelij'), 'jetbrains-idea.desktop');
+  assert.equal(name("IntelliJ'de"), 'jetbrains-idea.desktop');
+  assert.equal(name('vscod'), 'code.desktop');
+  assert.equal(
+    name('Videos de Kodaj'),
+    'none',
+    'a real recognition miss is not forced onto an app',
+  );
+  assert.equal(name('kte'), 'none', 'three letters are too short to correct');
+  assert.equal(name('spotfy'), 'none');
+});
+
+test('edit distance counts a swap as one step', () => {
+  assert.equal(editDistance('firefox', 'firefox'), 0);
+  assert.equal(editDistance('firefxo', 'firefox'), 1);
+  assert.equal(editDistance('intelij', 'intellij'), 1);
+  assert.equal(editDistance('kate', 'code'), 3);
 });
 
 test('only plain http and https links open', () => {
