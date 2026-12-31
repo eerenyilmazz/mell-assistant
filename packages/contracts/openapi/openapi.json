@@ -2080,6 +2080,9 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "hasKey": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2089,7 +2092,8 @@
           "costTier",
           "dataTier",
           "termsCheckedAt",
-          "enabled"
+          "enabled",
+          "hasKey"
         ],
         "additionalProperties": false
       },

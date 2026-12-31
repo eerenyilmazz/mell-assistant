@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Cloud model providers (PLAN 7.6, Phase 1 scope): an Anthropic adapter on the official `@anthropic-ai/sdk` (streaming, tool use, thinking blocks handed back unchanged in a tool loop, refusals shown), and one OpenAI-compatible adapter that serves OpenAI, Google's OpenAI-compatible endpoint and any compatible server. Tool names go on the wire as `filesystem__list`. Provider keys are write-only (`PUT`/`DELETE /api/ai/providers/{id}/key`), live in the secret store, and are never returned; a provider shows only `hasKey`. A new Model providers screen adds providers (strictest data tier by default), keys and models.
+
 - `eval/chat-tr/` grown to 150 prompts (daily tasks, technical, code, knowledge, formal and informal register, code-switching, no diacritics) with a written rubric (`rubric.md`) and a judge runner `mell-eval-judge` for any OpenAI-compatible provider other than the local one (key from `MELL_JUDGE_API_KEY` only). The live runner caps answers at 1024 tokens and records a failed case instead of stopping.
 
 - `eval/tools/` grown to 200 cases and `eval/retrieval/` to 300 queries over 150 facts. On the development PC: S1 199/200 (tool choice 0.995, valid calls 1.000, TTFT P50 352 ms); S4 `bge-m3` recall@5 0.957, hybrid with full-text × 0.25 0.957.

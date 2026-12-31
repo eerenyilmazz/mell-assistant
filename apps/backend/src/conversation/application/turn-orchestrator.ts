@@ -243,13 +243,17 @@ export class TurnOrchestrator {
           messages,
           ...(offered.length ? { tools: offered } : {}),
         };
+        let providerContent: unknown;
         for await (const chunk of this.gateway.chat(conversation.providerId, next, turnSignal)) {
           if (chunk.type === 'delta') {
             firstTokenAt ??= Date.now();
             text += chunk.text;
             yield { type: 'delta', turnId, text: chunk.text };
           } else if (chunk.type === 'tool_call') {
-            calls.push(chunk.call);
+            // Every call gets an id: its result is sent back with it.
+            calls.push({ ...chunk.call, id: chunk.call.id ?? `call_${randomUUID()}` });
+          } else if (chunk.type === 'assistant_content') {
+            providerContent = chunk.content;
           } else {
             usage.inputTokens += chunk.inputTokens;
             usage.outputTokens += chunk.outputTokens;
@@ -267,6 +271,7 @@ export class TurnOrchestrator {
           role: 'assistant',
           content: '',
           toolCalls: calls,
+          ...(providerContent === undefined ? {} : { providerContent }),
           source: { kind: 'tool', tainted: turnTainted, sensitive: false },
         });
         let waiting = false;
@@ -289,6 +294,7 @@ export class TurnOrchestrator {
               messages.push({
                 role: 'tool',
                 toolName: call.name,
+                ...(call.id === undefined ? {} : { toolCallId: call.id }),
                 content: outcome.content,
                 source: { kind: 'tool', tainted: outcome.tainted, sensitive: false },
               });
@@ -317,6 +323,7 @@ export class TurnOrchestrator {
               messages.push({
                 role: 'tool',
                 toolName: call.name,
+                ...(call.id === undefined ? {} : { toolCallId: call.id }),
                 content:
                   outcome.kind === 'blocked'
                     ? `Blocked by policy: ${outcome.reason}. Tell the user why; do not retry.`

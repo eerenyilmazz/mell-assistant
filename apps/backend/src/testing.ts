@@ -55,6 +55,8 @@ export const idleDeps: AppDeps = {
     profiles: unavailable,
     providers: unavailable,
     createProvider: unavailable,
+    setProviderKey: unavailable,
+    deleteProviderKey: unavailable,
     models: unavailable,
     createModel: unavailable,
     usage: unavailable,
@@ -73,7 +75,7 @@ export async function startTestApp(
   const launchToken = app.get(LaunchTokenStore).issue();
 
   const request = (
-    method: 'GET' | 'POST' | 'DELETE',
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE',
     url: string,
     opts: { headers?: Headers; payload?: unknown } = {},
   ): Promise<LightMyRequestResponse> =>

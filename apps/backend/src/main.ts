@@ -2,7 +2,9 @@ import 'reflect-metadata';
 import pg from 'pg';
 import { ModelGateway } from './ai/application/model-gateway.js';
 import { loadProviders } from './ai/infrastructure/pg-provider-loader.js';
+import { anthropicAdapter } from './ai/infrastructure/anthropic.adapter.js';
 import { ollamaAdapter } from './ai/infrastructure/ollama.adapter.js';
+import { openaiCompatibleAdapter } from './ai/infrastructure/openai-compatible.adapter.js';
 import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { MemoryService } from './memory/application/memory.service.js';
@@ -38,9 +40,18 @@ const repo = new PgTurnRepository(pool);
 const interrupted = await repo.markInterrupted();
 if (interrupted > 0) logger.warn({ interrupted }, 'turns left running by a crash were interrupted');
 
-const gateway = new ModelGateway({ ollama: ollamaAdapter });
+const secretStore = new SecretToolStore();
+const openaiCompatible = openaiCompatibleAdapter(secretStore);
+// Every adapter kind of PLAN 7.6; a provider is configuration (a row in ai_providers), not code.
+const gateway = new ModelGateway({
+  ollama: ollamaAdapter,
+  anthropic: anthropicAdapter(secretStore),
+  openai: openaiCompatible,
+  google: openaiCompatible,
+  'openai-compatible': openaiCompatible,
+});
 // Degraded mode (docs/operations/secrets.md 1): without the secret store only local models run.
-const secretsMode = await checkSecretStore(new SecretToolStore());
+const secretsMode = await checkSecretStore(secretStore);
 if (secretsMode === 'degraded') {
   logger.warn({ errorCode: 'SECRETS_DEGRADED' }, 'secret store unavailable: local models only');
 }
@@ -92,9 +103,14 @@ const app = await createApp(config, logger, {
   approvals: new ApprovalService(approvalRepo, activity),
   activity,
   memory,
-  catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
-    gateway.register(p);
-  }),
+  catalog: new CatalogService(
+    new PgCatalogRepository(pool),
+    (p) => {
+      // A cloud provider runs only while the secret store works (degraded mode: local only).
+      if (secretsMode === 'normal' || p.dataTier === 'local') gateway.register(p);
+    },
+    secretsMode === 'normal' ? secretStore : undefined,
+  ),
   secretsMode,
   checks: [{ name: 'database', run: () => pool.query('SELECT 1').then(() => undefined) }],
 });
