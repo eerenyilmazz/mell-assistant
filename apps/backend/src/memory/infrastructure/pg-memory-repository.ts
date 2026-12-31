@@ -201,12 +201,18 @@ export class PgMemoryRepository implements MemoryRepository {
     query: string,
     limit: number,
   ): Promise<MemoryEntryResponse[]> {
+    // Any stemmed term may match (a question shares only some words with the fact); entries that
+    // match more terms rank first. The lexemes are already stemmed, so 'simple' only joins them.
     const { rows } = await this.pool.query<EntryRow>(
-      `SELECT ${ENTRY_COLUMNS} FROM memory_entries
+      `WITH q AS (
+         SELECT to_tsquery('simple', coalesce(string_agg(quote_literal(l), ' | '), '')) AS tsq
+           FROM unnest(tsvector_to_array(to_tsvector('turkish', $3))) AS l
+       )
+       SELECT ${ENTRY_COLUMNS} FROM memory_entries, q
         WHERE profile_id = $1 AND is_confirmed AND ${CURRENT}
           AND ($2::uuid IS NULL OR scope_id = $2 OR scope_id IS NULL)
-          AND content_tsv @@ websearch_to_tsquery('turkish', $3)
-        ORDER BY ts_rank_cd(content_tsv, websearch_to_tsquery('turkish', $3)) DESC, id DESC
+          AND content_tsv @@ q.tsq
+        ORDER BY ts_rank_cd(content_tsv, q.tsq) DESC, id DESC
         LIMIT $4`,
       [profileId, scopeId ?? null, query, limit],
     );

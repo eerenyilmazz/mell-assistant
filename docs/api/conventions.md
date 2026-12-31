@@ -107,6 +107,9 @@ One body for every error, in the style of RFC 9457 problem details:
 | --- | --- | --- |
 | `turn.started` | After intake | `turnId`, `profileId`, `model` |
 | `context.ready` | After context build | `memoryIds[]`, `tainted` |
+| `memory.saved` | The user said "remember" (PLAN 10.3) | `entryId`, `content`, `confirmed` (false for a candidate from a tainted turn) |
+| `memory.refused` | A "remember" that cannot be stored, such as a persona instruction | `reason` |
+| `memory.forget_proposed` | The user said "forget"; nothing is deleted until each entry is confirmed | `entries[]` (`id`, `content`) |
 | `message.delta` | Each batch of tokens | `text` |
 | `plan.proposed` | Phase 4: task plan ready | `planId`, `steps[]`, `planHash` |
 | `tool.proposed` | Model or plan proposes a call | `callId`, `tool`, `actionClass`, `args` (with provenance) |

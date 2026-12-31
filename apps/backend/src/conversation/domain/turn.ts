@@ -3,6 +3,9 @@ export type TurnStatus = 'in_progress' | 'completed' | 'cancelled' | 'failed' | 
 export interface ConversationContext {
   readonly conversationId: string;
   readonly profile: string;
+  readonly profileId: string;
+  /** Memory scope of the conversation; null reads and writes global memory. */
+  readonly scopeId: string | null;
   readonly providerId: string;
   readonly modelId: string;
   readonly modelName: string;
@@ -40,7 +43,7 @@ export interface OpenTurnArgs {
 }
 
 export type OpenTurnResult =
-  | { readonly kind: 'opened'; readonly turnId: string }
+  | { readonly kind: 'opened'; readonly turnId: string; readonly messageId: string }
   | { readonly kind: 'existing'; readonly turn: ExistingTurn };
 
 /** Persistence port of the turn pipeline; the PostgreSQL adapter lives in `infrastructure`. */
@@ -60,4 +63,28 @@ export interface TurnRepository {
   finish(turnId: string, status: 'cancelled' | 'failed'): Promise<void>;
   /** At startup: turns left `in_progress` by a crash become `interrupted`. */
   markInterrupted(): Promise<number>;
+}
+
+export interface RecalledFact {
+  readonly id: string;
+  readonly content: string;
+  readonly sensitive: boolean;
+}
+
+/** What the turn pipeline needs from the memory module (PLAN 10.3, 10.4). */
+export interface TurnMemoryPort {
+  /** Current, confirmed facts for the context, within the memory token budget. */
+  recall(
+    profileId: string,
+    scopeId: string | null,
+    query: string,
+  ): Promise<readonly RecalledFact[]>;
+  /** An explicit "remember" from the user; a tainted turn stores only a candidate (SEC-02). */
+  remember(args: {
+    readonly profileId: string;
+    readonly scopeId: string | null;
+    readonly content: string;
+    readonly tainted: boolean;
+    readonly messageId: string;
+  }): Promise<{ readonly id: string; readonly confirmed: boolean }>;
 }

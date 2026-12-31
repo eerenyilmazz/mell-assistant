@@ -27,13 +27,15 @@ export class PgTurnRepository implements TurnRepository {
   async loadConversation(conversationId: string): Promise<ConversationContext | undefined> {
     const { rows } = await this.pool.query<{
       profile: string;
+      profile_id: string;
+      scope_id: string | null;
       provider_id: string;
       model_id: string;
       model_name: string;
       persona_id: string;
       settings: unknown;
     }>(
-      `SELECT p.name AS profile, m.provider_id, m.id AS model_id, m.name AS model_name,
+      `SELECT p.name AS profile, c.profile_id, c.scope_id, m.provider_id, m.id AS model_id, m.name AS model_name,
               pe.id AS persona_id, pe.settings
          FROM conversations c
          JOIN profiles p ON p.id = c.profile_id
@@ -47,6 +49,8 @@ export class PgTurnRepository implements TurnRepository {
     return {
       conversationId,
       profile: r.profile,
+      profileId: r.profile_id,
+      scopeId: r.scope_id,
       providerId: r.provider_id,
       modelId: r.model_id,
       modelName: r.model_name,
@@ -66,8 +70,8 @@ export class PgTurnRepository implements TurnRepository {
       );
       const turnId = inserted.rows[0]?.id;
       if (turnId !== undefined) {
-        await client.query(
-          "INSERT INTO messages (turn_id, role, content) VALUES ($1, 'user', $2)",
+        const message = await client.query<{ id: string }>(
+          "INSERT INTO messages (turn_id, role, content) VALUES ($1, 'user', $2) RETURNING id",
           [turnId, args.userText],
         );
         // The first message names an untitled conversation, so the list is readable.
@@ -79,7 +83,9 @@ export class PgTurnRepository implements TurnRepository {
           [args.conversationId, args.userText],
         );
         await client.query('COMMIT');
-        return { kind: 'opened', turnId };
+        const messageId = message.rows[0]?.id;
+        if (messageId === undefined) throw new Error('message insert returned no id');
+        return { kind: 'opened', turnId, messageId };
       }
       await client.query('ROLLBACK');
     } catch (error) {

@@ -14,6 +14,14 @@ export interface Exchange {
   usage?: { inputTokens: number; outputTokens: number };
   durationMs?: number;
   ttftMs?: number;
+  /** Memory entries the backend put into this turn's context (PLAN 16.2 "In context"). */
+  memoryIds?: string[];
+  /** Receipt of an explicit "remember"; `undone` after the user pressed Undo. */
+  saved?: { entryId: string; content: string; confirmed: boolean; undone: boolean };
+  memoryRefused?: string;
+  memoryError?: string;
+  /** Entries matching a "forget" request; each is deleted only when the user confirms it. */
+  forget?: { id: string; content: string; deleted: boolean }[];
 }
 
 /** Once per animation frame; the timer covers hidden tabs, where frames are paused. */
@@ -35,6 +43,12 @@ function explain(problem: { code: string; title: string; detail?: string | undef
   }
   return problem.detail ?? problem.title;
 }
+
+const pick = (d: { entryId: string; content: string; confirmed: boolean }) => ({
+  entryId: d.entryId,
+  content: d.content,
+  confirmed: d.confirmed,
+});
 
 /** State of the open conversation. Tokens are applied once per animation frame (PLAN 16.0 rule 2). */
 export class ChatState {
@@ -105,6 +119,22 @@ export class ChatState {
             ex.turnId = event.data.turnId;
             ex.model = event.data.model;
             break;
+          case 'context.ready':
+            ex.memoryIds = event.data.memoryIds;
+            break;
+          case 'memory.saved':
+            ex.saved = { ...pick(event.data), undone: false };
+            break;
+          case 'memory.refused':
+            ex.memoryRefused = event.data.reason;
+            break;
+          case 'memory.forget_proposed':
+            ex.forget = event.data.entries.map((e) => ({
+              id: e.id,
+              content: e.content,
+              deleted: false,
+            }));
+            break;
           case 'message.delta':
             ex.ttftMs ??= Math.round(performance.now() - startedAt);
             pending += event.data.text;
@@ -146,6 +176,30 @@ export class ChatState {
     } finally {
       this.busy = false;
       this.controller = undefined;
+    }
+  }
+
+  /** Undo of the "saved to memory" receipt: a hard delete, like forgetting it. */
+  async undoSaved(ex: Exchange): Promise<void> {
+    if (ex.saved === undefined || ex.saved.undone) return;
+    if (await this.remove(ex, ex.saved.entryId)) ex.saved.undone = true;
+  }
+
+  /** The user confirmed one entry of a "forget" proposal. */
+  async forgetEntry(ex: Exchange, id: string): Promise<void> {
+    const entry = ex.forget?.find((e) => e.id === id);
+    if (entry === undefined || entry.deleted) return;
+    if (await this.remove(ex, id)) entry.deleted = true;
+  }
+
+  private async remove(ex: Exchange, id: string): Promise<boolean> {
+    try {
+      await this.api.deleteMemory(id);
+      delete ex.memoryError;
+      return true;
+    } catch {
+      ex.memoryError = 'Could not change memory. Try again, or use the Memory Center.';
+      return false;
     }
   }
 

@@ -6,6 +6,7 @@ import { ollamaAdapter } from './ai/infrastructure/ollama.adapter.js';
 import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { MemoryService } from './memory/application/memory.service.js';
+import { turnMemory } from './memory/application/turn-memory.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { ToolCatalog } from './tools/application/tool-catalog.js';
 import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
@@ -64,13 +65,14 @@ const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
 });
 await tools.sync();
 
+const memory = new MemoryService(new PgMemoryRepository(pool), undefined, activity);
 const app = await createApp(config, logger, {
-  runner: new TurnOrchestrator(repo, gateway, logger),
+  runner: new TurnOrchestrator(repo, gateway, logger, {}, turnMemory(memory)),
   conversations: new ConversationService(new PgConversationRepository(pool)),
   tools,
   approvals: new ApprovalService(approvalRepo, activity),
   activity,
-  memory: new MemoryService(new PgMemoryRepository(pool), undefined, activity),
+  memory,
   catalog: new CatalogService(new PgCatalogRepository(pool), (p) => {
     gateway.register(p);
   }),
