@@ -58,7 +58,8 @@ export interface CatalogOptions {
   readonly resolveScope?: ScopeResolver;
   /** The policies in force; a function so pack changes apply to the next call (PLAN 6.3). */
   readonly policies?:
-    Readonly<Record<string, ToolPolicy>> | (() => Readonly<Record<string, ToolPolicy>>);
+    | Readonly<Record<string, ToolPolicy>>
+    | ((profileId?: string) => Readonly<Record<string, ToolPolicy>>);
   readonly onMismatch?: (approvalId: string, fields: readonly (keyof Binding)[]) => void;
   readonly activity?: ActivityLog;
 }
@@ -103,20 +104,20 @@ export class ToolCatalog implements ToolsApi {
     this.deviceId = deviceId;
   }
 
-  private policies(): Readonly<Record<string, ToolPolicy>> {
+  private policies(profileId?: string): Readonly<Record<string, ToolPolicy>> {
     const p = this.opts.policies ?? TOOL_POLICIES;
-    return typeof p === 'function' ? p() : p;
+    return typeof p === 'function' ? p(profileId) : p;
   }
 
   /** Definitions the model may see: active, exactly as approved (PLAN 9.6), and with a policy. */
-  async activeDefinitions(): Promise<ToolDefinition[]> {
+  async activeDefinitions(profileId?: string): Promise<ToolDefinition[]> {
     if (this.deviceId === undefined) return [];
     const active = (await this.repo.stored(this.deviceId)).filter(
       (t) =>
         t.status === 'active' &&
         t.definitionHash === this.offered.get(t.name) &&
         // A tool of a disabled pack has no policy and is not offered.
-        this.policies()[t.name] !== undefined,
+        this.policies(profileId)[t.name] !== undefined,
     );
     return active.flatMap((t) => {
       const def = this.definitions.get(t.name);
@@ -177,7 +178,7 @@ export class ToolCatalog implements ToolsApi {
       throw new ApiError(403, 'POLICY_DENIED', `Tool ${name} is not approved.`);
     }
 
-    const policies = this.policies();
+    const policies = this.policies(turn.profileId);
     const actionClass = policies[name]?.actionClass ?? 'Destructive';
     const log = (decisionKind: string, outcome: string) =>
       this.opts.activity?.record('tool.call', {
@@ -218,6 +219,7 @@ export class ToolCatalog implements ToolsApi {
             resolvedScope: scope,
             reason,
             tainted: turn.tainted,
+            ...(turn.profileId === undefined ? {} : { profileId: turn.profileId }),
             binding,
             expiresAt: new Date(Date.now() + APPROVAL_TTL_MS),
           })
@@ -287,7 +289,12 @@ export class ToolCatalog implements ToolsApi {
         'The approval is not approved or no longer usable.',
       );
     }
-    const turn: TurnState = { tainted: approved.tainted, preApproved: new Set() };
+    // The policies of the profile the call was asked in (ADR 0019).
+    const turn: TurnState = {
+      tainted: approved.tainted,
+      preApproved: new Set(),
+      ...(approved.profileId === null ? {} : { profileId: approved.profileId }),
+    };
     const outcome = await this.call(approved.toolName, approved.args, signal, turn, approvalId);
     if (outcome.kind === 'approval_required') {
       return {

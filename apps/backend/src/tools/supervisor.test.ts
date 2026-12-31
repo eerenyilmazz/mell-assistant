@@ -103,6 +103,7 @@ test(
         { name: 'system.status', args: {} },
         signal,
         false,
+        '00000000-0000-7000-8000-000000000000',
       );
       assert.deepEqual(outcome, {
         kind: 'error',

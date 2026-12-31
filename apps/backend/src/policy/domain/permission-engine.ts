@@ -34,6 +34,8 @@ export interface TurnState {
   tainted: boolean;
   /** Tools the user pre-approved for this profile (e.g. a capability pack). */
   readonly preApproved: ReadonlySet<string>;
+  /** The turn's profile (ADR 0019): its packs decide which tools exist for this turn. */
+  readonly profileId?: string;
 }
 
 export type Decision =

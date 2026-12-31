@@ -118,8 +118,14 @@ export type ToolCallOutcome =
 
 /** What the turn pipeline needs from the tools module; every call passes the tool gate. */
 export interface TurnToolsPort {
-  offered(): Promise<readonly ToolSpec[]>;
-  call(call: ToolCallRequest, signal: AbortSignal, tainted: boolean): Promise<ToolCallOutcome>;
+  /** The tools of this profile's enabled packs plus the core tools (ADR 0019). */
+  offered(profileId: string): Promise<readonly ToolSpec[]>;
+  call(
+    call: ToolCallRequest,
+    signal: AbortSignal,
+    tainted: boolean,
+    profileId: string,
+  ): Promise<ToolCallOutcome>;
   /** Runs an approved call once (PLAN 9.4); a changed target asks for a new approval. */
   runApproved(
     approvalId: string,

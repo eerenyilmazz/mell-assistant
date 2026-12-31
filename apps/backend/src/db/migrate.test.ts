@@ -13,6 +13,7 @@ const TABLES = [
   'users',
   'profiles',
   'personas',
+  'profile_capabilities',
   'ai_providers',
   'ai_models',
   'conversations',
@@ -69,10 +70,12 @@ test(
         '0007_memory_embeddings',
         '0008_spend_cap',
         '0009_capabilities',
+        '0010_profile_capabilities',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0010_profile_capabilities');
       assert.equal(await migrateDown(client, dir), '0009_capabilities');
       assert.equal(await migrateDown(client, dir), '0008_spend_cap');
       assert.equal(await migrateDown(client, dir), '0007_memory_embeddings');
@@ -95,6 +98,7 @@ test(
         '0007_memory_embeddings',
         '0008_spend_cap',
         '0009_capabilities',
+        '0010_profile_capabilities',
       ]);
     });
   },
