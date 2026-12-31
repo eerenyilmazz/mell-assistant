@@ -103,7 +103,12 @@ fn main() {
 
     app.run(|app, event| {
         if let RunEvent::Exit = event {
-            let child = app.state::<Backend>().0.lock().ok().and_then(|mut c| c.take());
+            let child = app
+                .state::<Backend>()
+                .0
+                .lock()
+                .ok()
+                .and_then(|mut c| c.take());
             if let Some(mut child) = child {
                 let _ = child.kill();
                 let _ = child.wait();

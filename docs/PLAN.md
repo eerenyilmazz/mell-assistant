@@ -1943,6 +1943,8 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0026](adr/0026-secrets-management.md) | Secrets management and rotation |
 | [0027](adr/0027-releases-and-updates.md) | Releases, signed updates and upgrades |
 | [0028](adr/0028-persona-engine.md) | Persona engine separate from memory |
+| [0029](adr/0029-development-before-the-host.md) | Development continues before the host exists |
+| [0030](adr/0030-desktop-shell-loads-the-backend-origin.md) | The desktop window loads the UI from the backend's origin |
 
 ## Appendix A. References
 

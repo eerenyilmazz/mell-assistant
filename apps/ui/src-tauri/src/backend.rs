@@ -14,7 +14,9 @@ pub fn parse_token(line: &str) -> Option<String> {
     let token = rest.split_once("): ")?.1.trim();
     let ok = token.len() >= 32
         && token.len() <= 128
-        && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+        && token
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
     ok.then(|| token.to_string())
 }
 
@@ -82,7 +84,10 @@ mod tests {
         assert_eq!(parse_token(&format!("{line}\r")), Some(t.clone()));
         assert_eq!(parse_token("backend listening"), None);
         assert_eq!(parse_token("Launch token (x): short"), None);
-        assert_eq!(parse_token(&format!("Launch token (x): {t};rm -rf /")), None);
+        assert_eq!(
+            parse_token(&format!("Launch token (x): {t};rm -rf /")),
+            None
+        );
         assert_eq!(parse_token(&format!("log: Launch token (x): {t}")), None);
     }
 }
