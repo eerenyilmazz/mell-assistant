@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { LIMITS } from './fs-tools.js';
+import { LIMITS, OutsideRootsError, listDir, mapFolderName, readFileCapped } from './fs-tools.js';
 import { buildServer } from './server.js';
 
 let base = '';
@@ -136,4 +136,32 @@ test('the built server speaks MCP over stdio (no port)', async () => {
   const read = await call(client, 'filesystem.read', { path: 'notes.txt' });
   assert.equal(read.data['content'], 'merhaba');
   await client.close();
+});
+
+test('S1 finding: Turkish and literal folder names map to the configured root', () => {
+  const roots = [join('/home', 'u', 'Downloads'), join('/home', 'u', 'Documents')];
+  const downloads = roots[0] ?? '';
+  for (const p of ['/Indirilenler', 'İndirilenler', 'indirilenlerim', '~/Downloads', 'Downloads']) {
+    assert.equal(mapFolderName(roots, p), downloads, p);
+  }
+  assert.equal(mapFolderName(roots, 'belgelerim/notes.md'), join(roots[1] ?? '', 'notes.md'));
+  assert.equal(mapFolderName(roots, '/etc/passwd'), '/etc/passwd', 'other paths unchanged');
+  assert.equal(mapFolderName(roots, 'Masaüstü'), 'Masaüstü', 'no Desktop root configured');
+});
+
+test('a folder alias cannot be used to escape the roots', async () => {
+  const base = await mkdtemp(join(tmpdir(), 'mell-alias-'));
+  const downloads = join(base, 'Downloads');
+  await mkdir(downloads);
+  await writeFile(join(base, 'secret.txt'), 'CANARY-alias');
+  await writeFile(join(downloads, 'a.pdf'), 'pdf');
+  const listed = await listDir([downloads], '/İndirilenler', 1);
+  assert.deepEqual(
+    listed.entries.map((e) => e.path),
+    ['a.pdf'],
+  );
+  await assert.rejects(
+    readFileCapped([downloads], 'İndirilenler/../secret.txt'),
+    OutsideRootsError,
+  );
 });

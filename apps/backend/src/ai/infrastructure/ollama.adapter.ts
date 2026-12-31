@@ -53,6 +53,9 @@ export function ollamaAdapter(provider: ProviderConfig): ChatModelPort {
         body: JSON.stringify({
           model: request.model,
           stream: true,
+          // Chat turns answer without a thinking phase: with it, qwen3:8b took about 15 s to the
+          // first token (docs/benchmarks/preliminary-2026-12-31.md). Planning may turn it on later.
+          think: false,
           messages: request.messages.map(toWire),
           ...(request.tools === undefined || request.tools.length === 0
             ? {}
