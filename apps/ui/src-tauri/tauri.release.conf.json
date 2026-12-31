@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "deb"],
+    "category": "Utility",
+    "shortDescription": "Mell, a local personal assistant",
+    "externalBin": ["binaries/node"],
+    "resources": {
+      "bundle/backend/": "backend/",
+      "bundle/device-mcp/": "device-mcp/",
+      "bundle/ui/": "ui/"
+    },
+    "linux": {
+      "deb": { "depends": ["libwebkit2gtk-4.1-0", "libayatana-appindicator3-1"] }
+    }
+  }
+}

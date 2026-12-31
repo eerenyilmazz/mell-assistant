@@ -1,0 +1,100 @@
+name: release
+
+# ADR 0027: releases are built in CI from a tag on main, from the lockfile. A manual run builds
+# the same files as a trial and keeps them as a workflow artifact; only a tag publishes, and
+# only as a draft release. ADR 0029: no version is tagged before the host gate passes.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  # Pull requests that change packaging get the same trial build.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/package-desktop.sh
+      - apps/ui/src-tauri/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      # Actions are pinned by commit SHA (PLAN.md Section 6.8); the tag is noted for updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tags come from main only
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          git fetch --no-tags --depth=200 origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Build the packages
+        run: scripts/package-desktop.sh
+
+      - name: Checksums
+        run: |
+          mkdir release
+          cp apps/ui/src-tauri/target/release/bundle/appimage/*.AppImage release/
+          cp apps/ui/src-tauri/target/release/bundle/deb/*.deb release/
+          (cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: apps/ui/src-tauri/bundle
+          format: cyclonedx-json
+          output-file: release/mell.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attestation
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mell-release
+          path: release/
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mell-release
+          path: release
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Mell $TAG" --generate-notes

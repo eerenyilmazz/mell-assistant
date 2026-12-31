@@ -4,6 +4,7 @@
 
 mod backend;
 
+use std::path::Path;
 use std::process::Child;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -56,7 +57,12 @@ fn main() {
         .manage(Backend(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![take_launch_token])
         .setup(move |app| {
-            if let Some((mut child, rx)) = backend::start() {
+            let resources = app.path().resource_dir().ok();
+            let exe_dir = std::env::current_exe()
+                .ok()
+                .and_then(|p| p.parent().map(Path::to_path_buf));
+            let plan = backend::plan(resources.as_deref(), exe_dir.as_deref());
+            if let Some((mut child, rx)) = backend::start(plan) {
                 let token = backend::wait(&rx, &mut child, Duration::from_secs(30));
                 *app.state::<Launch>().0.lock().expect("token lock") = token;
                 *app.state::<Backend>().0.lock().expect("backend lock") = Some(child);

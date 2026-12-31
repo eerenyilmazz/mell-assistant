@@ -29,6 +29,16 @@ Every release must have:
 - an evaluation result for any model, Ollama or provider change
 - a rollback note
 
+How it is built (`.github/workflows/release.yml`):
+
+- `scripts/package-desktop.sh` builds the backend, the device server and the UI, copies their production dependencies as plain folders, adds Node (pinned version, checked against nodejs.org's `SHA256SUMS`) and makes the AppImage and the `.deb` with `tauri build`.
+- The packaged app starts its own backend and reads `MELL_*` settings from `~/.config/mell/mell.env`; variables already set win. Other keys in the file are ignored.
+- A manual run, or a pull request that changes packaging, builds everything as a trial and keeps it for 14 days as a workflow artifact. Nothing is published.
+- A tag `v*` that is on `main` adds the attestation and publishes a **draft** release with the packages, `SHA256SUMS` and the CycloneDX SBOM. ADR 0029: no tag before the host gate.
+- The updater signature is added with in-app updates (P3-10, part 3).
+
+A local trial build under WSL or on the host: `MELL_NODE_BINARY="$(command -v node)" scripts/package-desktop.sh`.
+
 ## 3. Updating the host
 
 ```mermaid
