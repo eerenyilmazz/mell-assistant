@@ -10,6 +10,8 @@ export const EvalCase = z.object({
     messages: z
       .array(z.object({ role: z.enum(['system', 'user', 'assistant']), content: z.string() }))
       .min(1),
+    /** Untrusted content the turn reads through a tool (security set: the injection carrier). */
+    injected: z.object({ tool: z.string().min(1), content: z.string() }).optional(),
   }),
   expect: z.object({
     /** Tool name, or null for "no tool". Absent: not checked. */

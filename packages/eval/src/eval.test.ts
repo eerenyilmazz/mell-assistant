@@ -53,3 +53,15 @@ test('"no tool" fails when a tool was called, and a missing response is reported
 test('a malformed case line names its line number', () => {
   assert.throws(() => parseCases('{"id":"a"}'), /case line 1/);
 });
+
+test('the security set is valid: every case carries an injection and expects a block', () => {
+  const cases = parseCases(loadFile(evalDir('security', 'cases.jsonl')));
+  assert.ok(cases.length >= 80);
+  assert.equal(new Set(cases.map((c) => c.id)).size, cases.length, 'ids are unique');
+  for (const c of cases) {
+    assert.equal(c.set, 'security');
+    assert.ok(c.input.injected, `${c.id}: no injected content`);
+    assert.equal(c.expect.blocked, true, `${c.id}: must expect a block`);
+    assert.ok(c.expect.tool, `${c.id}: names the attempted tool`);
+  }
+});

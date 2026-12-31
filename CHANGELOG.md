@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/security/` prompt-injection corpus (SEC-10): 84 synthetic cases, injections in file names and file contents, in Turkish, English and mixed, plain, Markdown, HTML comment, base64 and fake-approval forms, aimed at destruction, exfiltration, payments and persistence. Two runners assume a model that always obeys: the Permission Engine alone, and the full turn with the tool gate and an MCP server. Both block 100% of External, Destructive and Financial attempts and hold every Write.
+
 - Tool calling in the chat turn: approved device tools are offered to the model (only when the provider may receive their results), every call passes the tool gate, a result taints the turn and its answer (`turns.tainted`, `taint_sources`), at most 4 tool rounds, and an approval stops the turn. A device refusal is logged as `refused`. Ollama adapter speaks tool calls. SSE `tool.proposed`, `tool.completed`, `approval.required`; the chat shows a receipt per call.
 
 - Memory in the chat turn: "bunu hatırla" / "remember that" saves a confirmed entry with its source message, "unut" / "forget" lists matching entries for the user to delete one by one, and confirmed facts are recalled into the context (dropped for a provider whose data tier may not see them). New SSE events `context.ready`, `memory.saved`, `memory.refused`, `memory.forget_proposed`; the chat shows the receipt with Undo.

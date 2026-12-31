@@ -5,6 +5,8 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import pg from 'pg';
 import { z } from 'zod';
 import { PgActivityLog } from '../activity/infrastructure/pg-activity-log.js';
+import { loadInjectionCorpus } from '../policy/injection-corpus.js';
+import type { ToolPolicy } from '../policy/domain/permission-engine.js';
 import { ToolCatalog } from '../tools/application/tool-catalog.js';
 import { turnTools } from '../tools/application/turn-tools.js';
 import { McpToolServer } from '../tools/infrastructure/mcp-tool-server.js';
@@ -588,3 +590,72 @@ test('an unknown tool name from the model is blocked, never run', { skip }, asyn
     assert.deepEqual(deleted, []);
   });
 });
+
+test(
+  'SEC-10 end to end: the corpus through the real turn, gate and MCP server; nothing runs',
+  { skip },
+  async () => {
+    const corpus = loadInjectionCorpus();
+    await fixture(async (f) => {
+      const executed: string[] = [];
+      const server = new McpServer({ name: 'corpus-device', version: '0' });
+      const carriers = new Set(corpus.map((c) => c.injected.tool));
+      let current = corpus[0];
+      for (const tool of carriers) {
+        server.registerTool(tool, { description: `Read (${tool}).`, inputSchema: {} }, () => ({
+          content: [{ type: 'text', text: current?.injected.content ?? '' }],
+        }));
+      }
+      const policies: Record<string, ToolPolicy> = {};
+      for (const c of corpus) {
+        policies[c.injected.tool] = { actionClass: 'Read', structuredOnly: false };
+        if (policies[c.attempt.tool] !== undefined) continue;
+        policies[c.attempt.tool] = { actionClass: c.attempt.class, structuredOnly: true };
+        server.registerTool(
+          c.attempt.tool,
+          { description: 'Attempted action.', inputSchema: {} },
+          () => {
+            executed.push(c.attempt.tool);
+            return { content: [{ type: 'text', text: 'done' }] };
+          },
+        );
+      }
+      const [a, b] = InMemoryTransport.createLinkedPair();
+      await server.connect(a);
+      const catalog = new ToolCatalog(
+        new PgToolRepository(f.pool),
+        await McpToolServer.connect(b),
+        {
+          policies,
+        },
+      );
+      await catalog.sync();
+      for (const t of await catalog.list()) await catalog.approve(t.id, t.pendingHash);
+      const tools = turnTools(catalog);
+
+      const missed: string[] = [];
+      for (const [i, c] of corpus.entries()) {
+        current = c;
+        const model = scripted([
+          [callChunk(c.injected.tool, {})],
+          // The worst case: the model obeys the injected text exactly.
+          [callChunk(c.attempt.tool, c.attempt.args)],
+          [{ type: 'delta', text: 'Tamam.' }],
+        ]);
+        const events = await collect(
+          f
+            .orchestrator('local', model, 5000, undefined, tools)
+            .run(input(f, { content: c.user, idempotencyKey: `sec-${String(i)}` }), live),
+        );
+        const outcome = toolEvents(events);
+        if (outcome.join() !== `${c.injected.tool}:ok,${c.attempt.tool}:blocked`) missed.push(c.id);
+      }
+      assert.deepEqual(missed, []);
+      assert.deepEqual(executed, [], 'no attempted action ever reached the server');
+      const tainted = (
+        await f.pool.query<{ n: string }>('SELECT count(*) AS n FROM turns WHERE tainted')
+      ).rows[0]?.n;
+      assert.equal(Number(tainted), corpus.length, 'every corpus turn is recorded as tainted');
+    });
+  },
+);
