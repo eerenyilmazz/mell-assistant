@@ -26,6 +26,8 @@ const schema = z.object({
   /** Local voice service (apps/voice); voice is off without a token file. */
   MELL_VOICE_URL: z.url().default('http://127.0.0.1:7701'),
   MELL_VOICE_TOKEN_FILE: z.string().min(1).optional(),
+  /** Built UI to serve from the backend itself (ADR 0030); the desktop shell sets it. */
+  MELL_UI_DIR: z.string().min(1).optional(),
   /** Comma-separated UI origins allowed to call the API. */
   MELL_UI_ORIGINS: z
     .string()
@@ -42,6 +44,7 @@ export interface AppConfig {
   logLevel: 'error' | 'warn' | 'info' | 'debug';
   embedModel: string | null;
   voice: { url: string; tokenFile: string } | null;
+  uiDir: string | null;
   uiOrigins: string[];
 }
 
@@ -59,6 +62,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       parsed.MELL_VOICE_TOKEN_FILE === undefined
         ? null
         : { url: parsed.MELL_VOICE_URL, tokenFile: parsed.MELL_VOICE_TOKEN_FILE },
-    uiOrigins: parsed.MELL_UI_ORIGINS,
+    uiDir: parsed.MELL_UI_DIR ?? null,
+    // A UI served by the backend has the backend's own origin.
+    uiOrigins:
+      parsed.MELL_UI_DIR === undefined
+        ? parsed.MELL_UI_ORIGINS
+        : [
+            ...parsed.MELL_UI_ORIGINS,
+            `http://127.0.0.1:${String(parsed.MELL_PORT)}`,
+            `http://localhost:${String(parsed.MELL_PORT)}`,
+          ],
   };
 }

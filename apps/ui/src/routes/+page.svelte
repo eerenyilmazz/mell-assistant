@@ -7,6 +7,7 @@
   } from '@mell/contracts';
   import { onDestroy, onMount } from 'svelte';
   import { PushToTalk, browserMicrophone } from '../lib/voice.svelte.js';
+  import { desktopLaunchToken } from '../lib/desktop.js';
   import { ApiProblem, MellApi } from '../lib/api.js';
   import ApprovalPanel from '../lib/ApprovalPanel.svelte';
   import { ChatState } from '../lib/chat.svelte.js';
@@ -49,16 +50,20 @@
 
   const tierLabel = (m: ModelResponse): string => `${m.name} · ${m.dataTier}`;
 
+  async function signedInNow(): Promise<void> {
+    signedIn = true;
+    await refresh();
+    await checkTools();
+    voice.enable(await api.voiceStatus().then((s) => s.available).catch(() => false));
+  }
+
   async function login(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     loginError = '';
     try {
       await api.login(launchToken.trim());
       launchToken = '';
-      signedIn = true;
-      await refresh();
-      await checkTools();
-      voice.enable(await api.voiceStatus().then((s) => s.available).catch(() => false));
+      await signedInNow();
     } catch (error) {
       loginError =
         error instanceof ApiProblem && error.status === 401
@@ -202,8 +207,18 @@
     }, 15_000);
     // The launch token works once; a reload must not lock the user out.
     if (await api.resume().catch(() => false)) {
-      signedIn = true;
-      await refresh();
+      await signedInNow();
+      return;
+    }
+    // In the desktop window the shell hands over the launch token once (ADR 0030).
+    const token = await desktopLaunchToken();
+    if (token !== null) {
+      try {
+        await api.login(token);
+        await signedInNow();
+      } catch {
+        /* expired or used: the sign-in form stays */
+      }
     }
   });
 </script>

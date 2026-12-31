@@ -57,6 +57,19 @@ python scripts/voice/s10_spike.py --prompts eval/voice-tr/prompts.jsonl --voice 
 
 Recordings: open `scripts/voice/recorder.html` in a browser, choose `eval/voice-tr/prompts.jsonl` and read the 50 sentences; each one is saved as `voice-NNNN.wav`. Results: [spike-s10.md](../benchmarks/spike-s10.md).
 
+### Desktop window (Tauri shell)
+
+The shell (`apps/ui/src-tauri`, ADR 0030) starts the backend, signs in by itself and shows Mell in its own window, with a tray icon and Ctrl+Alt+M to bring it forward. Closing the window keeps Mell in the tray; **Quit Mell** in the tray menu stops it and the backend. Build the UI and backend first.
+
+```bash
+pnpm --filter @mell/backend build && pnpm --filter @mell/ui build
+cd apps/ui/src-tauri && cargo build --release
+set -a; . ~/.config/mell/mell.env; set +a
+MELL_BACKEND_ENTRY=$PWD/../../backend/dist/main.js MELL_UI_DIR=$PWD/../build ./target/release/mell-desktop
+```
+
+Building needs Rust (rustup) and `build-essential pkg-config libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev`. On NVIDIA the shell sets `__NV_DISABLE_EXPLICIT_SYNC=1`; set `WEBKIT_DISABLE_DMABUF_RENDERER=1` only if the window stays blank (spike S6). Packages (AppImage, `.deb`) come with P3-10.
+
 ### Voice service (voice loop v0)
 
 `apps/voice/server.py` runs in the S10 venv, on 127.0.0.1 only, and answers only with the token from `MELL_VOICE_TOKEN_FILE` (mode 0600, at least 32 characters, e.g. `openssl rand -hex 32`). The backend gets the same file as `MELL_VOICE_TOKEN_FILE` and the URL as `MELL_VOICE_URL` (default `http://127.0.0.1:7701`); without the token file, voice is off.

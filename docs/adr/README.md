@@ -40,3 +40,4 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0027 | [Releases, signed updates and upgrades](0027-releases-and-updates.md) | accepted |
 | 0028 | [Persona engine separate from memory](0028-persona-engine.md) | accepted |
 | 0029 | [Development continues before the host exists](0029-development-before-the-host.md) | accepted |
+| 0030 | [The desktop window loads the UI from the backend's origin](0030-desktop-shell-loads-the-backend-origin.md) | accepted |

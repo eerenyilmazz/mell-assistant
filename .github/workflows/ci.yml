@@ -48,6 +48,19 @@ jobs:
       - run: pnpm run check:compose
       - run: pnpm run audit
 
+  desktop:
+    # Tauri shell (P3-09, ADR 0030): builds, lints and tests the Rust side.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - working-directory: apps/ui/src-tauri
+        run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
