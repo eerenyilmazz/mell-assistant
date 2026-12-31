@@ -70,13 +70,18 @@ export async function vectorRetriever(
   };
 }
 
-/** Reciprocal rank fusion, k = 60, the same rule as the backend (PLAN 10.9). */
-export function hybrid(retrievers: readonly Retriever[], k = 60): Retriever {
+/** Weighted reciprocal rank fusion, k = 60, the same rule as the backend (PLAN 10.9). */
+export function hybrid(
+  retrievers: readonly Retriever[],
+  weights: readonly number[] = [],
+  k = 60,
+): Retriever {
   return async (query) => {
     const score = new Map<string, number>();
-    for (const r of retrievers) {
+    for (const [i, r] of retrievers.entries()) {
+      const w = weights[i] ?? 1;
       (await r(query)).forEach((id, rank) => {
-        score.set(id, (score.get(id) ?? 0) + 1 / (k + rank + 1));
+        score.set(id, (score.get(id) ?? 0) + w / (k + rank + 1));
       });
     }
     return [...score.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);

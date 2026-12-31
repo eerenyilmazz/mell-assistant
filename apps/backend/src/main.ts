@@ -7,6 +7,8 @@ import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { MemoryService } from './memory/application/memory.service.js';
 import { turnMemory } from './memory/application/turn-memory.js';
+import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
+import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
 import { turnTools } from './tools/application/turn-tools.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { ToolCatalog } from './tools/application/tool-catalog.js';
@@ -66,7 +68,23 @@ const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
 });
 await tools.sync();
 
-const memory = new MemoryService(new PgMemoryRepository(pool), undefined, activity);
+// Vector retrieval with a local embedding model (spike S4); entries written while it was down are
+// indexed in the background at start. Without it, retrieval is full-text only.
+const vectorIndex =
+  config.embedModel === null
+    ? undefined
+    : new PgVectorIndex(pool, ollamaEmbedder(config.ollamaUrl, config.embedModel));
+if (vectorIndex !== undefined) {
+  void vectorIndex
+    .backfill()
+    .then((n) => {
+      if (n > 0) logger.info({ indexed: n }, 'memory embeddings backfilled');
+    })
+    .catch(() => {
+      logger.warn({ errorCode: 'EMBEDDINGS_UNAVAILABLE' }, 'embedding model unavailable');
+    });
+}
+const memory = new MemoryService(new PgMemoryRepository(pool), vectorIndex, activity);
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(repo, gateway, logger, {}, turnMemory(memory), turnTools(tools)),
   conversations: new ConversationService(new PgConversationRepository(pool)),

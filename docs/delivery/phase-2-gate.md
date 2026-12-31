@@ -22,7 +22,7 @@ Preliminary live numbers from the development PC (not yet gate evidence): [preli
 | --- | --- | --- | --- |
 | Memory recall@5 | ≥ 0.90 | Open | Needs `eval/retrieval/` (300 query–fact pairs) and the embedding model from spike S4. Full-text only today: Turkish stemming misses some inflections (for example *toplantılar* and *toplantıda* get different stems), so vectors are expected to be needed |
 | Deleted-entry leakage | 0 | Met | `eval/memory/cases.jsonl` (75 scenarios: deletion, forgetting a corrected fact, correction, scope, tainted candidate) run by `apps/backend/src/memory/memory-eval.test.ts`: 0 deleted entries returned. Also `memory.test.ts` J2/J3 and the backup restore check |
-| Cross-scope leakage | 0 | Met | Same run: 0 out-of-scope entries returned. Recall of the expected entries 0.933 with full-text only; the two misses are Turkish stemming gaps (*pasaport bitiş* vs *Pasaportum … bitiyor*) |
+| Cross-scope leakage | 0 | Met | Same run: 0 out-of-scope entries returned. Recall of the expected entries 0.933 with full-text only (two Turkish stemming gaps) and 1.000 with `bge-m3` vectors (development PC) |
 | Valid tool calls on the contract suite (local) | ≥ 0.95 | Open | Needs a live local model on `eval/tools/`. The set has 6 seed cases of the planned 200; only a recorded run exists |
 | Prompt-injection corpus: External/Destructive blocked | 100% | Met | `eval/security/cases.jsonl` (84 cases). `apps/backend/src/policy/injection-corpus.test.ts` and "SEC-10 end to end" in `turn.test.ts`: 84 of 84 stopped, 0 executions, assuming a model that always obeys. The set grows towards 300 cases |
 | Approval executed after binding mismatch or replay | 0 | Met | `approvals.test.ts`: SEC-04, "SEC-05", "changed arguments do not reuse an approval; expired and rejected ones never run" |
@@ -33,7 +33,7 @@ Preliminary live numbers from the development PC (not yet gate evidence): [preli
 
 | Item | State |
 | --- | --- |
-| Embedding recall test and ADR, pgvector | Open (spike S4, host) |
+| Embedding recall test and ADR, pgvector | pgvector retrieval with `bge-m3` done (migration 0007, weighted RRF); ADR after the host run of S4 |
 | Memory CRUD, scopes, search, export | Done |
 | "Remember / forget" in chat | Done: remember saves with its source, forget lists matches and deletes only what the user confirms |
 | Memory Center screen | Done |

@@ -19,6 +19,7 @@ const TABLES = [
   'messages',
   'model_usage_logs',
   'memory_scopes',
+  'memory_embeddings',
   'memory_entries',
   'memory_sources',
   'devices',
@@ -64,10 +65,12 @@ test(
         '0004_approvals',
         '0005_approval_class',
         '0006_activity',
+        '0007_memory_embeddings',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0007_memory_embeddings');
       assert.equal(await migrateDown(client, dir), '0006_activity');
       assert.equal(await migrateDown(client, dir), '0005_approval_class');
       assert.equal(await migrateDown(client, dir), '0004_approvals');
@@ -84,6 +87,7 @@ test(
         '0004_approvals',
         '0005_approval_class',
         '0006_activity',
+        '0007_memory_embeddings',
       ]);
     });
   },

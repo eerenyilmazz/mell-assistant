@@ -21,6 +21,8 @@ const schema = z.object({
   /** The local Ollama the first-run provider points at. */
   MELL_OLLAMA_URL: z.url().default('http://127.0.0.1:11434'),
   MELL_LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
+  /** Local embedding model for memory retrieval (spike S4); 'off' keeps full-text only. */
+  MELL_EMBED_MODEL: z.string().min(1).default('bge-m3'),
   /** Comma-separated UI origins allowed to call the API. */
   MELL_UI_ORIGINS: z
     .string()
@@ -35,6 +37,7 @@ export interface AppConfig {
   databaseUrl: string;
   ollamaUrl: string;
   logLevel: 'error' | 'warn' | 'info' | 'debug';
+  embedModel: string | null;
   uiOrigins: string[];
 }
 
@@ -47,6 +50,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     databaseUrl: parsed.MELL_DATABASE_URL,
     ollamaUrl: parsed.MELL_OLLAMA_URL,
     logLevel: parsed.MELL_LOG_LEVEL,
+    embedModel: parsed.MELL_EMBED_MODEL === 'off' ? null : parsed.MELL_EMBED_MODEL,
     uiOrigins: parsed.MELL_UI_ORIGINS,
   };
 }

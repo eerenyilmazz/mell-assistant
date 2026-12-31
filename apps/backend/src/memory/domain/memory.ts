@@ -71,14 +71,20 @@ export interface RankedHit {
 
 /**
  * Reciprocal rank fusion (PLAN 10.9): each list contributes 1 / (k + rank); no score calibration
- * is needed between retrievers. Ties keep the order of the first list that had the entry.
+ * is needed between retrievers. `weights` scales each list (default 1). Ties keep the order of the
+ * first list that had the entry.
  */
-export function fuseRanks<T extends RankedHit>(lists: readonly (readonly T[])[], k = 60): T[] {
+export function fuseRanks<T extends RankedHit>(
+  lists: readonly (readonly T[])[],
+  weights: readonly number[] = [],
+  k = 60,
+): T[] {
   const score = new Map<string, number>();
   const hit = new Map<string, T>();
-  for (const list of lists) {
+  for (const [l, list] of lists.entries()) {
+    const w = weights[l] ?? 1;
     list.forEach((h, i) => {
-      score.set(h.id, (score.get(h.id) ?? 0) + 1 / (k + i + 1));
+      score.set(h.id, (score.get(h.id) ?? 0) + w / (k + i + 1));
       if (!hit.has(h.id)) hit.set(h.id, h);
     });
   }
