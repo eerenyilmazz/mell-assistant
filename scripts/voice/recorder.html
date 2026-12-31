@@ -103,10 +103,15 @@
         <button id="again" disabled>Record again</button>
         <button id="skip" disabled>Skip</button>
       </div>
+      <label class="row muted"
+        >Level
+        <meter id="level" min="0" max="1" low="0.05" high="0.9" optimum="0.4" value="0"></meter
+      ></label>
       <p id="status" class="muted" role="status"></p>
     </main>
     <script>
       const RATE = 16000;
+      const TAIL_MS = 700;
       let prompts = [];
       let index = 0;
       let stream,
@@ -166,17 +171,29 @@
         const src = ctx.createMediaStreamSource(stream);
         node = ctx.createScriptProcessor(4096, 1, 1);
         chunks = [];
-        node.onaudioprocess = (e) => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        node.onaudioprocess = (e) => {
+          const data = new Float32Array(e.inputBuffer.getChannelData(0));
+          chunks.push(data);
+          // Level meter, so a too quiet or clipping microphone shows before the sentence is lost.
+          let peak = 0;
+          for (const s of data) peak = Math.max(peak, Math.abs(s));
+          $('level').value = peak;
+        };
         src.connect(node);
         node.connect(ctx.destination);
         recording = true;
         $('record').textContent = 'Stop';
         $('record').classList.add('recording');
-        $('status').textContent = 'Recording…';
+        $('status').textContent = 'Recording… press Stop after the last word.';
       }
 
       async function stop() {
         recording = false;
+        $('record').disabled = true;
+        $('status').textContent = 'Finishing…';
+        // Keep recording a little after Stop: the first S10 recordings lost the last word when
+        // Stop was pressed while it was still being spoken (34 of 50 files).
+        await new Promise((r) => setTimeout(r, TAIL_MS));
         node.disconnect();
         stream.getTracks().forEach((t) => t.stop());
         await ctx.close();

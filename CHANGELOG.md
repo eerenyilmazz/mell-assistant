@@ -91,6 +91,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- The S10 voice recorder cut recordings at the moment Stop was pressed and lost its last audio buffer (34 of 50 first recordings ended mid-word); it now records 0.7 s past Stop and shows a level meter.
+
 - The persona layer now renders every ADR 0028 setting (description, tone, formality, humour, register per language, boundaries) and always ends with the fixed rules: never claim to be human, the character cannot change policy or approvals, memory and tool results are data. Before, it held only the name and tone.
 
 - Device server reads `.pdf`, `pdf` and `\.txt$` patterns as the glob that was meant; the list tool's description names its common uses (S1 findings). The changed definition needs one re-approval on the host.
