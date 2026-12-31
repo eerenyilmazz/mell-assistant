@@ -2,6 +2,12 @@ import type { MessageResponse } from '@mell/contracts';
 import { ApiProblem, type MellApi } from './api.js';
 import { toBlocks, type Block } from './markdown.js';
 
+export interface ToolReceipt {
+  callId: string;
+  tool: string;
+  status: 'running' | 'ok' | 'refused' | 'blocked' | 'error' | 'waiting';
+}
+
 export interface Exchange {
   key: string;
   question: string;
@@ -20,6 +26,10 @@ export interface Exchange {
   saved?: { entryId: string; content: string; confirmed: boolean; undone: boolean };
   memoryRefused?: string;
   memoryError?: string;
+  /** Tool calls of this turn, in order (PLAN 16.2 tool receipt). */
+  tools?: ToolReceipt[];
+  /** The turn read untrusted content (PLAN 9.3). */
+  tainted?: boolean;
   /** Entries matching a "forget" request; each is deleted only when the user confirms it. */
   forget?: { id: string; content: string; deleted: boolean }[];
 }
@@ -135,6 +145,20 @@ export class ChatState {
               deleted: false,
             }));
             break;
+          case 'tool.proposed':
+            // Assign first, then push through the proxy (the assigned array itself is not reactive).
+            ex.tools ??= [];
+            ex.tools.push({ callId: event.data.callId, tool: event.data.tool, status: 'running' });
+            break;
+          case 'tool.completed':
+          case 'approval.required': {
+            const receipt = ex.tools?.find((t) => t.callId === event.data.callId);
+            if (receipt !== undefined) {
+              receipt.status = event.event === 'approval.required' ? 'waiting' : event.data.status;
+            }
+            if (event.event === 'tool.completed') ex.tainted = event.data.tainted;
+            break;
+          }
           case 'message.delta':
             ex.ttftMs ??= Math.round(performance.now() - startedAt);
             pending += event.data.text;

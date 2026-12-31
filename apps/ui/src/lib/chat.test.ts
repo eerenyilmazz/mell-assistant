@@ -109,3 +109,45 @@ describe('memory in the chat (PLAN 16.2, J2, J3)', () => {
     expect(ex.memoryError).toMatch(/Could not change memory/);
   });
 });
+
+describe('tool receipts (PLAN 16.2)', () => {
+  it('track each call from running to its final status and the turn taint', async () => {
+    const call = (callId: string, tool: string): StreamEvent => ({
+      event: 'tool.proposed',
+      data: { ...base, callId, tool },
+    });
+    const chat = new ChatState(
+      fakeApi(
+        [
+          call('1', 'filesystem.list'),
+          {
+            event: 'tool.completed',
+            data: { ...base, callId: '1', tool: 'filesystem.list', status: 'ok', tainted: true },
+          },
+          call('2', 'filesystem.delete'),
+          {
+            event: 'tool.completed',
+            data: {
+              ...base,
+              callId: '2',
+              tool: 'filesystem.delete',
+              status: 'blocked',
+              tainted: true,
+            },
+          },
+          call('3', 'apps.open'),
+          {
+            event: 'approval.required',
+            data: { ...base, callId: '3', tool: 'apps.open', approvalId: 'a', expiresAt: 'x' },
+          },
+          done,
+        ],
+        [],
+      ),
+    );
+    await chat.send('conv', 'list and delete');
+    const ex = chat.exchanges[0];
+    expect(ex?.tools?.map((t) => t.status)).toEqual(['ok', 'blocked', 'waiting']);
+    expect(ex?.tainted).toBe(true);
+  });
+});

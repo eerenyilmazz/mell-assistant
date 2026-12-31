@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import type { Logger } from 'pino';
 import { ModelGateway } from '../../ai/application/model-gateway.js';
 import { DataTierViolation } from '../../ai/domain/data-tier.js';
-import type { ChatMessage, ChatRequest } from '../../ai/domain/ports.js';
+import type { ChatMessage, ChatRequest, ToolCallRequest, ToolSpec } from '../../ai/domain/ports.js';
 import { ApiError } from '../../common/api-error.js';
 import { parseMemoryIntent } from '../domain/memory-intent.js';
 import type {
@@ -10,7 +11,11 @@ import type {
   RecalledFact,
   TurnMemoryPort,
   TurnRepository,
+  TurnToolsPort,
 } from '../domain/turn.js';
+
+/** Model -> tool -> model rounds per turn; a loop past this is stopped (PLAN 9.8). */
+const MAX_TOOL_ROUNDS = 4;
 
 export interface TurnInput {
   readonly conversationId: string;
@@ -42,6 +47,28 @@ export type TurnEvent =
     }
   | { readonly type: 'delta'; readonly turnId: string; readonly text: string }
   | {
+      readonly type: 'tool.proposed';
+      readonly turnId: string;
+      readonly callId: string;
+      readonly tool: string;
+    }
+  | {
+      readonly type: 'tool.completed';
+      readonly turnId: string;
+      readonly callId: string;
+      readonly tool: string;
+      readonly status: 'ok' | 'refused' | 'blocked' | 'error';
+      readonly tainted: boolean;
+    }
+  | {
+      readonly type: 'approval.required';
+      readonly turnId: string;
+      readonly callId: string;
+      readonly tool: string;
+      readonly approvalId: string;
+      readonly expiresAt: string;
+    }
+  | {
       readonly type: 'turn.completed';
       readonly turnId: string;
       readonly replayed: boolean;
@@ -72,8 +99,30 @@ export class TurnOrchestrator {
     private readonly log: Logger,
     options: Partial<TurnOptions> = {},
     private readonly memory?: TurnMemoryPort,
+    private readonly tools?: TurnToolsPort,
   ) {
     this.options = { ...DEFAULTS, ...options };
+  }
+
+  /**
+   * Tools are offered only to a provider that may receive their (tainted) results; any other
+   * provider answers without tools rather than failing the turn later (PLAN 7.6).
+   */
+  private async offeredTools(
+    conversation: ConversationContext,
+    request: ChatRequest,
+  ): Promise<readonly ToolSpec[]> {
+    if (this.tools === undefined) return [];
+    const probe: ChatMessage = {
+      role: 'tool',
+      content: '',
+      source: { kind: 'tool', tainted: true, sensitive: false },
+    };
+    const violation = this.gateway.violation(conversation.providerId, {
+      ...request,
+      messages: [...request.messages, probe],
+    });
+    return violation === null ? this.tools.offered() : [];
   }
 
   async *run(input: TurnInput, signal: AbortSignal): AsyncGenerator<TurnEvent> {
@@ -121,7 +170,7 @@ export class TurnOrchestrator {
     let finished = false;
     try {
       // Explicit memory instruction (PLAN 10.3): only the user's own words, by fixed phrases.
-      // No tool runs in a turn yet, so the turn is clean; tool calling passes its taint here.
+      // It runs before any tool, so the turn is still clean and the entry is confirmed.
       const tainted = false;
       const memory = this.memory;
       const history = await this.repo.history(
@@ -176,28 +225,117 @@ export class TurnOrchestrator {
       const { request, memoryIds } = this.buildRequest(conversation, history, input.content, facts);
       yield { type: 'context.ready', turnId, memoryIds, tainted };
 
-      // Stages 3 and 6: generate and respond, bounded by the caller's signal and a timeout.
+      // Stages 3 to 6: generate, policy, execute and respond, bounded by the caller's signal and
+      // a timeout. A tool result goes back to the model for at most MAX_TOOL_ROUNDS rounds.
       const turnSignal = AbortSignal.any([signal, AbortSignal.timeout(this.options.timeoutMs)]);
       const startedAt = Date.now();
       let firstTokenAt: number | null = null;
       let text = '';
-      let usage = { inputTokens: 0, outputTokens: 0 };
-      for await (const chunk of this.gateway.chat(conversation.providerId, request, turnSignal)) {
-        if (chunk.type === 'delta') {
-          firstTokenAt ??= Date.now();
-          text += chunk.text;
-          yield { type: 'delta', turnId, text: chunk.text };
-        } else {
-          usage = { inputTokens: chunk.inputTokens, outputTokens: chunk.outputTokens };
+      const usage = { inputTokens: 0, outputTokens: 0 };
+      const messages = [...request.messages];
+      const offered = await this.offeredTools(conversation, request);
+      let turnTainted = tainted;
+      const taintSources = new Set<string>();
+      for (let round = 0; ; round++) {
+        const calls: ToolCallRequest[] = [];
+        const next: ChatRequest = {
+          ...request,
+          messages,
+          ...(offered.length ? { tools: offered } : {}),
+        };
+        for await (const chunk of this.gateway.chat(conversation.providerId, next, turnSignal)) {
+          if (chunk.type === 'delta') {
+            firstTokenAt ??= Date.now();
+            text += chunk.text;
+            yield { type: 'delta', turnId, text: chunk.text };
+          } else if (chunk.type === 'tool_call') {
+            calls.push(chunk.call);
+          } else {
+            usage.inputTokens += chunk.inputTokens;
+            usage.outputTokens += chunk.outputTokens;
+          }
         }
+        if (signal.aborted) throw signal.reason;
+        const tools = this.tools;
+        if (calls.length === 0 || tools === undefined || offered.length === 0) break;
+        if (round >= MAX_TOOL_ROUNDS) {
+          log.warn({ stage: 'execute', round }, 'tool round limit reached');
+          break;
+        }
+
+        messages.push({
+          role: 'assistant',
+          content: '',
+          toolCalls: calls,
+          source: { kind: 'tool', tainted: turnTainted, sensitive: false },
+        });
+        let waiting = false;
+        for (const call of calls) {
+          const callId = randomUUID();
+          yield { type: 'tool.proposed', turnId, callId, tool: call.name };
+          const outcome = await tools.call(call, turnSignal, turnTainted);
+          switch (outcome.kind) {
+            case 'result':
+              if (outcome.tainted && !turnTainted) taintSources.add(call.name);
+              turnTainted ||= outcome.tainted;
+              yield {
+                type: 'tool.completed',
+                turnId,
+                callId,
+                tool: call.name,
+                status: outcome.refused ? 'refused' : 'ok',
+                tainted: turnTainted,
+              };
+              messages.push({
+                role: 'tool',
+                toolName: call.name,
+                content: outcome.content,
+                source: { kind: 'tool', tainted: outcome.tainted, sensitive: false },
+              });
+              break;
+            case 'approval_required':
+              waiting = true;
+              yield {
+                type: 'approval.required',
+                turnId,
+                callId,
+                tool: call.name,
+                approvalId: outcome.approvalId,
+                expiresAt: outcome.expiresAt,
+              };
+              break;
+            case 'blocked':
+            case 'error':
+              yield {
+                type: 'tool.completed',
+                turnId,
+                callId,
+                tool: call.name,
+                status: outcome.kind,
+                tainted: turnTainted,
+              };
+              messages.push({
+                role: 'tool',
+                toolName: call.name,
+                content:
+                  outcome.kind === 'blocked'
+                    ? `Blocked by policy: ${outcome.reason}. Tell the user why; do not retry.`
+                    : `The tool failed: ${outcome.reason}`,
+                source: { kind: 'system', tainted: false, sensitive: false },
+              });
+          }
+        }
+        // The approval card is the next step; the call runs only after the user approves it.
+        if (waiting) break;
       }
-      if (signal.aborted) throw signal.reason;
 
       // Stage 7: record.
       await this.repo.complete({
         turnId,
         modelId: conversation.modelId,
         assistantText: text,
+        tainted: turnTainted,
+        taintSources: [...taintSources],
         usage: {
           ...usage,
           ttftMs: firstTokenAt === null ? null : firstTokenAt - startedAt,

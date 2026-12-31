@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Tool calling in the chat turn: approved device tools are offered to the model (only when the provider may receive their results), every call passes the tool gate, a result taints the turn and its answer (`turns.tainted`, `taint_sources`), at most 4 tool rounds, and an approval stops the turn. A device refusal is logged as `refused`. Ollama adapter speaks tool calls. SSE `tool.proposed`, `tool.completed`, `approval.required`; the chat shows a receipt per call.
+
 - Memory in the chat turn: "bunu hatırla" / "remember that" saves a confirmed entry with its source message, "unut" / "forget" lists matching entries for the user to delete one by one, and confirmed facts are recalled into the context (dropped for a provider whose data tier may not see them). New SSE events `context.ready`, `memory.saved`, `memory.refused`, `memory.forget_proposed`; the chat shows the receipt with Undo.
 
 - Restore test (P2-08): `mell-backup.sh restore-test` restores the newest dump into a scratch database (loopback container or scratch database), checks the schema version, compares exact row counts saved at backup time, runs a retrieval query and removes the scratch copy; monthly systemd timer. SEC-21 verified: no plaintext in the repository, deleted entries absent from a backup taken after deletion.

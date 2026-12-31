@@ -36,6 +36,28 @@ export const StreamEvent = z.discriminatedUnion('event', [
   }),
   z.object({ event: z.literal('message.delta'), data: base.extend({ text: z.string() }) }),
   z.object({
+    event: z.literal('tool.proposed'),
+    data: base.extend({ callId: z.string(), tool: z.string() }),
+  }),
+  z.object({
+    event: z.literal('tool.completed'),
+    data: base.extend({
+      callId: z.string(),
+      tool: z.string(),
+      status: z.enum(['ok', 'refused', 'blocked', 'error']),
+      tainted: z.boolean(),
+    }),
+  }),
+  z.object({
+    event: z.literal('approval.required'),
+    data: base.extend({
+      callId: z.string(),
+      tool: z.string(),
+      approvalId: z.string(),
+      expiresAt: z.string(),
+    }),
+  }),
+  z.object({
     event: z.literal('turn.completed'),
     data: base.extend({ usage, durationMs: z.number().int(), replayed: z.boolean() }),
   }),

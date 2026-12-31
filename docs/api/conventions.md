@@ -112,9 +112,9 @@ One body for every error, in the style of RFC 9457 problem details:
 | `memory.forget_proposed` | The user said "forget"; nothing is deleted until each entry is confirmed | `entries[]` (`id`, `content`) |
 | `message.delta` | Each batch of tokens | `text` |
 | `plan.proposed` | Phase 4: task plan ready | `planId`, `steps[]`, `planHash` |
-| `tool.proposed` | Model or plan proposes a call | `callId`, `tool`, `actionClass`, `args` (with provenance) |
-| `approval.required` | Approval needed | `approvalId`, `binding`, `expiresAt` |
-| `tool.started` / `tool.completed` | Execution | `callId`, `status`, `resultSummary`, `tainted` |
+| `tool.proposed` | Model or plan proposes a call | `callId`, `tool` (v0.1; `actionClass` and `args` with provenance follow with plans) |
+| `approval.required` | Approval needed; the turn stops and the call runs only after approval | `callId`, `tool`, `approvalId`, `expiresAt` |
+| `tool.completed` | Execution finished | `callId`, `tool`, `status` (`ok`, `refused` by the device, `blocked` by policy, `error`), `tainted` (the turn) |
 | `quarantine.completed` | Phase 4: quarantined reader finished | `stepId`, `output` (untrusted) |
 | `delegation.completed` | Phase 4: diff ready | `delegationId`, `diffStats` |
 | `turn.completed` | End | `usage`, `durationMs` |
