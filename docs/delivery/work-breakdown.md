@@ -79,6 +79,25 @@ Started under ADR 0029 before the host exists. `portable` packages are finished 
 | P3-10 | Signed releases: CI builds AppImage and `.deb`, SHA256SUMS, SBOM, attestation; in-app update with pre-update snapshot, migration check and rollback (ADR 0027) | portable pipeline, host install | P3-09 | A test release installs and updates on the host; downgrade refused |
 | P3-11 | Phase 3 gate review | portable | All above | Every exit criterion in PLAN.md 15 met, host items checked on the host |
 
+### Phase 4 — Capabilities, Delegation, Assisted Memory and Routing
+
+Started under ADR 0029. Entry review: [phase-4-entry-review.md](phase-4-entry-review.md).
+
+| Id | Package | Tag | Depends on | Acceptance |
+| --- | --- | --- | --- | --- |
+| P4-01 | Phase-entry review and this breakdown | portable | Phase 3 portable packages | Review recorded; ADRs 0014, 0015, 0019, 0021–0024 re-read |
+| P4-02 | Media pack: Spotify (app and `spotify:` links), YouTube search and video links (Launch); OS media controls through MPRIS (Control) | portable links, host controls | P3-04 | "Spotify'da müzik aç" and "şu YouTube videosunu aç" end to end; play/pause on the host |
+| P4-03 | Profiles: packs, allowed folders and repositories per profile; `work` enabled with its defaults (cloud off, delegation by consent, no commits) | portable | P3-02 | A `work` turn never sees `personal` memory, packs or folders (test) |
+| P4-04 | Browser server `mcp-browser`: dedicated Chromium profile through Playwright, site allow-list per profile, `browser.open`, `browser.read` (taints), same-origin `browser.navigate` | portable (WSLg), host verify | P4-03 | Allow-list enforced; read taints; cross-origin navigation refused |
+| P4-05 | Spike S3: local planner on 30 multi-step requests | portable | — | Report; planner model chosen |
+| P4-06 | Task plans: privileged planner, frozen plan, code executor with provenance labels, one approval for Write and Delegate steps (ADR 0023, 0024) | portable | P4-05 | Content read during a plan never reaches the planner and cannot add steps (injection set) |
+| P4-07 | Quarantined reader: no tools, no memory, schema-checked output that stays untrusted | portable | P4-06 | Typed output only reaches re-planning; raw text never does |
+| P4-08 | Write-class tools with approval: `filesystem.write` inside the roots, with the exact target in the binding | portable | P2-05 | SEC-04 style binding test for writes |
+| P4-09 | Delegation: spike S7, `CodingAgentPort` with Claude Agent SDK and Codex adapters, fresh worktree, sandbox (OD-9), isolated mode in tainted plans; output is a diff | portable (WSL sandbox), host verify | P4-06 | Agent cannot push or read outside its worktree (verified); tainted plan runs isolated |
+| P4-10 | Assisted memory: automatic candidate extraction into the review queue; episodic and procedural memory | portable | P2-07 | Candidates never used before confirmation; J2/J3 still pass |
+| P4-11 | Routing: rule-based model choice per turn; per-turn tool selection (PLAN 9.8) | portable | P4-06 | Routing set passes; tool count per turn bounded |
+| P4-12 | Phase 4 gate review, injection set extended to plans | portable | All above | Every exit criterion in PLAN.md 15 met, host items on the host |
+
 ## 3. Order and parallel work
 
 ```mermaid
