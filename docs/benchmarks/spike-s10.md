@@ -1,6 +1,6 @@
 # Spike S10: Turkish Speech In and Out (first estimate)
 
-Date 2026-12-31 · Machine: development PC, RTX 4070 12 GB, under WSL 2 (ADR 0029) · Status: **provisional pass, real recordings pending**
+Date 2026-12-31 · Machine: development PC, RTX 4070 12 GB, under WSL 2 (ADR 0029) · Status: **provisional pass on synthetic audio; real recordings to be redone**
 
 ## Setup
 
@@ -29,6 +29,10 @@ By kind, with the vocabulary prompt: questions 2.5%, casual 3.3%, commands 14.5%
 The **vocabulary prompt** gives Whisper the names Mell knows (`eval/voice-tr/vocabulary.txt`: apps, projects, tools; in the product these come from the installed packs and from memory). Here the list was taken from the same set, so the result is the best case for names Mell already knows; it does not help with words outside the list.
 
 Remaining errors are mostly English names read the Turkish way by the TTS voice ("Dojker Desktop", "Tipes Jeep" for TypeScript) and a few suffixes ("listeli" for "listele"). Full lists: the runner prints every utterance with an error.
+
+## First real recordings (invalid)
+
+A first set of 50 real recordings (same day) gave 39.6% word errors on commands and 33.9% overall, with transcripts in 0.16 s. The result does not count: in 34 of the 50 files speech is still going on in the last 200 ms, so the recordings were cut before the sentence ended. The recorder stopped at the moment Stop was pressed and dropped its last audio buffer, which is why a final "aç" often came out as an unrelated English word. Two files also held parts of the next sentence. The recorder now keeps recording for 0.7 s after Stop and shows a level meter; the set is to be recorded again.
 
 ## Licences
 
