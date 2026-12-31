@@ -16,13 +16,16 @@ export class McpToolServer implements ClosableToolServer {
     return new McpToolServer(client);
   }
 
-  /** Spawns the device MCP server over stdio (ADR 0009: no port). Only `MELL_FS_ROOTS` is passed. */
-  static spawn(script: string, roots: string): Promise<McpToolServer> {
+  /**
+   * Spawns a first-party MCP server over stdio (ADR 0009: no port). Only the variables named here
+   * are passed, on top of the SDK's minimal default environment.
+   */
+  static spawn(script: string, env: Record<string, string>): Promise<McpToolServer> {
     return McpToolServer.connect(
       new StdioClientTransport({
         command: process.execPath,
         args: [script],
-        env: { MELL_FS_ROOTS: roots },
+        env,
         stderr: 'inherit',
       }),
     );

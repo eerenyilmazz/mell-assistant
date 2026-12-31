@@ -39,4 +39,18 @@ export const SHIPPED_PACKS: readonly unknown[] = [
       { name: 'media.control', actionClass: 'Control', structuredOnly: true },
     ],
   },
+  {
+    name: 'browser',
+    version: 1,
+    description:
+      "Open, read and follow links on the profile's listed sites in Mell's own browser window.",
+    // ADR 0015. Page text and titles are not first-party, so every browser result taints.
+    tools: [
+      // The URL leaves the machine: free text, blocked in a tainted turn (9.8, AB13).
+      { name: 'browser.open', actionClass: 'Launch', structuredOnly: false, freeTextArgs: ['url'] },
+      { name: 'browser.read', actionClass: 'Read', structuredOnly: false },
+      // Same listed origin only (the server refuses other sites); another origin is External.
+      { name: 'browser.navigate', actionClass: 'Read', structuredOnly: false },
+    ],
+  },
 ];
