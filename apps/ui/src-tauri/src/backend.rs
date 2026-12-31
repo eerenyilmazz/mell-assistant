@@ -2,6 +2,7 @@
 //! stdout and stops it on exit. The token is kept in memory and never written anywhere.
 
 use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -20,13 +21,65 @@ pub fn parse_token(line: &str) -> Option<String> {
     ok.then(|| token.to_string())
 }
 
-/// Starts `node <entry>` when `MELL_BACKEND_ENTRY` is set; otherwise a backend started elsewhere
-/// is used and the UI asks for the token as in the browser.
-pub fn start() -> Option<(Child, mpsc::Receiver<String>)> {
-    let entry = std::env::var("MELL_BACKEND_ENTRY").ok()?;
-    let node = std::env::var("MELL_NODE").unwrap_or_else(|_| "node".into());
-    let mut child = match Command::new(node)
-        .arg(entry)
+/// `KEY=value` lines of `~/.config/mell/mell.env`; comments, blanks and other keys are skipped.
+/// Only `MELL_*` keys are taken, so the file cannot change PATH or library loading.
+pub fn parse_env(text: &str) -> Vec<(String, String)> {
+    text.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .filter_map(|l| l.split_once('='))
+        .map(|(k, v)| (k.trim().to_string(), v.trim().trim_matches('"').to_string()))
+        .filter(|(k, _)| {
+            k.starts_with("MELL_") && k.chars().all(|c| c.is_ascii_uppercase() || c == '_' || c.is_ascii_digit())
+        })
+        .collect()
+}
+
+/// What to start: explicit `MELL_BACKEND_ENTRY` and `MELL_NODE` (development), else the backend,
+/// device server, UI and Node runtime shipped inside the package (P3-10).
+pub struct Plan {
+    pub node: PathBuf,
+    pub entry: PathBuf,
+    pub env: Vec<(String, String)>,
+}
+
+pub fn plan(resources: Option<&Path>, exe_dir: Option<&Path>) -> Option<Plan> {
+    let set = |k: &str| std::env::var_os(k).is_some();
+    let mut env = Vec::new();
+    if let Some(home) = std::env::var_os("HOME") {
+        let file = Path::new(&home).join(".config/mell/mell.env");
+        if let Ok(text) = std::fs::read_to_string(file) {
+            env.extend(parse_env(&text).into_iter().filter(|(k, _)| !set(k)));
+        }
+    }
+    if let Ok(entry) = std::env::var("MELL_BACKEND_ENTRY") {
+        let node = std::env::var("MELL_NODE").unwrap_or_else(|_| "node".into());
+        return Some(Plan { node: node.into(), entry: entry.into(), env });
+    }
+    let res = resources?;
+    let entry = res.join("backend/dist/main.js");
+    let node = exe_dir?.join("node");
+    if !entry.is_file() || !node.is_file() {
+        return None;
+    }
+    let ui = res.join("ui");
+    if !set("MELL_UI_DIR") && ui.join("index.html").is_file() {
+        env.push(("MELL_UI_DIR".into(), ui.display().to_string()));
+    }
+    let device = res.join("device-mcp/dist/main.js");
+    if !set("MELL_DEVICE_MCP") && device.is_file() {
+        env.push(("MELL_DEVICE_MCP".into(), device.display().to_string()));
+    }
+    Some(Plan { node, entry, env })
+}
+
+/// Starts the planned backend; without a plan a backend started elsewhere is used and the UI asks
+/// for the token as in the browser.
+pub fn start(plan: Option<Plan>) -> Option<(Child, mpsc::Receiver<String>)> {
+    let plan = plan?;
+    let mut child = match Command::new(&plan.node)
+        .arg(&plan.entry)
+        .envs(plan.env)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -89,5 +142,33 @@ mod tests {
             None
         );
         assert_eq!(parse_token(&format!("log: Launch token (x): {t}")), None);
+    }
+
+    #[test]
+    fn env_file_gives_only_mell_keys() {
+        let text = "# comment\nMELL_DATABASE_URL=postgres://x@127.0.0.1/x\n\nPATH=/evil\nLD_PRELOAD=/evil.so\nMELL_FS_ROOTS=\"/home/u/Projects\"\nmell_lower=x\n";
+        assert_eq!(
+            parse_env(text),
+            vec![
+                ("MELL_DATABASE_URL".into(), "postgres://x@127.0.0.1/x".into()),
+                ("MELL_FS_ROOTS".into(), "/home/u/Projects".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn packaged_layout_is_found_and_partial_ones_are_not() {
+        let dir = std::env::temp_dir().join(format!("mell-plan-{}", std::process::id()));
+        let res = dir.join("res");
+        std::fs::create_dir_all(res.join("backend/dist")).unwrap();
+        std::fs::create_dir_all(res.join("ui")).unwrap();
+        std::fs::write(res.join("backend/dist/main.js"), "").unwrap();
+        std::fs::write(res.join("ui/index.html"), "").unwrap();
+        assert!(plan(Some(&res), Some(&dir)).is_none(), "no Node runtime: nothing to start");
+        std::fs::write(dir.join("node"), "").unwrap();
+        let p = plan(Some(&res), Some(&dir)).expect("packaged plan");
+        assert_eq!(p.entry, res.join("backend/dist/main.js"));
+        assert!(p.env.iter().any(|(k, _)| k == "MELL_UI_DIR"));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }
