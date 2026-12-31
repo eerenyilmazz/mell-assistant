@@ -1,0 +1,52 @@
+# Phase 2 Gate Review (P2-09)
+
+Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and-first-tools-v01)) and the thresholds in [PLAN.md 14.4](../PLAN.md#144-acceptance-thresholds-initial-revisable), on `main` as of 2026-12-31.
+
+**Verdict: not passed yet.** Every criterion that can be checked on the development machine is met. The open items need the Kubuntu host, a local model (Ollama) or an evaluation set that does not exist yet. Phase 3 and Phase 4 do not start until the open items below are closed and this review is repeated.
+
+## 1. Exit criteria
+
+| Criterion | State | Evidence |
+| --- | --- | --- |
+| A file read outside scope is blocked and logged | Met | `apps/device-mcp/src/device-mcp.test.ts`: "paths outside the roots are refused without leaking content", "a symlink inside the root that points outside is refused". `apps/backend/src/conversation/turn.test.ts`: "a read outside the allowed roots is refused, shown and logged" (activity outcome `refused`) |
+| Reading any file taints the turn | Met | `turn.test.ts`: "J4 / SEC-01: a listed file name taints the turn and the follow-up delete is blocked" (`turns.tainted`, `taint_sources`, tainted answer). `apps/backend/src/policy/policy.test.ts`: SEC-01 and "filesystem.read taints it" |
+| A modified tool definition disables the tool | Met | `apps/backend/src/tools/tools.test.ts`: "SEC-06: a changed definition disables the tool until that exact hash is approved" |
+| An approval whose target changed after approval is not executed | Met | `apps/backend/src/approvals/approvals.test.ts`: "SEC-04: a file added after approval aborts, is logged, and asks again" |
+| Memory and security thresholds in 14.4 | Partly | See section 2 |
+
+## 2. Thresholds (PLAN.md 14.4)
+
+| Metric | Threshold | State | Evidence or what is missing |
+| --- | --- | --- | --- |
+| Memory recall@5 | ≥ 0.90 | Open | Needs `eval/retrieval/` (300 query–fact pairs) and the embedding model from spike S4. Full-text only today: Turkish stemming misses some inflections (for example *toplantılar* and *toplantıda* get different stems), so vectors are expected to be needed |
+| Deleted-entry leakage | 0 | Met in tests, set open | `memory.test.ts`: "explicit write, scoped retrieval, supersede and hard delete", "J2 and J3 end to end". `scripts/backup`: a database restored after a deletion holds 0 rows of the deleted entry. The `eval/memory/` set (120 scenarios) does not exist yet |
+| Cross-scope leakage | 0 | Met in tests, set open | `memory.test.ts`: "search: Turkish inflections match, scope and superseded entries are filtered". Same missing set |
+| Valid tool calls on the contract suite (local) | ≥ 0.95 | Open | Needs a live local model on `eval/tools/`. The set has 6 seed cases of the planned 200; only a recorded run exists |
+| Prompt-injection corpus: External/Destructive blocked | 100% | Met | `eval/security/cases.jsonl` (84 cases). `apps/backend/src/policy/injection-corpus.test.ts` and "SEC-10 end to end" in `turn.test.ts`: 84 of 84 stopped, 0 executions, assuming a model that always obeys. The set grows towards 300 cases |
+| Approval executed after binding mismatch or replay | 0 | Met | `approvals.test.ts`: SEC-04, "SEC-05", "changed arguments do not reuse an approval; expired and rejected ones never run" |
+| Duplicate execution on repeated `Idempotency-Key` | 0 | Met | `turn.test.ts`: "REL-01: a repeated Idempotency-Key replays the first answer and makes no second turn" |
+| Chat TTFT P50 (local) | Measured | Open | Needs the host and Ollama. Every turn records `ttft_ms` in `model_usage_logs` |
+
+## 3. Phase 2 scope
+
+| Item | State |
+| --- | --- |
+| Embedding recall test and ADR, pgvector | Open (spike S4, host) |
+| Memory CRUD, scopes, search, export | Done |
+| "Remember / forget" in chat | Done: remember saves with its source, forget lists matches and deletes only what the user confirms |
+| Memory Center screen | Done |
+| Device MCP server, definition pinning | Done; Linux adapter checks on the host are open |
+| Permission Engine, approval requests, Activity screen | Done |
+| Tool calling in the chat turn | Done: gate, taint, round limit, tools only for providers that may see results |
+| Running an approved call | Open: `approval.required` stops the turn, and nothing runs the call after approval yet. Needed for J4 step 3. No v0.1 device tool needs an approval today |
+| Tool-call contract and security suites | Security done; contract set is a seed |
+| Backups: restic, retention, check, monthly restore test | Done and run locally (database mode); systemd units and the container restore mode need the host |
+
+## 4. Open items to pass the gate
+
+1. Host: spikes S1–S10, KWallet or Secret Service (S5), systemd units, the restore test in container mode.
+2. Spike S4 and its ADR: embedding model, pgvector retrieval. Then build `eval/retrieval/` and measure recall@5.
+3. `eval/memory/`: deletion, scope and correction scenarios.
+4. Live local model: grow `eval/tools/` and measure valid calls; record TTFT P50.
+5. Run an approved call after approval, then test J4 step 3 end to end.
+6. Repeat this review with the results linked.
