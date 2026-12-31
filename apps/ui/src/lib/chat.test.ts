@@ -188,3 +188,17 @@ describe('approval push (api conventions 7)', () => {
     expect(chat.approvalSignal).toBe(1);
   });
 });
+
+describe('update approval order (ADR 0027)', () => {
+  it('a failed preflight stops the install', async () => {
+    const { approveUpdate } = await import('./desktop.js');
+    const steps: string[] = [];
+    await expect(
+      approveUpdate(() => {
+        steps.push('preflight');
+        return Promise.reject(new Error('A turn is still running'));
+      }),
+    ).rejects.toThrow(/still running/);
+    expect(steps).toEqual(['preflight']);
+  });
+});

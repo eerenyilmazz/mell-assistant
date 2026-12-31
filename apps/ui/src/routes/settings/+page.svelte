@@ -2,6 +2,7 @@
   import type { PackResponse, ProviderResponse, SpendSummary } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { MellApi } from '../../lib/api.js';
+  import { type UpdateInfo, approveUpdate, checkForUpdate, inDesktop } from '../../lib/desktop.js';
   import {
     ADAPTER_DEFAULTS,
     type AdapterName,
@@ -25,6 +26,28 @@
   let caps = $state<Record<string, string>>({});
   let spend = $state<Record<string, SpendSummary>>({});
   let packs = $state<PackResponse[]>([]);
+  let update = $state<UpdateInfo | null | undefined>();
+  let updating = $state(false);
+
+  async function check(): Promise<void> {
+    try {
+      update = await checkForUpdate();
+      notice = update === null ? 'Mell is up to date.' : '';
+    } catch (e) {
+      notice = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  async function install(): Promise<void> {
+    updating = true;
+    notice = 'Waiting for running turns, then taking a backup snapshot…';
+    try {
+      await approveUpdate(() => api.updatePreflight());
+    } catch (e) {
+      updating = false;
+      notice = `The update did not start: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
 
   async function setPack(p: PackResponse, enabled: boolean, preApproved: boolean): Promise<void> {
     try {
@@ -245,6 +268,22 @@
       </tbody>
     </table>
 
+    {#if inDesktop()}
+      <h2>Updates</h2>
+      <p class="muted">
+        Updates are signed and checked before anything changes. Mell waits until no turn runs,
+        takes a backup snapshot, installs, and goes back to this version if the new one does not
+        start.
+      </p>
+      {#if update}
+        <p><strong>Version {update.version}</strong> is available.</p>
+        {#if update.notes}<pre class="notes">{update.notes}</pre>{/if}
+        <button disabled={updating} onclick={install}>Back up and install {update.version}</button>
+      {:else}
+        <button onclick={check}>Check for updates</button>
+      {/if}
+    {/if}
+
     <h2>Capability packs</h2>
     <p class="muted">
       A pack adds tools. Pre-approval lets its Launch and Control calls run without asking each time;
@@ -365,6 +404,12 @@
     border-radius: 6px;
     background: var(--bg);
     color: var(--text);
+  }
+  .notes {
+    white-space: pre-wrap;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    margin: 0;
   }
   .short {
     width: 5.5rem;

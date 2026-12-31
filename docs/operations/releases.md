@@ -35,7 +35,7 @@ How it is built (`.github/workflows/release.yml`):
 - The packaged app starts its own backend and reads `MELL_*` settings from `~/.config/mell/mell.env`; variables already set win. Other keys in the file are ignored.
 - A manual run, or a pull request that changes packaging, builds everything as a trial and keeps it for 14 days as a workflow artifact. Nothing is published.
 - A tag `v*` that is on `main` adds the attestation and publishes a **draft** release with the packages, `SHA256SUMS` and the CycloneDX SBOM. ADR 0029: no tag before the host gate.
-- The updater signature is added with in-app updates (P3-10, part 3).
+- The updater signature: `TAURI_SIGNING_PRIVATE_KEY` and its password as CI secrets; the public key in `apps/ui/src-tauri/updater.pub`. Until the owner creates the key pair, the file is empty and the app reports that updates are not set up.
 
 A local trial build under WSL or on the host: `MELL_NODE_BINARY="$(command -v node)" scripts/package-desktop.sh`.
 

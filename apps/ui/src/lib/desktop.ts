@@ -12,3 +12,24 @@ export async function desktopLaunchToken(): Promise<string | null> {
     return null;
   }
 }
+
+export interface UpdateInfo {
+  version: string;
+  notes: string | null;
+}
+
+export const inDesktop = (): boolean => isTauri();
+
+/** Asks the shell for a signed update; throws the shell's reason (for example: no key yet). */
+export function checkForUpdate(): Promise<UpdateInfo | null> {
+  return invoke<UpdateInfo | null>('update_check');
+}
+
+/**
+ * ADR 0027: the user approved, then the backend waits for running turns and takes the backup
+ * snapshot, and only then does the shell install (and restart). Each step stops the next on error.
+ */
+export async function approveUpdate(preflight: () => Promise<unknown>): Promise<void> {
+  await preflight();
+  await invoke('update_install');
+}
