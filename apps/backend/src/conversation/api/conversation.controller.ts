@@ -17,6 +17,28 @@ function toStreamEvent(event: TurnEvent, correlationId: string): StreamEvent {
   switch (event.type) {
     case 'turn.started':
       return { event: 'turn.started', data: { ...base, model: event.model } };
+    case 'context.ready':
+      return {
+        event: 'context.ready',
+        data: { ...base, memoryIds: [...event.memoryIds], tainted: event.tainted },
+      };
+    case 'memory.saved':
+      return {
+        event: 'memory.saved',
+        data: {
+          ...base,
+          entryId: event.entryId,
+          content: event.content,
+          confirmed: event.confirmed,
+        },
+      };
+    case 'memory.refused':
+      return { event: 'memory.refused', data: { ...base, reason: event.reason } };
+    case 'memory.forget_proposed':
+      return {
+        event: 'memory.forget_proposed',
+        data: { ...base, entries: event.entries.map((e) => ({ id: e.id, content: e.content })) },
+      };
     case 'delta':
       return { event: 'message.delta', data: { ...base, text: event.text } };
     case 'turn.completed':

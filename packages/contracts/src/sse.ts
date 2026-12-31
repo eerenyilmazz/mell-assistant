@@ -19,6 +19,21 @@ const usage = z.object({ inputTokens: z.number().int(), outputTokens: z.number()
 /** Events of the chat stream. Additive: clients ignore names and fields they do not know. */
 export const StreamEvent = z.discriminatedUnion('event', [
   z.object({ event: z.literal('turn.started'), data: base.extend({ model: z.string() }) }),
+  z.object({
+    event: z.literal('context.ready'),
+    data: base.extend({ memoryIds: z.array(z.string()), tainted: z.boolean() }),
+  }),
+  z.object({
+    event: z.literal('memory.saved'),
+    data: base.extend({ entryId: z.string(), content: z.string(), confirmed: z.boolean() }),
+  }),
+  z.object({ event: z.literal('memory.refused'), data: base.extend({ reason: z.string() }) }),
+  z.object({
+    event: z.literal('memory.forget_proposed'),
+    data: base.extend({
+      entries: z.array(z.object({ id: z.string(), content: z.string() })),
+    }),
+  }),
   z.object({ event: z.literal('message.delta'), data: base.extend({ text: z.string() }) }),
   z.object({
     event: z.literal('turn.completed'),

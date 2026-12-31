@@ -217,10 +217,52 @@
                   <button class="retry" onclick={() => ask(ex.question)}>Retry</button>
                 {/if}
               {/if}
+              {#if ex.saved}
+                <p class="memory">
+                  {#if ex.saved.undone}
+                    Removed from memory: “{ex.saved.content}”
+                  {:else}
+                    {ex.saved.confirmed ? 'Saved to memory' : 'Proposed for memory (needs review)'}:
+                    “{ex.saved.content}”
+                    <button class="inline" onclick={() => chat.undoSaved(ex)}>Undo</button>
+                  {/if}
+                </p>
+              {/if}
+              {#if ex.memoryRefused}
+                <p class="state warn">Not saved to memory: {ex.memoryRefused}</p>
+              {/if}
+              {#if ex.memoryError}<p class="state blocked" role="alert">{ex.memoryError}</p>{/if}
+              {#if ex.forget}
+                <div class="memory">
+                  {#if ex.forget.length === 0}
+                    <p>No memory entry matches. Open the Memory Center to find it.</p>
+                  {:else}
+                    <p>
+                      Delete these memory entries? Each one, with its history, is removed now and
+                      from backups within about three months.
+                    </p>
+                    <ul>
+                      {#each ex.forget as entry (entry.id)}
+                        <li>
+                          “{entry.content}”
+                          {#if entry.deleted}
+                            <span class="muted">· deleted</span>
+                          {:else}
+                            <button class="inline" onclick={() => chat.forgetEntry(ex, entry.id)}
+                              >Delete</button
+                            >
+                          {/if}
+                        </li>
+                      {/each}
+                    </ul>
+                  {/if}
+                </div>
+              {/if}
               {#if ex.status === 'completed' && ex.usage}
                 <p class="receipt">
                   {ex.model ?? ''} · {ex.usage.inputTokens + ex.usage.outputTokens} tokens
                   {#if ex.ttftMs !== undefined}· first token {ex.ttftMs} ms{/if}
+                  {#if ex.memoryIds?.length}· {ex.memoryIds.length} from memory{/if}
                 </p>
               {/if}
             </article>
@@ -428,6 +470,20 @@
   .retry {
     margin-top: 0.4rem;
     padding: 0.25rem 0.7rem;
+  }
+  .memory {
+    margin: 0.5rem 0 0;
+    padding: 0.4rem 0.6rem;
+    border-left: 3px solid var(--accent);
+    font-size: 0.9rem;
+  }
+  .memory p,
+  .memory ul {
+    margin: 0.2rem 0;
+  }
+  .inline {
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.5rem;
   }
   .receipt,
   .state {
