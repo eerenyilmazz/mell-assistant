@@ -90,7 +90,7 @@ export async function listDir(
 ): Promise<ListResult> {
   const root = await resolveInside(roots, path);
   const maxDepth = Math.min(Math.max(depth, 1), LIMITS.maxDepth);
-  const match = pattern === undefined ? undefined : globToRegExp(pattern);
+  const match = pattern === undefined ? undefined : globToRegExp(normalizePattern(pattern));
   const entries: ListEntry[] = [];
   let truncated = false;
   let level: string[] = [root];
@@ -146,6 +146,18 @@ export async function readFileCapped(roots: readonly string[], path: string): Pr
   } finally {
     await handle.close();
   }
+}
+
+/**
+ * Found in spike S1: models write ".pdf", "pdf" or "\.txt$" for "*.pdf" and "*.txt". These forms
+ * become the glob that was meant; anything else is used as given.
+ */
+export function normalizePattern(pattern: string): string {
+  const p = pattern.trim();
+  const regexExt = /^\^?\\?\.([\w-]{1,10})\$?$/.exec(p);
+  if (regexExt !== null) return `*.${regexExt[1] ?? ''}`;
+  if (/^[a-z0-9]{1,5}$/i.test(p)) return `*.${p}`;
+  return p;
 }
 
 /** `*` and `?` only; everything else is literal. */

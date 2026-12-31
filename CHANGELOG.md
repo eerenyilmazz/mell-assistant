@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/tools/` grown to 200 cases and `eval/retrieval/` to 300 queries over 150 facts. On the development PC: S1 199/200 (tool choice 0.995, valid calls 1.000, TTFT P50 352 ms); S4 `bge-m3` recall@5 0.957, hybrid with full-text × 0.25 0.957.
+
 - Vector memory retrieval: migration `0007_memory_embeddings` (pgvector, 1024 dimensions, HNSW cosine index, deleted with its entry), a loopback-only Ollama embedder (`MELL_EMBED_MODEL`, default `bge-m3`, `off` for full-text only), indexing on every write, a background backfill at start, and weighted fusion with full-text at 0.25. If the embedding model is down, writes still succeed and search falls back to full-text. `eval/memory/` with `bge-m3`: recall 1.000, 0 leaks.
 
 - Preliminary S1, S2 and S4 measurements on the development PC (RTX 4070): `qwen3:8b` valid calls and tool choice 1.000 on the seed set, TTFT P50 113 ms with thinking off; `bge-m3` recall@5 0.972, full-text 0.729, equal-weight hybrid 0.944. `mell-eval-live --think on|off`.
@@ -64,6 +66,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - README sections required by agent-playbook: Run, Owner, Playbook, Overrides, Out of scope.
 
 ### Fixed
+
+- Device server reads `.pdf`, `pdf` and `.txt$` patterns as the glob that was meant; the list tool's description names its common uses (S1 findings). The changed definition needs one re-approval on the host.
 
 - Device server maps the folder a model names ("/Indirilenler", "belgelerim", "~/Downloads") to the configured root with that name or its usual Turkish name; other paths are unchanged and the scope check still decides (S1 finding).
 - Chat turns ask Ollama for no thinking phase (`think: false`): qwen3:8b went from about 15 s to under 1 s to the first token.

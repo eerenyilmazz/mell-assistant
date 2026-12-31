@@ -58,6 +58,80 @@
 {"id":"fact-058","content":"Mell’in yerel portları yalnızca 127.0.0.1’e bağlı."}
 {"id":"fact-059","content":"Kızımın piyano dersi çarşamba 17:00’de."}
 {"id":"fact-060","content":"Hafta sonları kahvaltıyı geç yapıyoruz, 11 gibi."}
+{"id":"fact-061","content":"Eşimin adı Elif, öğretmen."}
+{"id":"fact-062","content":"Kızımın adı Defne, 9 yaşında."}
+{"id":"fact-063","content":"Evin aidatı ayda 1500 TL."}
+{"id":"fact-064","content":"Çamaşır makinesi pazar günleri çalıştırılıyor."}
+{"id":"fact-065","content":"Hafta içi öğle yemeğini ofiste yiyorum."}
+{"id":"fact-066","content":"Mell’de varsayılan profil personal."}
+{"id":"fact-067","content":"Work profilinde yalnızca no-train sağlayıcılar kullanılabilir."}
+{"id":"fact-068","content":"Onaylar 5 dakika sonra geçersiz oluyor."}
+{"id":"fact-069","content":"Activity log 13 ay saklanıyor."}
+{"id":"fact-070","content":"Yedeklerde 7 günlük, 4 haftalık ve 3 aylık kopya tutuluyor."}
+{"id":"fact-071","content":"Restore testi her ayın 1’inde çalışıyor."}
+{"id":"fact-072","content":"Mell’in backend portu 3000."}
+{"id":"fact-073","content":"Arayüz 5173 portunda açılıyor."}
+{"id":"fact-074","content":"Dosya okuma sınırı 64 KB."}
+{"id":"fact-075","content":"Klasör listelemede en fazla 200 öğe dönüyor."}
+{"id":"fact-076","content":"Araç turunda en fazla 4 tur çalışıyor."}
+{"id":"fact-077","content":"Bisikletle haftada iki kez işe gidiyorum."}
+{"id":"fact-078","content":"Kütüphane kartım Kadıköy Belediyesi’nden."}
+{"id":"fact-079","content":"Doğum günüm 3 Kasım."}
+{"id":"fact-080","content":"Kan grubum A Rh+."}
+{"id":"fact-081","content":"Gözlük numaram sağ -1,25, sol -1,50."}
+{"id":"fact-082","content":"Sigortam özel sağlık sigortası, poliçe Nisan’da yenilenir."}
+{"id":"fact-083","content":"Telefonum Android, Pixel 8."}
+{"id":"fact-084","content":"Yazıcı salonun köşesinde, Wi-Fi ile bağlı."}
+{"id":"fact-085","content":"Akşamları 21:00’den sonra kahve içmiyorum."}
+{"id":"fact-086","content":"Pazar sabahları annemi arıyorum."}
+{"id":"fact-087","content":"Bahçedeki domatesler haziranda ekildi."}
+{"id":"fact-088","content":"Arabanın muayenesi 2027 Ekim’de."}
+{"id":"fact-089","content":"Mutfak musluğu damlatıyor, tesisatçı çağrılacak."}
+{"id":"fact-090","content":"Ofis kartımı kaybedersem güvenliğe haber vermeliyim."}
+{"id":"fact-091","content":"Kod incelemesini çarşamba öğleden sonra yapıyorum."}
+{"id":"fact-092","content":"Sprintler iki hafta sürüyor."}
+{"id":"fact-093","content":"Mell’de tool tanımları SHA-256 ile sabitleniyor."}
+{"id":"fact-094","content":"Ses kontrolü Phase 3’te geliyor."}
+{"id":"fact-095","content":"Masa lambası için sıcak beyaz ampul aldım."}
+{"id":"fact-096","content":"Kedinin maması Royal Canin, günde iki öğün."}
+{"id":"fact-097","content":"Defne’nin öğretmeninin adı Zeynep Hanım."}
+{"id":"fact-098","content":"Elif’in doğum günü 21 Temmuz."}
+{"id":"fact-099","content":"Eski laptopum ThinkPad X1, artık kullanmıyorum."}
+{"id":"fact-100","content":"İzmir’e genellikle trenle gidiyorum."}
+{"id":"fact-101","content":"Haftalık market alışverişini cumartesi sabahı yapıyoruz."}
+{"id":"fact-102","content":"Su ısıtıcısı bozuldu, yenisini almam gerek."}
+{"id":"fact-103","content":"Ofiste masam pencere kenarında, 4. katta."}
+{"id":"fact-104","content":"Defne’nin yüzme kursu cumartesi 10:00’da."}
+{"id":"fact-105","content":"Kayınpederim emekli mühendis."}
+{"id":"fact-106","content":"Netflix aboneliği ayın 20’sinde yenileniyor."}
+{"id":"fact-107","content":"Evin kombisi Vaillant, bakımı ekimde yapılıyor."}
+{"id":"fact-108","content":"Arabanın lastikleri kasımda kışlığa değiştiriliyor."}
+{"id":"fact-109","content":"Ekip lideri Murat, ona Slack’ten yazıyorum."}
+{"id":"fact-110","content":"Yıllık iznimden 12 gün kaldı."}
+{"id":"fact-111","content":"Maaş her ayın 15’inde yatıyor."}
+{"id":"fact-112","content":"Kredi kartı son ödeme günü ayın 28’i."}
+{"id":"fact-113","content":"Vergi beyannamesini mart ayında veriyorum."}
+{"id":"fact-114","content":"Mell’in UI dili İngilizce, konuşma dili Türkçe."}
+{"id":"fact-115","content":"Mell model sağlayıcı kayıt defterinde Ollama varsayılan."}
+{"id":"fact-116","content":"Mell’de prompt injection testi 84 vakadan oluşuyor."}
+{"id":"fact-117","content":"Akşam yürüyüşünü sahilde yapıyorum."}
+{"id":"fact-118","content":"En sevdiğim renk lacivert."}
+{"id":"fact-119","content":"Kahvaltıda peynir ve zeytin olmazsa olmaz."}
+{"id":"fact-120","content":"Sağ dizimde eski bir menisküs sakatlığı var."}
+{"id":"fact-121","content":"Koşuya çıkarken kulaklık takmıyorum."}
+{"id":"fact-122","content":"Defne’nin karne günü 23 Ocak."}
+{"id":"fact-123","content":"Komşu Mehmet Bey’in köpeği Karabaş."}
+{"id":"fact-124","content":"Elif çikolatayı sever, çiçek alerjisi var."}
+{"id":"fact-125","content":"Yazlık evin anahtarı mutfak çekmecesinde."}
+{"id":"fact-126","content":"Wi-Fi şifresi buzdolabının üstündeki kartta yazılı."}
+{"id":"fact-127","content":"Arabayı genellikle Shell istasyonunda dolduruyorum."}
+{"id":"fact-128","content":"İş seyahatlerinde hep cam kenarı koltuk seçerim."}
+{"id":"fact-129","content":"Projede ESLint ve Prettier birlikte kullanılıyor."}
+{"id":"fact-130","content":"Mell testlerinde PostgreSQL 55432 portunda çalışıyor."}
+{"id":"fact-131","content":"Geceleri telefonu sessize alıyorum, 23:00’ten sonra."}
+{"id":"fact-132","content":"Evde iki bitki var: monstera ve pothos."}
+{"id":"fact-133","content":"Bitkileri haftada bir, pazartesi suluyorum."}
+{"id":"fact-134","content":"Defne pazartesi ve perşembe servisle gidiyor."}
 {"id":"distractor-001","content":"Mell projesinde Redis kullanmıyoruz."}
 {"id":"distractor-002","content":"Eski projede Java 8 vardı."}
 {"id":"distractor-003","content":"Komşunun kedisinin adı Pamuk."}

@@ -26,11 +26,11 @@ export function buildServer(roots: readonly string[]): McpServer {
   server.registerTool(
     'filesystem.list',
     {
-      description: `List entries under a configured directory. At most ${String(LIMITS.maxEntries)} entries and depth ${String(LIMITS.maxDepth)}; symlinks are not followed.`,
+      description: `List entries under a configured directory, for example to find pictures, PDFs or the newest file. At most ${String(LIMITS.maxEntries)} entries and depth ${String(LIMITS.maxDepth)}; symlinks are not followed.`,
       inputSchema: {
         path: z.string().min(1).max(1024),
         depth: z.number().int().min(1).max(LIMITS.maxDepth).default(1),
-        pattern: z.string().max(100).optional(),
+        pattern: z.string().max(100).describe('File name glob, for example *.pdf').optional(),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

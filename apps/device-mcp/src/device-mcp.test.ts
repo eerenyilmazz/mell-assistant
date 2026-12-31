@@ -7,7 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { LIMITS, OutsideRootsError, listDir, mapFolderName, readFileCapped } from './fs-tools.js';
+import {
+  LIMITS,
+  OutsideRootsError,
+  listDir,
+  mapFolderName,
+  normalizePattern,
+  readFileCapped,
+} from './fs-tools.js';
 import { buildServer } from './server.js';
 
 let base = '';
@@ -164,4 +171,17 @@ test('a folder alias cannot be used to escape the roots', async () => {
     readFileCapped([downloads], 'İndirilenler/../secret.txt'),
     OutsideRootsError,
   );
+});
+
+test('S1 finding: extension-only and regex-like patterns mean the glob', () => {
+  for (const [given, glob] of [
+    ['.pdf', '*.pdf'],
+    ['pdf', '*.pdf'],
+    ['\.txt$', '*.txt'],
+    ['^\.md$', '*.md'],
+    ['*.pdf', '*.pdf'],
+    ['rapor*', 'rapor*'],
+  ]) {
+    assert.equal(normalizePattern(given ?? ''), glob, given);
+  }
 });
