@@ -1,3 +1,5 @@
+import type { ToolCallRequest, ToolSpec } from '../../ai/domain/ports.js';
+
 export type TurnStatus = 'in_progress' | 'completed' | 'cancelled' | 'failed' | 'interrupted';
 
 export interface ConversationContext {
@@ -58,6 +60,9 @@ export interface TurnRepository {
     turnId: string;
     modelId: string;
     assistantText: string;
+    /** The turn read untrusted content; its answer is tainted too (PLAN 9.3). */
+    tainted: boolean;
+    taintSources: readonly string[];
     usage: TurnUsage;
   }): Promise<void>;
   finish(turnId: string, status: 'cancelled' | 'failed'): Promise<void>;
@@ -87,4 +92,24 @@ export interface TurnMemoryPort {
     readonly tainted: boolean;
     readonly messageId: string;
   }): Promise<{ readonly id: string; readonly confirmed: boolean }>;
+}
+
+/** What a tool call in a turn came to, as the turn pipeline needs it. */
+export type ToolCallOutcome =
+  | {
+      readonly kind: 'result';
+      /** Text for the model; untrusted unless the tool is structured-only. */
+      readonly content: string;
+      readonly refused: boolean;
+      /** The turn's taint after this call (PLAN 9.3). */
+      readonly tainted: boolean;
+    }
+  | { readonly kind: 'approval_required'; readonly approvalId: string; readonly expiresAt: string }
+  | { readonly kind: 'blocked'; readonly reason: string }
+  | { readonly kind: 'error'; readonly reason: string };
+
+/** What the turn pipeline needs from the tools module; every call passes the tool gate. */
+export interface TurnToolsPort {
+  offered(): Promise<readonly ToolSpec[]>;
+  call(call: ToolCallRequest, signal: AbortSignal, tainted: boolean): Promise<ToolCallOutcome>;
 }

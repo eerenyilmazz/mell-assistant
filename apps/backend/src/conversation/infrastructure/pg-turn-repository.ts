@@ -137,14 +137,16 @@ export class PgTurnRepository implements TurnRepository {
     turnId: string;
     modelId: string;
     assistantText: string;
+    tainted: boolean;
+    taintSources: readonly string[];
     usage: TurnUsage;
   }): Promise<void> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
       await client.query(
-        "INSERT INTO messages (turn_id, role, content) VALUES ($1, 'assistant', $2)",
-        [args.turnId, args.assistantText],
+        "INSERT INTO messages (turn_id, role, content, tainted) VALUES ($1, 'assistant', $2, $3)",
+        [args.turnId, args.assistantText, args.tainted],
       );
       await client.query(
         `INSERT INTO model_usage_logs (turn_id, model_id, input_tokens, output_tokens, ttft_ms, total_ms)
@@ -159,8 +161,8 @@ export class PgTurnRepository implements TurnRepository {
         ],
       );
       await client.query(
-        "UPDATE turns SET status = 'completed', finished_at = now() WHERE id = $1",
-        [args.turnId],
+        "UPDATE turns SET status = 'completed', finished_at = now(), tainted = $2, taint_sources = $3 WHERE id = $1",
+        [args.turnId, args.tainted, JSON.stringify(args.taintSources)],
       );
       await client.query('COMMIT');
     } catch (error) {

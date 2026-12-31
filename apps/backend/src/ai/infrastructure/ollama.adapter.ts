@@ -1,14 +1,47 @@
 import { z } from 'zod';
-import type { ChatChunk, ChatModelPort, ChatRequest, ProviderConfig } from '../domain/ports.js';
+import type {
+  ChatChunk,
+  ChatMessage,
+  ChatModelPort,
+  ChatRequest,
+  ProviderConfig,
+} from '../domain/ports.js';
 
 const Line = z.object({
-  message: z.object({ content: z.string() }).optional(),
+  message: z
+    .object({
+      content: z.string().optional(),
+      tool_calls: z
+        .array(
+          z.object({
+            function: z.object({
+              name: z.string().min(1).max(200),
+              arguments: z.record(z.string(), z.unknown()).default({}),
+            }),
+          }),
+        )
+        .max(8)
+        .optional(),
+    })
+    .optional(),
   done: z.boolean().optional(),
   prompt_eval_count: z.number().int().optional(),
   eval_count: z.number().int().optional(),
 });
 
 const TIMEOUT_MS = 120_000;
+
+const toWire = (m: ChatMessage): Record<string, unknown> => {
+  if (m.role === 'tool') return { role: 'tool', content: m.content, tool_name: m.toolName };
+  if (m.toolCalls !== undefined && m.toolCalls.length > 0) {
+    return {
+      role: m.role,
+      content: m.content,
+      tool_calls: m.toolCalls.map((c) => ({ function: { name: c.name, arguments: c.args } })),
+    };
+  }
+  return { role: m.role, content: m.content };
+};
 
 /** Ollama `/api/chat` streaming (NDJSON). Output is untrusted: each line is validated. */
 export function ollamaAdapter(provider: ProviderConfig): ChatModelPort {
@@ -20,7 +53,15 @@ export function ollamaAdapter(provider: ProviderConfig): ChatModelPort {
         body: JSON.stringify({
           model: request.model,
           stream: true,
-          messages: request.messages.map((m) => ({ role: m.role, content: m.content })),
+          messages: request.messages.map(toWire),
+          ...(request.tools === undefined || request.tools.length === 0
+            ? {}
+            : {
+                tools: request.tools.map((t) => ({
+                  type: 'function',
+                  function: { name: t.name, description: t.description, parameters: t.parameters },
+                })),
+              }),
         }),
         signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
       });
@@ -37,6 +78,12 @@ export function ollamaAdapter(provider: ProviderConfig): ChatModelPort {
           if (raw === '') continue;
           const line = Line.parse(JSON.parse(raw));
           if (line.message?.content) yield { type: 'delta', text: line.message.content };
+          for (const call of line.message?.tool_calls ?? []) {
+            yield {
+              type: 'tool_call',
+              call: { name: call.function.name, args: call.function.arguments },
+            };
+          }
           if (line.done === true) {
             yield {
               type: 'done',

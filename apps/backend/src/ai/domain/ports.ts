@@ -1,20 +1,39 @@
 import type { DataTier, Provenance } from './data-tier.js';
 
+/** A call the model asked for. Untrusted: the tool gate validates it before anything runs. */
+export interface ToolCallRequest {
+  readonly name: string;
+  readonly args: Record<string, unknown>;
+}
+
 export interface ChatMessage {
-  readonly role: 'system' | 'user' | 'assistant';
+  readonly role: 'system' | 'user' | 'assistant' | 'tool';
   readonly content: string;
   /** Every message states its provenance so the data-tier check cannot be skipped. */
   readonly source: Provenance;
+  /** Assistant messages: the calls the model made. */
+  readonly toolCalls?: readonly ToolCallRequest[];
+  /** Tool messages: the tool whose result this is. */
+  readonly toolName?: string;
+}
+
+/** A tool offered to the model: its pinned definition (PLAN 9.6). */
+export interface ToolSpec {
+  readonly name: string;
+  readonly description: string;
+  readonly parameters: unknown;
 }
 
 export interface ChatRequest {
   readonly model: string;
   readonly profile: string;
   readonly messages: readonly ChatMessage[];
+  readonly tools?: readonly ToolSpec[];
 }
 
 export type ChatChunk =
   | { readonly type: 'delta'; readonly text: string }
+  | { readonly type: 'tool_call'; readonly call: ToolCallRequest }
   | { readonly type: 'done'; readonly inputTokens: number; readonly outputTokens: number };
 
 /** The only thing business logic knows about a model runtime (PLAN 19 rule 1). */

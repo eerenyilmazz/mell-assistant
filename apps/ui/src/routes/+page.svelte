@@ -20,6 +20,14 @@
   let draft = $state('');
   let newModelName = $state('');
   let notice = $state('');
+  const TOOL_STATUS = {
+    running: 'running',
+    ok: 'done',
+    refused: 'refused by the device',
+    blocked: 'blocked by policy',
+    error: 'failed',
+    waiting: 'waiting for your approval',
+  } as const;
   let thread: HTMLElement | undefined = $state();
 
   const enabledModels = $derived(models.filter((m) => m.enabled));
@@ -201,6 +209,13 @@
               <div class="role">You</div>
               <p class="question">{ex.question}</p>
               <div class="role">Mell</div>
+              {#if ex.tools?.length}
+                <ul class="tools">
+                  {#each ex.tools as t (t.callId)}
+                    <li class={t.status}>⚙ {t.tool} · {TOOL_STATUS[t.status]}</li>
+                  {/each}
+                </ul>
+              {/if}
               <div class="answer">
                 {#each ex.blocks as block, i (i)}
                   <!-- Sanitised by DOMPurify in toBlocks (PLAN 16.0 rule 4). -->
@@ -263,6 +278,7 @@
                   {ex.model ?? ''} · {ex.usage.inputTokens + ex.usage.outputTokens} tokens
                   {#if ex.ttftMs !== undefined}· first token {ex.ttftMs} ms{/if}
                   {#if ex.memoryIds?.length}· {ex.memoryIds.length} from memory{/if}
+                  {#if ex.tainted}· read untrusted content{/if}
                 </p>
               {/if}
             </article>
@@ -470,6 +486,22 @@
   .retry {
     margin-top: 0.4rem;
     padding: 0.25rem 0.7rem;
+  }
+  .tools {
+    margin: 0.2rem 0 0.4rem;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+  .tools .blocked,
+  .tools .refused,
+  .tools .error {
+    color: var(--blocked);
+  }
+  .tools .waiting {
+    color: var(--warn);
   }
   .memory {
     margin: 0.5rem 0 0;

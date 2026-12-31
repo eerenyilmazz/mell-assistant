@@ -1622,6 +1622,157 @@
             "properties": {
               "event": {
                 "type": "string",
+                "const": "tool.proposed"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "callId": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "callId",
+                  "tool"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "tool.completed"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "callId": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "refused",
+                      "blocked",
+                      "error"
+                    ]
+                  },
+                  "tainted": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "callId",
+                  "tool",
+                  "status",
+                  "tainted"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "const": "approval.required"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "turnId": {
+                    "type": "string"
+                  },
+                  "correlationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "type": "number",
+                    "const": 1
+                  },
+                  "callId": {
+                    "type": "string"
+                  },
+                  "tool": {
+                    "type": "string"
+                  },
+                  "approvalId": {
+                    "type": "string"
+                  },
+                  "expiresAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "turnId",
+                  "correlationId",
+                  "schemaVersion",
+                  "callId",
+                  "tool",
+                  "approvalId",
+                  "expiresAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
                 "const": "turn.completed"
               },
               "data": {

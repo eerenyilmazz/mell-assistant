@@ -57,6 +57,7 @@ export interface CatalogOptions {
 export class ToolCatalog implements ToolsApi {
   /** Hash of each tool as offered in the current session, by name. */
   private offered = new Map<string, string>();
+  private definitions = new Map<string, ToolDefinition>();
   private deviceId: string | undefined;
 
   constructor(
@@ -71,9 +72,11 @@ export class ToolCatalog implements ToolsApi {
     const deviceId = await this.repo.ensureDevice(this.opts.deviceName ?? 'host');
     const stored = new Map((await this.repo.stored(deviceId)).map((t) => [t.name, t]));
     const offered = new Map<string, string>();
+    const definitions = new Map<string, ToolDefinition>();
     for (const def of await this.server.listDefinitions()) {
       const hash = definitionHash(def);
       offered.set(def.name, hash);
+      definitions.set(def.name, def);
       const before = stored.get(def.name);
       const status = nextStatus(before, hash);
       await this.repo.record(deviceId, def, hash, status);
@@ -86,7 +89,20 @@ export class ToolCatalog implements ToolsApi {
       }
     }
     this.offered = offered;
+    this.definitions = definitions;
     this.deviceId = deviceId;
+  }
+
+  /** Definitions the model may see: active, and exactly as approved (PLAN 9.6). */
+  async activeDefinitions(): Promise<ToolDefinition[]> {
+    if (this.deviceId === undefined) return [];
+    const active = (await this.repo.stored(this.deviceId)).filter(
+      (t) => t.status === 'active' && t.definitionHash === this.offered.get(t.name),
+    );
+    return active.flatMap((t) => {
+      const def = this.definitions.get(t.name);
+      return def === undefined ? [] : [def];
+    });
   }
 
   list(): Promise<ToolResponse[]> {
@@ -214,7 +230,12 @@ export class ToolCatalog implements ToolsApi {
       await log(decision.kind, 'error');
       throw e;
     }
-    await log(decision.kind, 'ok');
+    // The server refused (e.g. a path outside the allowed roots): logged as refused, not ok.
+    const refused =
+      typeof value === 'object' &&
+      value !== null &&
+      (value as { isError?: unknown }).isError === true;
+    await log(decision.kind, refused ? 'refused' : 'ok');
     taintAfter(name, turn, policies);
     return { kind: 'result', value };
   }

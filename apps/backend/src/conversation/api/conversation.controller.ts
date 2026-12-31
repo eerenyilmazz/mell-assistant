@@ -41,6 +41,30 @@ function toStreamEvent(event: TurnEvent, correlationId: string): StreamEvent {
       };
     case 'delta':
       return { event: 'message.delta', data: { ...base, text: event.text } };
+    case 'tool.proposed':
+      return { event: 'tool.proposed', data: { ...base, callId: event.callId, tool: event.tool } };
+    case 'tool.completed':
+      return {
+        event: 'tool.completed',
+        data: {
+          ...base,
+          callId: event.callId,
+          tool: event.tool,
+          status: event.status,
+          tainted: event.tainted,
+        },
+      };
+    case 'approval.required':
+      return {
+        event: 'approval.required',
+        data: {
+          ...base,
+          callId: event.callId,
+          tool: event.tool,
+          approvalId: event.approvalId,
+          expiresAt: event.expiresAt,
+        },
+      };
     case 'turn.completed':
       return {
         event: 'turn.completed',
