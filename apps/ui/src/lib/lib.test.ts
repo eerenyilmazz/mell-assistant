@@ -216,3 +216,16 @@ describe('Memory Center helpers (PLAN 16.3)', async () => {
     expect(deleteWarning({ content: 'Uses PG 17' })).toMatch(/earlier versions.*three months/);
   });
 });
+
+describe('active profile (ADR 0019)', () => {
+  it('uses the stored profile if it exists, else personal', async () => {
+    const { pickProfile } = await import('./profile.js');
+    const profiles = [
+      { id: 'w', name: 'work' },
+      { id: 'p', name: 'personal' },
+    ] as unknown as Parameters<typeof pickProfile>[0];
+    expect(pickProfile(profiles, 'work')?.id).toBe('w');
+    expect(pickProfile(profiles, 'gone')?.id).toBe('p');
+    expect(pickProfile([], 'work')).toBeUndefined();
+  });
+});

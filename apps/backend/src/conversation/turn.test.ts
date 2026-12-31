@@ -794,3 +794,66 @@ test(
     });
   },
 );
+
+test(
+  'ADR 0019: a work turn never sees personal memory, and personal never sees work',
+  { skip },
+  async () => {
+    await fixture(async (f) => {
+      const one = async (sql: string, args: unknown[] = []): Promise<string> =>
+        (await f.pool.query<{ id: string }>(sql, args)).rows[0]?.id ?? '';
+      const personal = await one('SELECT profile_id AS id FROM conversations WHERE id = $1', [
+        f.conversationId,
+      ]);
+      const user = await one('SELECT user_id AS id FROM profiles WHERE id = $1', [personal]);
+      const work = await one(
+        "INSERT INTO profiles (user_id, name) VALUES ($1, 'work') RETURNING id",
+        [user],
+      );
+      await f.pool.query(
+        'INSERT INTO personas (profile_id, version, active, settings) VALUES ($1, 1, true, \'{"name":"Mell"}\')',
+        [work],
+      );
+      const model = await one('SELECT model_id AS id FROM conversations WHERE id = $1', [
+        f.conversationId,
+      ]);
+      const workConversation = await one(
+        'INSERT INTO conversations (user_id, profile_id, model_id) VALUES ($1, $2, $3) RETURNING id',
+        [user, work, model],
+      );
+      const memory = memoryOf(f);
+      const o = f.orchestrator('local', reply('Tamam'), 5000, memory);
+      await collect(o.run(input(f, { content: 'Hatırla: kişisel banka şubem Kadıköy' }), live));
+      await collect(
+        o.run(
+          input(f, {
+            conversationId: workConversation,
+            idempotencyKey: 'w1',
+            content: 'Hatırla: iş sunucusu prod-7',
+          }),
+          live,
+        ),
+      );
+
+      const workTurn = await collect(
+        o.run(
+          input(f, {
+            conversationId: workConversation,
+            idempotencyKey: 'w2',
+            content: 'Banka şubem neresiydi?',
+          }),
+          live,
+        ),
+      );
+      const workReady = workTurn.find((e) => e.type === 'context.ready');
+      if (workReady?.type !== 'context.ready') return assert.fail('no context.ready');
+      assert.deepEqual(workReady.memoryIds, [], 'personal memory stays out of work');
+      assert.doesNotMatch(systemText(f.seen.at(-1)), /Kadıköy/);
+
+      await collect(
+        o.run(input(f, { idempotencyKey: 'p2', content: 'İş sunucusu hangisi?' }), live),
+      );
+      assert.doesNotMatch(systemText(f.seen.at(-1)), /prod-7/, 'work memory stays out of personal');
+    });
+  },
+);

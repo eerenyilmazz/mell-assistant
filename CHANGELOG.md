@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Profiles (P4-03, part 1, ADR 0019): the `work` profile is created at first run next to `personal`, each with its own persona. The sidebar has a profile switch (an explicit action that closes the open chat, remembered in the browser); the conversation list and the Memory Center follow it. A test shows a `work` turn never sees `personal` memory and the other way round. Packs and folders per profile follow.
+
 - Media pack (P4-02): `media.spotify` searches and plays in the Spotify app (`spotify:` link) or the web player, `media.youtube` opens a real YouTube link or searches YouTube, `media.control` plays, pauses or skips through MPRIS (`playerctl`, host adapter). Links are built in the device server, so a look-alike host such as `youtube.com.evil.example` becomes a search. Queries are free text to a third party and stop in a tainted turn; `media.control` is structured Control. Like every pack it starts off, and its new tool definitions wait for approval.
 
 - In-app updates in the desktop shell (P3-10, part 3b): `tauri-plugin-updater` 2.14.1 checks the signed manifest on GitHub Releases; after the user approves, the backend preflight waits for turns and takes the snapshot, then the shell keeps the previous AppImage, installs and restarts; if the new backend does not come up, the previous AppImage is put back. Updates stay off until the updater public key is committed (`apps/ui/src-tauri/updater.pub`, empty now). Settings shows an Updates section inside the desktop app.

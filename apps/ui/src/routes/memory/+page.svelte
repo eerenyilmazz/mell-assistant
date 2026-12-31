@@ -2,6 +2,7 @@
   import type { MemoryEntryResponse, MemoryScopeResponse } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { ApiProblem, MellApi } from '../../lib/api.js';
+  import { pickProfile, storedProfileName } from '../../lib/profile.js';
   import {
     countsByScope,
     deleteWarning,
@@ -111,7 +112,8 @@
       status = 'signed-out';
       return;
     }
-    profileId = (await api.profiles())[0]?.id ?? '';
+    // The Memory Center shows the active profile's memory only (ADR 0019).
+    profileId = pickProfile(await api.profiles(), storedProfileName())?.id ?? '';
     await load();
   });
 </script>
