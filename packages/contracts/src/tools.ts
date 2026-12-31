@@ -32,6 +32,14 @@ export const ApprovedCallResponse = z.discriminatedUnion('status', [
 ]);
 export type ApprovedCallResponse = z.infer<typeof ApprovedCallResponse>;
 
+/** `GET /api/tools/status`: the device tool server (PLAN 15, Phase 3 exit). */
+export const ToolServerStatusResponse = z.object({
+  state: z.enum(['up', 'restarting', 'none']),
+  restarts: z.number().int(),
+  since: z.string().nullable(),
+});
+export type ToolServerStatusResponse = z.infer<typeof ToolServerStatusResponse>;
+
 /** Approves exactly the definition the user saw: the hash must still be the pending one. */
 export const DefinitionApprovalRequest = z.object({ hash: z.string().regex(/^[0-9a-f]{64}$/) });
 export type DefinitionApprovalRequest = z.infer<typeof DefinitionApprovalRequest>;

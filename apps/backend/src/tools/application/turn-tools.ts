@@ -67,6 +67,9 @@ export function turnTools(
         if (error instanceof ApiError && error.code === 'POLICY_DENIED') {
           return { kind: 'blocked', reason: error.detail ?? 'not allowed' };
         }
+        if (error instanceof ApiError && error.code === 'NOT_READY') {
+          return { kind: 'error', reason: error.detail ?? 'the tool server is restarting' };
+        }
         // Never pass internals to the model or the user; the activity log has the outcome.
         return { kind: 'error', reason: 'the tool did not answer' };
       }

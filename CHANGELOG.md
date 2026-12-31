@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Tool server health (P3-03): the device server runs under a supervisor. A crash shows `restarting` (`GET /api/tools/status`, sidebar line), calls fail at once with `NOT_READY` instead of hanging, and the server restarts with backoff (1, 2, 5, 10, 30 s); its definitions are pinned again before any call, so a changed tool stays disabled.
+
 - Capability packs (P3-02, PLAN 6.3): migration `0009_capabilities`; pack manifests with a reviewed action class per tool (an unknown class fails validation, SEC-12); a pack starts off; only enabled packs add policies, so turning one off removes its tools from the next call of the same turn; per-pack pre-approval feeds the Permission Engine, which still limits it; a changed manifest turns the pack off. `GET /api/packs`, `PUT /api/packs/{name}/state`, and a packs section on the settings screen.
 
 - ADR 0029: development continues before the host exists. The phase 2 gate is split into a development gate (met) and a host gate (open until the Kubuntu SSD); later phases start now, with each work package tagged `portable` or `host`; no release and no real personal data before the host gate; security rules unchanged.

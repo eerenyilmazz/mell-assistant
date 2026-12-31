@@ -17,6 +17,7 @@ import type {
   CreateProviderRequest,
   SpendSummary,
   PackResponse,
+  ToolServerStatusResponse,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -96,6 +97,12 @@ export class MellApi {
     prices?: { inputUsdPerMTok: number; outputUsdPerMTok: number },
   ): Promise<ModelResponse> {
     return this.post<ModelResponse>('/api/ai/models', { providerId, name, ...prices });
+  }
+
+  /** Health of the device tool server (PLAN 15, Phase 3). */
+  async toolStatus(): Promise<ToolServerStatusResponse> {
+    const res = await this.request('/api/tools/status', { method: 'GET' });
+    return (await res.json()) as ToolServerStatusResponse;
   }
 
   /** Capability packs (PLAN 6.3). */

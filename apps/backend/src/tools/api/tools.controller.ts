@@ -1,5 +1,9 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post } from '@nestjs/common';
-import { DefinitionApprovalRequest, type ToolResponse } from '@mell/contracts';
+import {
+  DefinitionApprovalRequest,
+  type ToolResponse,
+  type ToolServerStatusResponse,
+} from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import { parseBody, requireIdempotencyKey, UUID } from '../../common/idempotency.js';
 import type { ToolsApi } from '../application/tool-catalog.js';
@@ -12,6 +16,12 @@ export class ToolsController {
   @Get()
   async list(): Promise<{ items: ToolResponse[] }> {
     return { items: await this.tools.list() };
+  }
+
+  /** A crashed server shows `restarting` here until it is back (PLAN 15, Phase 3). */
+  @Get('status')
+  status(): ToolServerStatusResponse {
+    return this.tools.serverStatus();
   }
 
   @Post(':id/definition-approval')
