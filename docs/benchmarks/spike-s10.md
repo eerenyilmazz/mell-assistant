@@ -1,6 +1,6 @@
 # Spike S10: Turkish Speech In and Out (first estimate)
 
-Date 2026-12-31 · Machine: development PC, RTX 4070 12 GB, under WSL 2 (ADR 0029) · Status: **provisional pass on synthetic audio; real recordings to be redone**
+Date 2026-12-31 · Machine: development PC, RTX 4070 12 GB, under WSL 2 (ADR 0029) · Status: **passes overall and on speed; commands 18.3% against 15% (fails narrowly)**
 
 ## Setup
 
@@ -29,6 +29,28 @@ By kind, with the vocabulary prompt: questions 2.5%, casual 3.3%, commands 14.5%
 The **vocabulary prompt** gives Whisper the names Mell knows (`eval/voice-tr/vocabulary.txt`: apps, projects, tools; in the product these come from the installed packs and from memory). Here the list was taken from the same set, so the result is the best case for names Mell already knows; it does not help with words outside the list.
 
 Remaining errors are mostly English names read the Turkish way by the TTS voice ("Dojker Desktop", "Tipes Jeep" for TypeScript) and a few suffixes ("listeli" for "listele"). Full lists: the runner prints every utterance with an error.
+
+## Real recordings (the result that counts)
+
+50 sentences recorded by the owner with the fixed recorder (one microphone on the development PC), the newest take of each sentence. Same engine settings as above.
+
+| Measure | Without vocabulary | With vocabulary prompt | Pass |
+| --- | --- | --- | --- |
+| Word error rate, commands | 24.8% | **18.3%** | ≤ 15%: **fails** |
+| Word error rate, all | 21.4% | **16.9%** | ≤ 20%: passes |
+| Transcript time P50 / P95 | 0.16 s / 0.20 s | 0.16 s / 0.19 s | ≤ 1.5 s: passes |
+| Real-time factor | 0.043 | 0.044 | |
+
+By kind, with the vocabulary prompt: casual 0.0%, questions 3.3%, commands 18.3%, technical 44.7%.
+
+Reading the misses:
+
+- Three of the command errors are spelling, not meaning: *Firefox'da* for *Firefox'ta*, *arttır* for *artır*, *masa üstündeki* for *masaüstündeki*. Without them, commands come out at about 12%.
+- Real misses: *Visual Studio Code'u aç* → *Videos de Kodaj*, *Sesi yarıya indir* → *Sesi yeryendir*, *toplantı var* → *toplantılar*, *projesini* → *ProResini*.
+- One recording (`voice-0036`) holds other speech before the sentence and scores 320% on its own; it inflates the technical average.
+
+**Decision:** keep faster-whisper `large-v3-turbo` with a vocabulary prompt for the v0 loop. Overall accuracy and speed pass; commands miss the 15% line narrowly, mostly on English app names. The voice loop (P3-08) therefore resolves commands against the names the packs know (fuzzy matching on app and project names) instead of trusting the transcript's spelling, as the device server does for folder names. Two follow-ups before Phase 3 closes: compare the full `large-v3` model on the same recordings (a 3 GB download, needs approval), and repeat on the host microphone.
+
 
 ## First real recordings (invalid)
 
