@@ -14,6 +14,10 @@ export const PackResponse = z.object({
 });
 export type PackResponse = z.infer<typeof PackResponse>;
 
-/** `PUT /api/packs/{name}/state`. Pre-approval needs the pack on; turning it off clears it. */
-export const PackStateRequest = z.object({ enabled: z.boolean(), preApproved: z.boolean() });
+/** `PUT /api/packs/{name}/state` for one profile. Pre-approval needs the pack on; turning it off clears it. */
+export const PackStateRequest = z.object({
+  profileId: z.uuid(),
+  enabled: z.boolean(),
+  preApproved: z.boolean(),
+});
 export type PackStateRequest = z.infer<typeof PackStateRequest>;

@@ -18,6 +18,7 @@ export interface NewApproval {
   readonly toolDefinitionId: string;
   readonly deviceId: string;
   readonly turnId?: string;
+  readonly profileId?: string;
   readonly correlationId: string;
   readonly toolName: string;
   readonly actionClass: ApprovalResponse['actionClass'];
@@ -47,9 +48,15 @@ export interface ApprovalRepository {
    */
   consume(id: string, current: Binding): Promise<ConsumeResult>;
   /** An approved, unexpired, not yet consumed approval: what it allows to run. */
-  approved(
-    id: string,
-  ): Promise<{ toolName: string; args: Record<string, unknown>; tainted: boolean } | undefined>;
+  approved(id: string): Promise<
+    | {
+        toolName: string;
+        args: Record<string, unknown>;
+        tainted: boolean;
+        profileId: string | null;
+      }
+    | undefined
+  >;
   /** Marks pending approvals past their expiry; returns how many. */
   expire(): Promise<number>;
 }

@@ -2,6 +2,7 @@
   import type { PackResponse, ProviderResponse, SpendSummary } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { MellApi } from '../../lib/api.js';
+  import { pickProfile, storedProfileName } from '../../lib/profile.js';
   import { type UpdateInfo, approveUpdate, checkForUpdate, inDesktop } from '../../lib/desktop.js';
   import {
     ADAPTER_DEFAULTS,
@@ -26,6 +27,8 @@
   let caps = $state<Record<string, string>>({});
   let spend = $state<Record<string, SpendSummary>>({});
   let packs = $state<PackResponse[]>([]);
+  // Packs belong to a profile (ADR 0019): this page shows the active one's.
+  let packProfile = $state<{ id: string; name: string } | undefined>();
   let update = $state<UpdateInfo | null | undefined>();
   let updating = $state(false);
 
@@ -51,8 +54,9 @@
 
   async function setPack(p: PackResponse, enabled: boolean, preApproved: boolean): Promise<void> {
     try {
-      await api.setPackState(p.name, enabled, preApproved);
-      packs = await api.packs();
+      if (packProfile === undefined) return;
+      await api.setPackState(packProfile.id, p.name, enabled, preApproved);
+      packs = await api.packs(packProfile.id);
       notice = enabled
         ? `${p.name} is on${preApproved ? ' and pre-approved' : ''}.`
         : `${p.name} is off; its tools are gone from the next call.`;
@@ -72,7 +76,8 @@
     try {
       providers = await api.providers();
       spend = Object.fromEntries((await api.spend()).map((s) => [s.providerId, s]));
-      packs = await api.packs();
+      packProfile = pickProfile(await api.profiles(), storedProfileName());
+      packs = packProfile === undefined ? [] : await api.packs(packProfile.id);
       status = 'ready';
     } catch {
       status = 'error';
@@ -284,7 +289,7 @@
       {/if}
     {/if}
 
-    <h2>Capability packs</h2>
+    <h2>Capability packs{packProfile ? ` (${packProfile.name} profile)` : ''}</h2>
     <p class="muted">
       A pack adds tools. Pre-approval lets its Launch and Control calls run without asking each time;
       Write still asks in a turn that read untrusted content, and External, Destructive and Financial

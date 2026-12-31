@@ -129,14 +129,19 @@ export class MellApi {
   }
 
   /** Capability packs (PLAN 6.3). */
-  packs(): Promise<PackResponse[]> {
-    return this.list<PackResponse>('/api/packs');
+  packs(profileId: string): Promise<PackResponse[]> {
+    return this.list<PackResponse>(`/api/packs?profileId=${profileId}`);
   }
 
-  async setPackState(name: string, enabled: boolean, preApproved: boolean): Promise<PackResponse> {
+  async setPackState(
+    profileId: string,
+    name: string,
+    enabled: boolean,
+    preApproved: boolean,
+  ): Promise<PackResponse> {
     const res = await this.request(`/api/packs/${name}/state`, {
       method: 'PUT',
-      body: { enabled, preApproved },
+      body: { profileId, enabled, preApproved },
     });
     return (await res.json()) as PackResponse;
   }

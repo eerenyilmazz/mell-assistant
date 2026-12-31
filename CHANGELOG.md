@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Packs per profile (P4-03, part 2, ADR 0019): migration `0010_profile_capabilities` keeps each profile's pack choices (earlier ones move to `personal`); the Permission Engine gets the turn's profile, so a pack on in `personal` stays off in `work`, and a call without a profile gets the core tools only. An approval records its profile and runs under that profile's policies. A changed manifest turns the pack off in every profile. `GET /api/packs?profileId=`; the settings screen shows the active profile's packs.
+
 - Profiles (P4-03, part 1, ADR 0019): the `work` profile is created at first run next to `personal`, each with its own persona. The sidebar has a profile switch (an explicit action that closes the open chat, remembered in the browser); the conversation list and the Memory Center follow it. A test shows a `work` turn never sees `personal` memory and the other way round. Packs and folders per profile follow.
 
 - Media pack (P4-02): `media.spotify` searches and plays in the Spotify app (`spotify:` link) or the web player, `media.youtube` opens a real YouTube link or searches YouTube, `media.control` plays, pauses or skips through MPRIS (`playerctl`, host adapter). Links are built in the device server, so a look-alike host such as `youtube.com.evil.example` becomes a search. Queries are free text to a third party and stop in a tainted turn; `media.control` is structured Control. Like every pack it starts off, and its new tool definitions wait for approval.

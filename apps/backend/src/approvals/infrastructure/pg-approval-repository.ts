@@ -47,8 +47,8 @@ export class PgApprovalRepository implements ApprovalRepository {
       `INSERT INTO approval_requests
          (turn_id, tool_definition_id, device_id, correlation_id, tool_name, args, resolved_scope,
           reason, tainted, tool_definition_hash, canonical_args_hash, scope_hash, expires_at,
-          action_class)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+          action_class, profile_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        RETURNING ${COLUMNS}`,
       [
         a.turnId ?? null,
@@ -65,6 +65,7 @@ export class PgApprovalRepository implements ApprovalRepository {
         a.binding.scopeHash,
         a.expiresAt,
         a.actionClass,
+        a.profileId ?? null,
       ],
     );
     const row = rows[0];
@@ -91,22 +92,34 @@ export class PgApprovalRepository implements ApprovalRepository {
     return row === undefined ? undefined : toResponse(row);
   }
 
-  async approved(
-    id: string,
-  ): Promise<{ toolName: string; args: Record<string, unknown>; tainted: boolean } | undefined> {
+  async approved(id: string): Promise<
+    | {
+        toolName: string;
+        args: Record<string, unknown>;
+        tainted: boolean;
+        profileId: string | null;
+      }
+    | undefined
+  > {
     const { rows } = await this.pool.query<{
       tool_name: string;
       args: Record<string, unknown>;
       tainted: boolean;
+      profile_id: string | null;
     }>(
-      `SELECT tool_name, args, tainted FROM approval_requests
+      `SELECT tool_name, args, tainted, profile_id FROM approval_requests
         WHERE id = $1 AND status = 'approved' AND expires_at > now()`,
       [id],
     );
     const row = rows[0];
     return row === undefined
       ? undefined
-      : { toolName: row.tool_name, args: row.args, tainted: row.tainted };
+      : {
+          toolName: row.tool_name,
+          args: row.args,
+          tainted: row.tainted,
+          profileId: row.profile_id,
+        };
   }
 
   async consume(id: string, current: Binding): Promise<ConsumeResult> {

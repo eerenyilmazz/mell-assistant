@@ -106,7 +106,7 @@ const approvalRepo = new PgApprovalRepository(pool);
 const packs = new PackService(new PgPackRepository(pool), activity);
 await packs.register(SHIPPED_PACKS);
 const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
-  policies: () => packs.policies(),
+  policies: (profileId) => packs.policies(profileId),
   approvals: approvalRepo,
   activity,
   onMismatch: (approvalId, fields) => {
@@ -144,7 +144,7 @@ const app = await createApp(config, logger, {
     logger,
     {},
     turnMemory(memory),
-    turnTools(tools, () => packs.preApproved()),
+    turnTools(tools, (profileId) => packs.preApproved(profileId)),
     new PgSpendGuard(pool),
   ),
   conversations: new ConversationService(new PgConversationRepository(pool)),

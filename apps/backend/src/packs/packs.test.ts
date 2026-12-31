@@ -80,6 +80,8 @@ async function withPacks(
     catalog: ToolCatalog;
     launched: string[];
     pool: pg.Pool;
+    personal: string;
+    work: string;
   }) => Promise<void>,
 ): Promise<void> {
   await withScratchDb(async (client, connectionString) => {
@@ -101,38 +103,47 @@ async function withPacks(
     const packs = new PackService(new PgPackRepository(pool));
     await packs.register([apps]);
     const catalog = new ToolCatalog(new PgToolRepository(pool), await McpToolServer.connect(b), {
-      policies: () => packs.policies(),
+      policies: (profileId) => packs.policies(profileId),
     });
     await catalog.sync();
     for (const t of await catalog.list()) await catalog.approve(t.id, t.pendingHash);
+    const id = async (name: string) =>
+      (await pool.query<{ id: string }>('SELECT id FROM profiles WHERE name = $1', [name])).rows[0]
+        ?.id ?? '';
+    const personal = await id('personal');
+    const work = await id('work');
     try {
-      await run({ packs, catalog, launched, pool });
+      await run({ packs, catalog, launched, pool, personal, work });
     } finally {
       await pool.end();
     }
   });
 }
 
-const turn = (packs: PackService) => ({ tainted: false, preApproved: packs.preApproved() });
+const turn = (packs: PackService, profileId: string) => ({
+  tainted: false,
+  preApproved: packs.preApproved(profileId),
+  profileId,
+});
 const denied = (e: unknown) => e instanceof ApiError && e.code === 'POLICY_DENIED';
 
 test(
   'a pack starts off; its tool is not offered or run until the user turns it on',
   { skip },
   async () => {
-    await withPacks(async ({ packs, catalog, launched }) => {
+    await withPacks(async ({ packs, catalog, launched, personal: p }) => {
       assert.deepEqual(
-        (await packs.list()).map((p) => [p.name, p.enabled, p.preApproved]),
+        (await packs.list(p)).map((x) => [x.name, x.enabled, x.preApproved]),
         [['apps', false, false]],
       );
-      assert.ok((await catalog.activeDefinitions()).every((d) => d.name !== 'apps.launch'));
+      assert.ok((await catalog.activeDefinitions(p)).every((d) => d.name !== 'apps.launch'));
       await assert.rejects(
-        catalog.call('apps.launch', { app: 'firefox' }, signal, turn(packs)),
+        catalog.call('apps.launch', { app: 'firefox' }, signal, turn(packs, p)),
         denied,
       );
-      await packs.setState('apps', true, true);
-      assert.ok((await catalog.activeDefinitions()).some((d) => d.name === 'apps.launch'));
-      const ran = await catalog.call('apps.launch', { app: 'firefox' }, signal, turn(packs));
+      await packs.setState(p, 'apps', true, true);
+      assert.ok((await catalog.activeDefinitions(p)).some((d) => d.name === 'apps.launch'));
+      const ran = await catalog.call('apps.launch', { app: 'firefox' }, signal, turn(packs, p));
       assert.equal(ran.kind, 'result', 'pre-approved Launch runs without an approval');
       assert.deepEqual(launched, ['firefox']);
     });
@@ -143,14 +154,14 @@ test(
   'disabling a pack removes its tools for the next call of the same turn (PLAN 15, Phase 3)',
   { skip },
   async () => {
-    await withPacks(async ({ packs, catalog, launched }) => {
-      await packs.setState('apps', true, true);
-      const sameTurn = turn(packs);
+    await withPacks(async ({ packs, catalog, launched, personal: p }) => {
+      await packs.setState(p, 'apps', true, true);
+      const sameTurn = turn(packs, p);
       await catalog.call('apps.launch', { app: 'a' }, signal, sameTurn);
-      await packs.setState('apps', false, true);
+      await packs.setState(p, 'apps', false, true);
       await assert.rejects(catalog.call('apps.launch', { app: 'b' }, signal, sameTurn), denied);
       assert.deepEqual(launched, ['a']);
-      const state = (await packs.list())[0];
+      const state = (await packs.list(p))[0];
       assert.equal(state?.preApproved, false, 'turning a pack off clears its pre-approval');
     });
   },
@@ -160,17 +171,50 @@ test(
   'without pre-approval a Launch call asks; a changed manifest turns the pack off',
   { skip },
   async () => {
-    await withPacks(async ({ packs, catalog, pool }) => {
-      await packs.setState('apps', true, false);
+    await withPacks(async ({ packs, catalog, pool, personal: p, work: w }) => {
+      await packs.setState(p, 'apps', true, false);
       // No approval repository in this catalog: "ask" is refused, so nothing runs unasked.
-      await assert.rejects(catalog.call('apps.launch', { app: 'x' }, signal, turn(packs)), denied);
-      await packs.setState('apps', true, true);
+      await assert.rejects(
+        catalog.call('apps.launch', { app: 'x' }, signal, turn(packs, p)),
+        denied,
+      );
+      await packs.setState(p, 'apps', true, true);
+      await packs.setState(w, 'apps', true, true);
       const changed = new PackService(new PgPackRepository(pool));
       await changed.register([{ ...apps, version: 2, description: 'Now also closes apps.' }]);
-      assert.deepEqual(
-        (await changed.list()).map((p) => [p.enabled, p.preApproved]),
-        [[false, false]],
+      for (const profile of [p, w]) {
+        assert.deepEqual(
+          (await changed.list(profile)).map((x) => [x.enabled, x.preApproved]),
+          [[false, false]],
+          'off in every profile',
+        );
+      }
+    });
+  },
+);
+
+test(
+  'ADR 0019: a pack on in personal stays off in work, and a call without a profile gets core tools only',
+  { skip },
+  async () => {
+    await withPacks(async ({ packs, catalog, launched, personal: p, work: w }) => {
+      await packs.setState(p, 'apps', true, true);
+      assert.ok((await catalog.activeDefinitions(p)).some((d) => d.name === 'apps.launch'));
+      assert.ok((await catalog.activeDefinitions(w)).every((d) => d.name !== 'apps.launch'));
+      await assert.rejects(
+        catalog.call('apps.launch', { app: 'x' }, signal, turn(packs, w)),
+        denied,
       );
+      await assert.rejects(
+        catalog.call('apps.launch', { app: 'x' }, signal, {
+          tainted: false,
+          preApproved: new Set(),
+        }),
+        denied,
+        'no profile: fail closed',
+      );
+      await catalog.call('apps.launch', { app: 'y' }, signal, turn(packs, p));
+      assert.deepEqual(launched, ['y']);
     });
   },
 );

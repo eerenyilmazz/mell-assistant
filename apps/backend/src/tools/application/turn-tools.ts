@@ -7,11 +7,11 @@ import { resultText } from './tool-result.js';
 export function turnTools(
   catalog: ToolCatalog,
   /** Tools of pre-approved packs (PLAN 6.3); the engine still limits what this allows. */
-  preApproved: () => ReadonlySet<string> = () => new Set(),
+  preApproved: (profileId: string) => ReadonlySet<string> = () => new Set(),
 ): TurnToolsPort {
   return {
-    async offered() {
-      return (await catalog.activeDefinitions()).map((d) => ({
+    async offered(profileId) {
+      return (await catalog.activeDefinitions(profileId)).map((d) => ({
         name: d.name,
         description: d.description ?? '',
         parameters: d.inputSchema ?? { type: 'object', properties: {} },
@@ -50,8 +50,8 @@ export function turnTools(
         };
       }
     },
-    async call(call, signal, tainted): Promise<ToolCallOutcome> {
-      const turn = { tainted, preApproved: preApproved() };
+    async call(call, signal, tainted, profileId): Promise<ToolCallOutcome> {
+      const turn = { tainted, preApproved: preApproved(profileId), profileId };
       try {
         const outcome = await catalog.call(call.name, call.args, signal, turn);
         if (outcome.kind === 'approval_required') {

@@ -126,7 +126,7 @@ export class TurnOrchestrator {
       ...request,
       messages: [...request.messages, probe],
     });
-    return violation === null ? this.tools.offered() : [];
+    return violation === null ? this.tools.offered(conversation.profileId) : [];
   }
 
   async *run(input: TurnInput, signal: AbortSignal): AsyncGenerator<TurnEvent> {
@@ -332,7 +332,7 @@ export class TurnOrchestrator {
         for (const call of calls) {
           const callId = randomUUID();
           yield { type: 'tool.proposed', turnId, callId, tool: call.name };
-          const outcome = await tools.call(call, turnSignal, turnTainted);
+          const outcome = await tools.call(call, turnSignal, turnTainted, conversation.profileId);
           switch (outcome.kind) {
             case 'result':
               if (outcome.tainted && !turnTainted) taintSources.add(call.name);
