@@ -17,6 +17,7 @@ export const config = {
   logLevel: 'error' as const,
   embedModel: null,
   voice: null,
+  uiDir: null,
   uiOrigins: [UI_ORIGIN],
 };
 

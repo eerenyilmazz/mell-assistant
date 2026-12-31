@@ -36,6 +36,7 @@ import { PgConversationRepository } from './conversation/infrastructure/pg-conve
 import { ensureDefaults } from './db/defaults.js';
 import { PgTurnRepository } from './conversation/infrastructure/pg-turn-repository.js';
 import { LaunchTokenStore } from './security/domain/launch-token.js';
+import { serveUi } from './common/ui-static.js';
 import { checkSecretStore } from './secrets/domain/secret-store.js';
 import { SecretToolStore } from './secrets/infrastructure/secret-tool.store.js';
 
@@ -163,6 +164,14 @@ const app = await createApp(config, logger, {
   secretsMode,
   checks: [{ name: 'database', run: () => pool.query('SELECT 1').then(() => undefined) }],
 });
+if (config.uiDir !== null) {
+  const port = String(config.port);
+  await serveUi(
+    app.getHttpAdapter().getInstance(),
+    config.uiDir,
+    new Set([`${config.host}:${port}`, `127.0.0.1:${port}`, `localhost:${port}`]),
+  );
+}
 await app.listen(config.port, config.host);
 logger.info({ host: config.host, port: config.port }, 'backend listening');
 
