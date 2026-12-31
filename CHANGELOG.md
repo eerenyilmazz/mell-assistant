@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Spike S10 on real recordings: faster-whisper `large-v3-turbo` with a vocabulary prompt reaches 16.9% word errors overall (passes) and 18.3% on commands (fails the 15% line narrowly, mostly English app names), transcripts in 0.16 s. The engine pair stays; the voice loop will match commands against known app and project names.
+
 - Spike S10, first estimate (P3-07): `eval/voice-tr/` (50 sentences, a vocabulary list), `scripts/voice/s10_spike.py` and a browser recorder (`scripts/voice/recorder.html`). On synthetic audio, faster-whisper `large-v3-turbo` with a vocabulary prompt reaches 14.5% word errors on commands and 11.0% overall, transcripts in 0.26 s; Piper `tr_TR-dfki-medium` gives first audio in 76 ms. Provisional engine pair for the v0 loop; real recordings pending ([report](docs/benchmarks/spike-s10.md)).
 
 - Tool server health (P3-03): the device server runs under a supervisor. A crash shows `restarting` (`GET /api/tools/status`, sidebar line), calls fail at once with `NOT_READY` instead of hanging, and the server restarts with backoff (1, 2, 5, 10, 30 s); its definitions are pinned again before any call, so a changed tool stays disabled.
