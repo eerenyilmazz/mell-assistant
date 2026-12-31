@@ -18,7 +18,11 @@ struct Backend(Mutex<Option<Child>>);
 
 #[tauri::command]
 fn take_launch_token(state: tauri::State<'_, Launch>) -> Option<String> {
-    state.0.lock().ok()?.take()
+    let token = state.0.lock().ok()?.take();
+    if token.is_some() {
+        eprintln!("mell: launch token handed to the window");
+    }
+    token
 }
 
 fn show(app: &AppHandle) {
