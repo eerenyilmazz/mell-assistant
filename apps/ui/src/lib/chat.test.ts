@@ -167,3 +167,24 @@ describe('approved call in the chat (PLAN 9.4)', () => {
     expect(bodies).toEqual([{ text: 'Approved: filesystem.delete', approvalId: 'appr-1' }]);
   });
 });
+
+describe('approval push (api conventions 7)', () => {
+  it('an approval.required event bumps the signal the panel listens to', async () => {
+    const chat = new ChatState(
+      fakeApi(
+        [
+          { event: 'tool.proposed', data: { ...base, callId: '1', tool: 'apps.open' } },
+          {
+            event: 'approval.required',
+            data: { ...base, callId: '1', tool: 'apps.open', approvalId: 'a', expiresAt: 'x' },
+          },
+          done,
+        ],
+        [],
+      ),
+    );
+    expect(chat.approvalSignal).toBe(0);
+    await chat.send('conv', 'aç');
+    expect(chat.approvalSignal).toBe(1);
+  });
+});

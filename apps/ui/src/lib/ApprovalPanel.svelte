@@ -18,7 +18,17 @@
   let {
     api,
     onApproved,
-  }: { api: MellApi; onApproved?: (a: ApprovalResponse) => Promise<boolean> } = $props();
+    signal = 0,
+  }: {
+    api: MellApi;
+    onApproved?: (a: ApprovalResponse) => Promise<boolean>;
+    /** Changes when the chat stream reports `approval.required`: reload at once. */
+    signal?: number;
+  } = $props();
+
+  $effect(() => {
+    if (signal > 0) void load();
+  });
 
   let pending = $state<ApprovalResponse[]>([]);
   let typed = $state<Record<string, string>>({});
@@ -72,12 +82,13 @@
 
   onMount(() => {
     void load();
-    // SSE push replaces polling once approvals are part of the turn stream.
+    // The chat stream announces new approvals (`signal`); this slow poll is the fallback for
+    // approvals raised elsewhere, since SSE is never the only source of truth (api conventions 7).
     let tick = 0;
     timer = setInterval(() => {
       now = Date.now();
       tick += 1;
-      if (tick % 3 === 0) void load();
+      if (tick % 15 === 0) void load();
     }, 1000);
   });
   onDestroy(() => {
