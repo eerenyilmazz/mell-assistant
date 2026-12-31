@@ -25,6 +25,12 @@ pnpm --filter @mell/eval eval:live "$PWD/eval/chat-tr/cases.jsonl" --model qwen3
 
 The runner talks only to a loopback Ollama. It records the answers next to the cases (`recorded-<model>.jsonl`) and reports tool choice, valid calls and TTFT P50/P95 against the S1 and S2 targets. The sets are seeds; grow them to the sizes in [evaluation.md](../testing/evaluation.md) before the numbers decide the model.
 
+### Spike S4 (embeddings)
+
+```bash
+MELL_DATABASE_URL=postgres://... pnpm --filter @mell/eval eval:retrieval "$PWD/eval/retrieval" --models "bge-m3" --out "$PWD/docs/benchmarks"
+```
+
 ## 1. Backup
 
 | Item | Value |

@@ -132,6 +132,9 @@ importers:
 
   packages/eval:
     dependencies:
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -139,6 +142,9 @@ importers:
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
 
 packages:
 
