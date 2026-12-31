@@ -63,6 +63,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Device server maps the folder a model names ("/Indirilenler", "belgelerim", "~/Downloads") to the configured root with that name or its usual Turkish name; other paths are unchanged and the scope check still decides (S1 finding).
+- Chat turns ask Ollama for no thinking phase (`think: false`): qwen3:8b went from about 15 s to under 1 s to the first token.
+- `scripts/host/setup.sh` wrote `MELL_FS_ROOTS` comma-separated; the device server splits on `:`, so every read would have been refused on the host.
+
 - Compose container names fixed to `mell-postgres` and `mell-ollama`: the backup script addressed `mell-postgres`, which compose had named `mell-postgres-1`, so the nightly backup would have failed on the host.
 
 - Backup retention never pruned: snapshots were grouped by path and every run uses a new staging directory. `forget` now groups by host and tag, and the newest snapshot is read from the flat list (also fixes `age` reading an old group).

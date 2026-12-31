@@ -49,7 +49,6 @@ With thinking on, a short greeting took about 15 s before the first answer token
 
 ## Next
 
-1. Fix the Turkish folder aliases in the device server; re-run S1.
-2. Default chat turns to thinking off in the Ollama adapter.
-3. Weighted RRF and pgvector retrieval with `bge-m3`; S4 ADR after the host run.
-4. Grow `eval/tools/` (200), `eval/chat-tr/` (150) and `eval/retrieval/` (300), then repeat on the host.
+1. Done: Turkish folder aliases in the device server; chat turns with thinking off.
+2. Weighted RRF and pgvector retrieval with `bge-m3`; S4 ADR after the host run.
+3. Grow `eval/tools/` (200), `eval/chat-tr/` (150) and `eval/retrieval/` (300), then repeat on the host.
