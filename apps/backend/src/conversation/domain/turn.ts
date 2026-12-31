@@ -120,4 +120,9 @@ export type ToolCallOutcome =
 export interface TurnToolsPort {
   offered(): Promise<readonly ToolSpec[]>;
   call(call: ToolCallRequest, signal: AbortSignal, tainted: boolean): Promise<ToolCallOutcome>;
+  /** Runs an approved call once (PLAN 9.4); a changed target asks for a new approval. */
+  runApproved(
+    approvalId: string,
+    signal: AbortSignal,
+  ): Promise<{ readonly tool: string; readonly outcome: ToolCallOutcome }>;
 }

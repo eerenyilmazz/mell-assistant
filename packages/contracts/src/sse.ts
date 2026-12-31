@@ -5,7 +5,11 @@ import { ProblemDetails } from './errors.js';
 export const SCHEMA_VERSION = 1;
 
 /** `POST /api/conversations/{id}/messages` */
-export const SendMessageRequest = z.object({ content: z.string().min(1).max(32_000) });
+export const SendMessageRequest = z.object({
+  content: z.string().min(1).max(32_000),
+  /** Run this approved call first; its result goes into the turn's context (PLAN 9.4). */
+  approvalId: z.uuid().optional(),
+});
 export type SendMessageRequest = z.infer<typeof SendMessageRequest>;
 
 const base = z.object({

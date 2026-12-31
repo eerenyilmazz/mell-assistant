@@ -13,6 +13,39 @@ export function turnTools(catalog: ToolCatalog): TurnToolsPort {
         parameters: d.inputSchema ?? { type: 'object', properties: {} },
       }));
     },
+    async runApproved(approvalId, signal) {
+      try {
+        const ran = await catalog.runApproved(approvalId, signal);
+        if (ran.status === 'approval_required') {
+          // The new approval's expiry is read from the pending list by the UI.
+          return {
+            tool: ran.tool,
+            outcome: { kind: 'approval_required', approvalId: ran.approvalId, expiresAt: '' },
+          };
+        }
+        return {
+          tool: ran.tool,
+          outcome: {
+            kind: 'result',
+            content: ran.content,
+            refused: ran.status === 'refused',
+            tainted: ran.tainted,
+          },
+        };
+      } catch (error) {
+        if (signal.aborted) throw error;
+        if (error instanceof ApiError) {
+          return {
+            tool: 'approved call',
+            outcome: { kind: 'blocked', reason: error.detail ?? error.code },
+          };
+        }
+        return {
+          tool: 'approved call',
+          outcome: { kind: 'error', reason: 'the tool did not answer' },
+        };
+      }
+    },
     async call(call, signal, tainted): Promise<ToolCallOutcome> {
       const turn = { tainted, preApproved: new Set<string>() };
       try {

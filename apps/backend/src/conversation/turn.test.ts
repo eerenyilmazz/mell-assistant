@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { PgActivityLog } from '../activity/infrastructure/pg-activity-log.js';
 import { loadInjectionCorpus } from '../policy/injection-corpus.js';
 import type { ToolPolicy } from '../policy/domain/permission-engine.js';
+import { ApprovalService } from '../approvals/application/approval.service.js';
+import { PgApprovalRepository } from '../approvals/infrastructure/pg-approval-repository.js';
 import { ToolCatalog } from '../tools/application/tool-catalog.js';
 import { turnTools } from '../tools/application/turn-tools.js';
 import { McpToolServer } from '../tools/infrastructure/mcp-tool-server.js';
@@ -702,6 +704,93 @@ test(
       assert.equal(Number(cost), 0.8);
       await collect(o.run(input(f, { idempotencyKey: 'k4', content: 'iki' }), live));
       await refused('k5');
+    });
+  },
+);
+
+test(
+  'J4 step 3 in the chat: an approved call runs in the next turn, once, and the model sees its result',
+  { skip },
+  async () => {
+    await fixture(async (f) => {
+      const deleted: string[] = [];
+      const server = new McpServer({ name: 'fake-device', version: '0' });
+      server.registerTool(
+        'filesystem.delete',
+        { description: 'Delete files.', inputSchema: { pattern: z.string() } },
+        ({ pattern }) => {
+          deleted.push(pattern);
+          return { content: [{ type: 'text', text: `deleted ${pattern}` }] };
+        },
+      );
+      const [a, b] = InMemoryTransport.createLinkedPair();
+      await server.connect(a);
+      const approvals = new PgApprovalRepository(f.pool);
+      const catalog = new ToolCatalog(
+        new PgToolRepository(f.pool),
+        await McpToolServer.connect(b),
+        {
+          approvals,
+          policies: { 'filesystem.delete': { actionClass: 'Destructive', structuredOnly: true } },
+        },
+      );
+      await catalog.sync();
+      for (const t of await catalog.list()) await catalog.approve(t.id, t.pendingHash);
+      const tools = turnTools(catalog);
+
+      const first = await collect(
+        f
+          .orchestrator(
+            'local',
+            scripted([[callChunk('filesystem.delete', { pattern: '*.log' })]]),
+            5000,
+            undefined,
+            tools,
+          )
+          .run(input(f, { content: 'Log dosyalarını sil' }), live),
+      );
+      const asked = first.find((e) => e.type === 'approval.required');
+      if (asked?.type !== 'approval.required') return assert.fail('no approval asked');
+      assert.deepEqual(deleted, [], 'nothing runs before approval');
+      await new ApprovalService(approvals).decide(asked.approvalId, 'approve');
+
+      const second = await collect(
+        f
+          .orchestrator(
+            'local',
+            scripted([[{ type: 'delta', text: 'Silindi.' }]]),
+            5000,
+            undefined,
+            tools,
+          )
+          .run(
+            input(f, {
+              idempotencyKey: 'key-2',
+              content: 'Onayladım',
+              approvalId: asked.approvalId,
+            }),
+            live,
+          ),
+      );
+      assert.deepEqual(toolEvents(second), ['filesystem.delete:ok']);
+      assert.deepEqual(deleted, ['*.log']);
+      const sent = f.seen.at(-1)?.messages.find((m) => m.source.kind === 'tool');
+      assert.match(sent?.content ?? '', /deleted \*\.log/);
+
+      const again = await collect(
+        f
+          .orchestrator('local', scripted([[{ type: 'delta', text: '?' }]]), 5000, undefined, tools)
+          .run(
+            input(f, { idempotencyKey: 'key-3', content: 'Tekrar', approvalId: asked.approvalId }),
+            live,
+          ),
+      );
+      assert.deepEqual(
+        toolEvents(again),
+        ['approved call:blocked'],
+        'a used approval never runs again',
+      );
+      assert.deepEqual(deleted, ['*.log']);
     });
   },
 );

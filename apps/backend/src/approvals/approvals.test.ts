@@ -210,7 +210,12 @@ test(
       );
       await s.service.decide(first.id, 'approve');
       const ran = await s.catalog.runApproved(first.id, signal);
-      assert.deepEqual(ran, { status: 'ok', tool: 'filesystem.delete', content: 'deleted' });
+      assert.deepEqual(ran, {
+        status: 'ok',
+        tool: 'filesystem.delete',
+        content: 'deleted',
+        tainted: false,
+      });
       assert.deepEqual(s.deleted, [['a.txt', 'b.txt', 'c.txt']]);
       await assert.rejects(s.catalog.runApproved(first.id, signal), /APPROVAL_CONSUMED/);
       assert.equal(s.deleted.length, 1, 'ran exactly once');

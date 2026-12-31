@@ -1,5 +1,10 @@
 <script lang="ts">
-  import type { ConversationResponse, ModelResponse, Profile } from '@mell/contracts';
+  import type {
+    ApprovalResponse,
+    ConversationResponse,
+    ModelResponse,
+    Profile,
+  } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { ApiProblem, MellApi } from '../lib/api.js';
   import ApprovalPanel from '../lib/ApprovalPanel.svelte';
@@ -17,6 +22,13 @@
   let conversations = $state<ConversationResponse[]>([]);
   let selectedModelId = $state('');
   let activeId = $state<string | undefined>();
+
+  /** The approved call runs as the next turn of the open conversation (PLAN 9.4, J4). */
+  async function continueAfterApproval(a: ApprovalResponse): Promise<boolean> {
+    if (activeId === undefined || chat.busy) return false;
+    void chat.send(activeId, `Approved: ${a.toolName}`, a.id);
+    return true;
+  }
   let draft = $state('');
   let newModelName = $state('');
   let notice = $state('');
@@ -172,7 +184,7 @@
     </aside>
 
     <main class="main">
-      <ApprovalPanel {api} />
+      <ApprovalPanel {api} onApproved={continueAfterApproval} />
       <header>
         {#if activeModel}
           <span class="muted">Model</span>

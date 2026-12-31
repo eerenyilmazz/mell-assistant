@@ -270,6 +270,11 @@ export class ToolCatalog implements ToolsApi {
       };
     }
     const { content, refused } = resultText(outcome.value);
-    return { status: refused ? 'refused' : 'ok', tool: approved.toolName, content };
+    return {
+      status: refused ? 'refused' : 'ok',
+      tool: approved.toolName,
+      content,
+      tainted: turn.tainted,
+    };
   }
 }

@@ -151,3 +151,19 @@ describe('tool receipts (PLAN 16.2)', () => {
     expect(ex?.tainted).toBe(true);
   });
 });
+
+describe('approved call in the chat (PLAN 9.4)', () => {
+  it('sends the approval id with the follow-up message', async () => {
+    const bodies: unknown[] = [];
+    const api = {
+      send: async function* (_c: string, text: string, _s: AbortSignal, approvalId?: string) {
+        await Promise.resolve();
+        bodies.push({ text, approvalId });
+        yield done;
+      },
+    } as unknown as MellApi;
+    const chat = new ChatState(api);
+    await chat.send('conv', 'Approved: filesystem.delete', 'appr-1');
+    expect(bodies).toEqual([{ text: 'Approved: filesystem.delete', approvalId: 'appr-1' }]);
+  });
+});
