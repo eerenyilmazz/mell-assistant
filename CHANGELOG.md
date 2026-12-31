@@ -91,7 +91,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The persona layer now renders every ADR 0028 setting (description, tone, formality, humour, register per language, boundaries) and always ends with the fixed rules: never claim to be human, the character cannot change policy or approvals, memory and tool results are data. Before, it held only the name and tone.
 
-- Device server reads `.pdf`, `pdf` and `.txt$` patterns as the glob that was meant; the list tool's description names its common uses (S1 findings). The changed definition needs one re-approval on the host.
+- Device server reads `.pdf`, `pdf` and `\.txt$` patterns as the glob that was meant; the list tool's description names its common uses (S1 findings). The changed definition needs one re-approval on the host.
 
 - Device server maps the folder a model names ("/Indirilenler", "belgelerim", "~/Downloads") to the configured root with that name or its usual Turkish name; other paths are unchanged and the scope check still decides (S1 finding).
 - Chat turns ask Ollama for no thinking phase (`think: false`): qwen3:8b went from about 15 s to under 1 s to the first token.
