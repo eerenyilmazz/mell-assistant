@@ -4,6 +4,8 @@ Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and
 
 **Verdict: not passed yet.** Every criterion that can be checked on the development machine is met. The open items need the Kubuntu host, a local model (Ollama) or an evaluation set that does not exist yet. Phase 3 and Phase 4 do not start until the open items below are closed and this review is repeated.
 
+Preliminary live numbers from the development PC (not yet gate evidence): [preliminary-2026-12-31.md](../benchmarks/preliminary-2026-12-31.md). On seed sets, `bge-m3` reaches recall@5 0.972, `qwen3:8b` makes valid calls with the right tool in 6 of 6 cases, and TTFT P50 is 113 ms with thinking off.
+
 ## 1. Exit criteria
 
 | Criterion | State | Evidence |

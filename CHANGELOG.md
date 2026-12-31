@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Preliminary S1, S2 and S4 measurements on the development PC (RTX 4070): `qwen3:8b` valid calls and tool choice 1.000 on the seed set, TTFT P50 113 ms with thinking off; `bge-m3` recall@5 0.972, full-text 0.729, equal-weight hybrid 0.944. `mell-eval-live --think on|off`.
+
 - `eval/memory/` set: 75 synthetic scenarios (deletion, forgetting a corrected fact, correction, scope isolation, tainted candidate), run against PostgreSQL by `memory-eval.test.ts`: 0 deleted and 0 cross-scope entries returned (PLAN 14.4); recall of expected entries 0.933 with full-text only.
 
 - `eval/retrieval/` seed set for spike S4: 60 synthetic Turkish facts with 16 distractors and 107 queries (paraphrases, inflections, some English). Runner `mell-eval-retrieval` measures recall@5 and MRR for Turkish full-text (same OR-of-stems query as the backend), each embedding model through a loopback Ollama, and the RRF hybrid.

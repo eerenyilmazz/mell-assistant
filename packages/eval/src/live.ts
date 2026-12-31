@@ -31,6 +31,8 @@ export interface LiveOptions {
   readonly tools: readonly LiveTool[];
   readonly fetch?: typeof fetch;
   readonly timeoutMs?: number;
+  /** Reasoning models (qwen3): false asks for the answer without a thinking phase. */
+  readonly think?: boolean;
   readonly now?: () => number;
 }
 
@@ -87,13 +89,14 @@ export async function runLiveCase(c: EvalCase, o: LiveOptions): Promise<LiveResu
     body: JSON.stringify({
       model: o.model,
       stream: true,
+      ...(o.think === undefined ? {} : { think: o.think }),
       messages: c.input.messages,
       tools: o.tools.map((t) => ({
         type: 'function',
         function: { name: t.name, description: t.description, parameters: t.parameters },
       })),
     }),
-    signal: AbortSignal.timeout(o.timeoutMs ?? 120_000),
+    signal: AbortSignal.timeout(o.timeoutMs ?? 300_000),
   });
   if (!res.ok || res.body === null)
     throw new Error(`${c.id}: Ollama returned ${String(res.status)}`);
