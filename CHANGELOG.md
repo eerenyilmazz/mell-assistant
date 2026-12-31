@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- App names from speech (S10 follow-up): when no name matches, the apps pack strips a Turkish case ending (`Firefox'ta`), reads `ks` as `x` (`firefoks`) and allows a small edit distance (1, or 2 from eight letters). A tie is still reported, never guessed; a real recognition miss such as "Videos de Kodaj" matches nothing.
+
 - Desktop packages and the release pipeline (P3-10, part 2, ADR 0027): `scripts/package-desktop.sh` builds an AppImage and a `.deb` with the backend, the device server, the UI and a pinned Node runtime inside; the packaged app starts its own backend with the `MELL_*` settings from `~/.config/mell/mell.env`. The release workflow builds them with `SHA256SUMS` and a CycloneDX SBOM as a trial on demand and on packaging pull requests; a tag on `main` adds the attestation and a draft release. Nothing is tagged before the host gate (ADR 0029).
 
 - Downgrade protection and the update migration check (P3-10, part 1, ADR 0027): the backend refuses to start against a schema newer than itself or with migrations pending, and says what to do. `db/cli.js status` shows applied, pending and unknown migrations; `db/cli.js check` applies the pending ones in one transaction and rolls them back.

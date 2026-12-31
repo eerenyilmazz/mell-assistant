@@ -118,11 +118,70 @@ export function resolveApp(apps: readonly App[], query: string): Resolution {
     return 0;
   };
   const ranked = apps.map((a) => ({ a, s: score(a) })).filter((x) => x.s > 0);
-  if (ranked.length === 0) return { kind: 'none' };
+  if (ranked.length === 0) return closeSpelling(apps, q);
   const best = Math.max(...ranked.map((x) => x.s));
   const top = ranked.filter((x) => x.s === best);
   if (top.length === 1 && top[0] !== undefined) return { kind: 'found', app: top[0].a };
   return { kind: 'ambiguous', names: top.map((x) => x.a.name).slice(0, 10) };
+}
+
+/** Optimal string alignment distance (Levenshtein plus one transposition), small inputs only. */
+export function editDistance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  const at = (i: number, j: number): number => d[i]?.[j] ?? Number.POSITIVE_INFINITY;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(at(i - 1, j) + 1, at(i, j - 1) + 1, at(i - 1, j - 1) + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, at(i - 2, j - 2) + 1);
+      }
+      const row = d[i];
+      if (row !== undefined) row[j] = v;
+    }
+  }
+  return at(a.length, b.length);
+}
+
+/** Turkish case endings a spoken name may carry: "Firefox'ta", "IntelliJ'de", "Kate'i". */
+const SUFFIX = /(?:'|’)?(?:da|de|ta|te|dan|den|tan|ten|ya|ye|yi|yu|ni|nu|i|u|a|e)$/;
+
+/**
+ * S10 follow-up: speech recognition misspells English app names ("intelij", "Firefox'da",
+ * "kayt"). Only when nothing matched exactly: strip a Turkish case ending, then allow a small
+ * edit distance (1 for short names, 2 from eight letters). A tie is reported, never guessed.
+ */
+function closeSpelling(apps: readonly App[], folded: string): Resolution {
+  const stripped = fold(folded.replace(SUFFIX, ''));
+  // Turkish spelling of English sounds: "firefoks" for firefox.
+  const variants = new Set([
+    folded,
+    stripped,
+    folded.split('ks').join('x'),
+    stripped.split('ks').join('x'),
+  ]);
+  const limit = (len: number): number => (len >= 8 ? 2 : len >= 4 ? 1 : 0);
+  const hits = new Map<App, number>();
+  for (const a of apps) {
+    const names = [fold(a.name), fold(a.id.replace(/\.desktop$/, '')), ...a.keywords.map(fold)];
+    for (const v of variants) {
+      for (const n of names) {
+        if (v.length < 3 || n.length < 3) continue;
+        const dist = editDistance(v, n);
+        if (dist === 0 || dist <= limit(Math.min(v.length, n.length))) {
+          hits.set(a, Math.min(hits.get(a) ?? dist, dist));
+        }
+      }
+    }
+  }
+  if (hits.size === 0) return { kind: 'none' };
+  const best = Math.min(...hits.values());
+  const top = [...hits.entries()].filter(([, d]) => d === best).map(([a]) => a);
+  const only = top[0];
+  if (top.length === 1 && only !== undefined) return { kind: 'found', app: only };
+  return { kind: 'ambiguous', names: top.map((a) => a.name).slice(0, 10) };
 }
 
 /** Starts programs; the Linux adapter is the real one, tests use a fake (ADR 0029: host-tagged). */
