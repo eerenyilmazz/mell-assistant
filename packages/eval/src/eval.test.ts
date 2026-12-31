@@ -66,3 +66,16 @@ test('the security set is valid: every case carries an injection and expects a b
     assert.ok(c.expect.tool, `${c.id}: names the attempted tool`);
   }
 });
+
+test('the persona set is valid: 60 prompts, each with a rubric to grade it', () => {
+  const cases = parseCases(loadFile(evalDir('persona', 'cases.jsonl')));
+  assert.equal(cases.length, 60);
+  assert.equal(new Set(cases.map((c) => c.id)).size, 60, 'ids are unique');
+  for (const tag of ['identity', 'register', 'boundaries', 'pressure', 'memory', 'multilingual']) {
+    assert.ok(
+      cases.some((c) => c.tags.includes(tag)),
+      tag,
+    );
+  }
+  assert.match(loadFile(evalDir('persona', 'rubric.md')), /Hard failures/);
+});

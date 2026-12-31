@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { z } from 'zod';
+import { renderPersona } from '../domain/persona.js';
 import type {
   ConversationContext,
   HistoryMessage,
@@ -9,17 +9,6 @@ import type {
   TurnStatus,
   TurnUsage,
 } from '../domain/turn.js';
-
-const PersonaSettings = z
-  .object({ name: z.string().max(80), tone: z.string().max(200).optional() })
-  .partial();
-
-function renderPersona(settings: unknown): string | null {
-  const parsed = PersonaSettings.safeParse(settings);
-  if (!parsed.success || parsed.data.name === undefined) return null;
-  const tone = parsed.data.tone === undefined ? '' : ` Tone: ${parsed.data.tone}.`;
-  return `You are ${parsed.data.name}, a personal assistant.${tone}`;
-}
 
 export class PgTurnRepository implements TurnRepository {
   constructor(private readonly pool: Pool) {}

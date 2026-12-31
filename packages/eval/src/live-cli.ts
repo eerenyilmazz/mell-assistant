@@ -30,6 +30,8 @@ const tools =
 
 // --think on|off: reasoning models (qwen3) answer after a thinking phase unless it is off.
 const thinkOpt = opt('think');
+const systemFile = opt('system-file');
+const system = systemFile === undefined ? undefined : readFileSync(systemFile, 'utf8');
 const think = thinkOpt === undefined ? undefined : thinkOpt === 'on';
 const cases = parseCases(loadFile(casesPath));
 const results: LiveResult[] = [];
@@ -42,6 +44,7 @@ for (const c of cases) {
         baseUrl,
         model,
         tools,
+        ...(system === undefined ? {} : { system }),
         timeoutMs: 120_000,
         ...(think === undefined ? {} : { think }),
       }),

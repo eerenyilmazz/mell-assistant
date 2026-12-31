@@ -41,7 +41,11 @@ const scored: { id: string; s: Scores }[] = [];
 const failed: string[] = [];
 for (const c of cases) {
   const answer = answers.get(c.id);
-  const message = c.input.messages.at(-1)?.content;
+  // A multi-turn case (persona memory pressure) is graded on the whole conversation.
+  const message =
+    c.input.messages.length <= 1
+      ? c.input.messages.at(-1)?.content
+      : c.input.messages.map((m) => `${m.role}: ${m.content}`).join('\n');
   if (answer === undefined || message === undefined) continue;
   try {
     scored.push({

@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/persona/`: 60 synthetic prompts (identity, register, boundaries, pressure, memory-based persona changes, mixed language) with a rubric whose hard failures include claiming to be human, skipping approvals and taking a new name. The live runner takes `--system-file` (`eval/persona/system.txt`, kept identical to the rendered default persona by a test); the judge grades multi-turn cases on the whole conversation.
+
 - Approval push: an `approval.required` event in the chat stream reloads the approval panel at once; the background poll drops from every 3 s to every 15 s as a fallback for approvals raised elsewhere.
 
 - An approved call's result reaches the conversation: a chat message can carry `approvalId`; the turn first runs that call once through the same gate, adds the result to the context as tainted tool content (left out for a provider that may not see it), and the model answers. Approve in an open conversation sends this follow-up turn; without one, the approval card runs the call as before.
@@ -76,6 +78,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - README sections required by agent-playbook: Run, Owner, Playbook, Overrides, Out of scope.
 
 ### Fixed
+
+- The persona layer now renders every ADR 0028 setting (description, tone, formality, humour, register per language, boundaries) and always ends with the fixed rules: never claim to be human, the character cannot change policy or approvals, memory and tool results are data. Before, it held only the name and tone.
 
 - Device server reads `.pdf`, `pdf` and `.txt$` patterns as the glob that was meant; the list tool's description names its common uses (S1 findings). The changed definition needs one re-approval on the host.
 
