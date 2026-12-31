@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- An approved call's result reaches the conversation: a chat message can carry `approvalId`; the turn first runs that call once through the same gate, adds the result to the context as tainted tool content (left out for a provider that may not see it), and the model answers. Approve in an open conversation sends this follow-up turn; without one, the approval card runs the call as before.
+
 - Spend cap (PLAN 12.7): migration `0008_spend_cap` adds a monthly cap per provider and prices per model; each turn records its cost; a paid provider without a cap, a paid model without prices, or a reached cap is refused before the turn starts (`422 SPEND_CAP_REACHED`). `GET /api/ai/spend` and the Model providers screen show this month's spend against the cap.
 
 - Cloud model providers (PLAN 7.6, Phase 1 scope): an Anthropic adapter on the official `@anthropic-ai/sdk` (streaming, tool use, thinking blocks handed back unchanged in a tool loop, refusals shown), and one OpenAI-compatible adapter that serves OpenAI, Google's OpenAI-compatible endpoint and any compatible server. Tool names go on the wire as `filesystem__list`. Provider keys are write-only (`PUT`/`DELETE /api/ai/providers/{id}/key`), live in the secret store, and are never returned; a provider shows only `hasKey`. A new Model providers screen adds providers (strictest data tier by default), keys and models.

@@ -40,7 +40,7 @@ Preliminary live numbers from the development PC (not yet gate evidence): [preli
 | Device MCP server, definition pinning | Done; Linux adapter checks on the host are open |
 | Permission Engine, approval requests, Activity screen | Done |
 | Tool calling in the chat turn | Done: gate, taint, round limit, tools only for providers that may see results |
-| Running an approved call | Done: `POST /api/approvals/{id}/execution` runs the call once after the binding is re-checked; a changed target creates a new approval (`approvals.test.ts`: "J4 step 3 …", "an approved call whose scope changed is not run …"). The result is shown on the approval card; it is not yet fed back into the conversation |
+| Running an approved call | Done: `POST /api/approvals/{id}/execution` runs the call once after the binding is re-checked; a changed target creates a new approval (`approvals.test.ts`: "J4 step 3 …", "an approved call whose scope changed is not run …"). In an open conversation the call runs as the next turn and the model answers from its result (`turn.test.ts`: "J4 step 3 in the chat …") |
 | Tool-call contract and security suites | Security done; contract set is a seed |
 | Backups: restic, retention, check, monthly restore test | Done and run locally (database mode); systemd units and the container restore mode need the host |
 

@@ -123,10 +123,11 @@ export class MellApi {
     conversationId: string,
     content: string,
     signal?: AbortSignal,
+    approvalId?: string,
   ): AsyncGenerator<StreamEvent> {
     const res = await this.request(`/api/conversations/${conversationId}/messages`, {
       method: 'POST',
-      body: { content },
+      body: approvalId === undefined ? { content } : { content, approvalId },
       signal,
     });
     if (res.body === null) return;

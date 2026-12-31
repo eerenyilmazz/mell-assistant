@@ -11,7 +11,14 @@
     secondsLeft,
   } from './approvals.js';
 
-  let { api }: { api: MellApi } = $props();
+  /**
+   * `onApproved`: when the chat can continue the conversation, it runs the call in a new turn so
+   * the result and Mell's answer appear there; it returns false when no conversation is open.
+   */
+  let {
+    api,
+    onApproved,
+  }: { api: MellApi; onApproved?: (a: ApprovalResponse) => Promise<boolean> } = $props();
 
   let pending = $state<ApprovalResponse[]>([]);
   let typed = $state<Record<string, string>>({});
@@ -36,7 +43,9 @@
     notice = '';
     try {
       await api.decideApproval(a.id, decision);
-      if (decision === 'approve') {
+      if (decision === 'approve' && onApproved !== undefined && (await onApproved(a))) {
+        notice = `${a.toolName} approved; the result appears in the chat.`;
+      } else if (decision === 'approve') {
         const ran = await api.runApproval(a.id);
         notice =
           ran.status === 'approval_required'

@@ -15,7 +15,13 @@ export type ToolResponse = z.infer<typeof ToolResponse>;
 
 /** `POST /api/approvals/{id}/execution`: the approved call ran once, or needs a new approval. */
 export const ApprovedCallResponse = z.discriminatedUnion('status', [
-  z.object({ status: z.enum(['ok', 'refused']), tool: z.string(), content: z.string() }),
+  z.object({
+    status: z.enum(['ok', 'refused']),
+    tool: z.string(),
+    content: z.string(),
+    /** The result is untrusted content (PLAN 9.3). */
+    tainted: z.boolean(),
+  }),
   z.object({
     status: z.literal('approval_required'),
     tool: z.string(),

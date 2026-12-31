@@ -110,7 +110,13 @@ export class ConversationController {
     const correlationId = String(reply.getHeader('x-correlation-id') ?? 'unknown');
     const abort = new AbortController();
     const stream = this.runner.run(
-      { conversationId, content: parsed.data.content, idempotencyKey: key, correlationId },
+      {
+        conversationId,
+        content: parsed.data.content,
+        idempotencyKey: key,
+        correlationId,
+        ...(parsed.data.approvalId === undefined ? {} : { approvalId: parsed.data.approvalId }),
+      },
       abort.signal,
     );
 

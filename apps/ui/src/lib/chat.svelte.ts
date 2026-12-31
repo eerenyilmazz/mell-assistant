@@ -95,7 +95,8 @@ export class ChatState {
     this.exchanges = [];
   }
 
-  async send(conversationId: string, text: string): Promise<void> {
+  /** `approvalId`: the turn first runs that approved call (PLAN 9.4). */
+  async send(conversationId: string, text: string, approvalId?: string): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     this.exchanges.push({
@@ -123,7 +124,12 @@ export class ChatState {
     };
 
     try {
-      for await (const event of this.api.send(conversationId, text, controller.signal)) {
+      for await (const event of this.api.send(
+        conversationId,
+        text,
+        controller.signal,
+        approvalId,
+      )) {
         switch (event.event) {
           case 'turn.started':
             ex.turnId = event.data.turnId;
