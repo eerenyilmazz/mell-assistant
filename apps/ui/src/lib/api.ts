@@ -117,6 +117,11 @@ export class MellApi {
     return res.blob();
   }
 
+  /** Before an update: waits for running turns, takes the backup snapshot (ADR 0027). */
+  updatePreflight(): Promise<{ snapshotAt: string }> {
+    return this.post<{ snapshotAt: string }>('/api/updates/preflight', {});
+  }
+
   /** Health of the device tool server (PLAN 15, Phase 3). */
   async toolStatus(): Promise<ToolServerStatusResponse> {
     const res = await this.request('/api/tools/status', { method: 'GET' });

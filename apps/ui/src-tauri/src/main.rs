@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod backend;
+mod update;
 
 use std::path::Path;
 use std::process::Child;
@@ -16,6 +17,66 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 /// The launch token, handed to the UI once.
 struct Launch(Mutex<Option<String>>);
 struct Backend(Mutex<Option<Child>>);
+/// The update the user was shown, kept until they approve or dismiss it.
+struct Pending(Mutex<Option<tauri_plugin_updater::Update>>);
+
+#[derive(serde::Serialize)]
+struct UpdateInfo {
+    version: String,
+    notes: Option<String>,
+}
+
+/// Checks the signed manifest (ADR 0027). Nothing is downloaded until the user approves.
+#[tauri::command]
+async fn update_check(
+    app: AppHandle,
+    pending: tauri::State<'_, Pending>,
+) -> Result<Option<UpdateInfo>, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    if !update::configured() {
+        return Err("Updates are not set up yet: no signing key in this build.".into());
+    }
+    let url = update::ENDPOINT
+        .parse()
+        .map_err(|_| "bad update URL".to_string())?;
+    let updater = app
+        .updater_builder()
+        .pubkey(update::PUBKEY.trim())
+        .endpoints(vec![url])
+        .map_err(|e| e.to_string())?
+        .build()
+        .map_err(|e| e.to_string())?;
+    let found = updater.check().await.map_err(|e| e.to_string())?;
+    let info = found.as_ref().map(|u| UpdateInfo {
+        version: u.version.clone(),
+        notes: u.body.clone(),
+    });
+    *pending.0.lock().map_err(|_| "update lock".to_string())? = found;
+    Ok(info)
+}
+
+/// Installs the update shown by update_check. The UI calls it only after the user approved and
+/// the backend's preflight took the snapshot (POST /api/updates/preflight). The signature is
+/// verified by the plugin before anything is replaced.
+#[tauri::command]
+async fn update_install(app: AppHandle, pending: tauri::State<'_, Pending>) -> Result<(), String> {
+    let update = pending
+        .0
+        .lock()
+        .map_err(|_| "update lock".to_string())?
+        .take()
+        .ok_or("No update was checked; check again.")?;
+    let appimage = std::env::var_os("APPIMAGE")
+        .map(std::path::PathBuf::from)
+        .ok_or("Only the AppImage updates itself; install the .deb from the release page.")?;
+    update::prepare(&appimage, &update.version)
+        .map_err(|e| format!("keeping the previous version failed: {e}"))?;
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|e| e.to_string())?;
+    app.restart();
+}
 
 #[tauri::command]
 fn take_launch_token(state: tauri::State<'_, Launch>) -> Option<String> {
@@ -55,17 +116,53 @@ fn main() {
         )
         .manage(Launch(Mutex::new(None)))
         .manage(Backend(Mutex::new(None)))
-        .invoke_handler(tauri::generate_handler![take_launch_token])
+        .manage(Pending(Mutex::new(None)))
+        .plugin(tauri_plugin_process::init())
+        .plugin(
+            tauri_plugin_updater::Builder::new()
+                .pubkey(update::PUBKEY.trim())
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![
+            take_launch_token,
+            update_check,
+            update_install
+        ])
         .setup(move |app| {
             let resources = app.path().resource_dir().ok();
             let exe_dir = std::env::current_exe()
                 .ok()
                 .and_then(|p| p.parent().map(Path::to_path_buf));
             let plan = backend::plan(resources.as_deref(), exe_dir.as_deref());
+            let mut backend_up = false;
             if let Some((mut child, rx)) = backend::start(plan) {
                 let token = backend::wait(&rx, &mut child, Duration::from_secs(30));
+                backend_up = token.is_some();
                 *app.state::<Launch>().0.lock().expect("token lock") = token;
                 *app.state::<Backend>().0.lock().expect("backend lock") = Some(child);
+            }
+            // After an update: keep it if the backend came up, otherwise put the previous
+            // AppImage back and start that (releases.md section 3).
+            match update::decide(update::read_marker(), backend_up) {
+                update::After::Nothing => {}
+                update::After::Confirm => {
+                    if let Some(m) = update::read_marker() {
+                        let _ = std::fs::remove_file(&m.previous);
+                    }
+                    update::clear_marker();
+                }
+                update::After::RollBack(previous) => {
+                    if let Some(appimage) = std::env::var_os("APPIMAGE") {
+                        let appimage = std::path::PathBuf::from(appimage);
+                        if update::roll_back(&previous, &appimage).is_ok() {
+                            update::clear_marker();
+                            eprintln!(
+                                "mell: the update did not start; the previous version is back"
+                            );
+                            app.handle().restart();
+                        }
+                    }
+                }
             }
 
             let url = backend::URL.parse().expect("backend URL");
