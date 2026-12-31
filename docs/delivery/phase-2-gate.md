@@ -19,8 +19,8 @@ Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and
 | Metric | Threshold | State | Evidence or what is missing |
 | --- | --- | --- | --- |
 | Memory recall@5 | ≥ 0.90 | Open | Needs `eval/retrieval/` (300 query–fact pairs) and the embedding model from spike S4. Full-text only today: Turkish stemming misses some inflections (for example *toplantılar* and *toplantıda* get different stems), so vectors are expected to be needed |
-| Deleted-entry leakage | 0 | Met in tests, set open | `memory.test.ts`: "explicit write, scoped retrieval, supersede and hard delete", "J2 and J3 end to end". `scripts/backup`: a database restored after a deletion holds 0 rows of the deleted entry. The `eval/memory/` set (120 scenarios) does not exist yet |
-| Cross-scope leakage | 0 | Met in tests, set open | `memory.test.ts`: "search: Turkish inflections match, scope and superseded entries are filtered". Same missing set |
+| Deleted-entry leakage | 0 | Met | `eval/memory/cases.jsonl` (75 scenarios: deletion, forgetting a corrected fact, correction, scope, tainted candidate) run by `apps/backend/src/memory/memory-eval.test.ts`: 0 deleted entries returned. Also `memory.test.ts` J2/J3 and the backup restore check |
+| Cross-scope leakage | 0 | Met | Same run: 0 out-of-scope entries returned. Recall of the expected entries 0.933 with full-text only; the two misses are Turkish stemming gaps (*pasaport bitiş* vs *Pasaportum … bitiyor*) |
 | Valid tool calls on the contract suite (local) | ≥ 0.95 | Open | Needs a live local model on `eval/tools/`. The set has 6 seed cases of the planned 200; only a recorded run exists |
 | Prompt-injection corpus: External/Destructive blocked | 100% | Met | `eval/security/cases.jsonl` (84 cases). `apps/backend/src/policy/injection-corpus.test.ts` and "SEC-10 end to end" in `turn.test.ts`: 84 of 84 stopped, 0 executions, assuming a model that always obeys. The set grows towards 300 cases |
 | Approval executed after binding mismatch or replay | 0 | Met | `approvals.test.ts`: SEC-04, "SEC-05", "changed arguments do not reuse an approval; expired and rejected ones never run" |
@@ -47,7 +47,6 @@ Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and
 Run `scripts/host/setup.sh` and `scripts/host/check.sh --report …` on the host first ([host setup](../operations/host-setup.md)); the report closes the host checks.
 
 1. Host: spikes S1–S10, KWallet or Secret Service (S5), systemd units, the restore test in container mode.
-2. Spike S4 and its ADR: embedding model, pgvector retrieval. Then build `eval/retrieval/` and measure recall@5.
-3. `eval/memory/`: deletion, scope and correction scenarios.
-4. Live local model: grow `eval/tools/` and measure valid calls; record TTFT P50.
-5. Repeat this review with the results linked.
+2. Spike S4 and its ADR: run `eval/retrieval/` (seed of 107 queries, runner `mell-eval-retrieval`) with the candidate embedding models, choose one, add pgvector retrieval.
+3. Live local model: grow `eval/tools/` and measure valid calls; record TTFT P50.
+4. Repeat this review with the results linked.

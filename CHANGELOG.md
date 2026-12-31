@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/memory/` set: 75 synthetic scenarios (deletion, forgetting a corrected fact, correction, scope isolation, tainted candidate), run against PostgreSQL by `memory-eval.test.ts`: 0 deleted and 0 cross-scope entries returned (PLAN 14.4); recall of expected entries 0.933 with full-text only.
+
 - `eval/retrieval/` seed set for spike S4: 60 synthetic Turkish facts with 16 distractors and 107 queries (paraphrases, inflections, some English). Runner `mell-eval-retrieval` measures recall@5 and MRR for Turkish full-text (same OR-of-stems query as the backend), each embedding model through a loopback Ollama, and the RRF hybrid.
 
 - Running an approved call: `POST /api/approvals/{id}/execution` runs the call once through the same gate, after re-checking the binding; a changed target returns a new approval and runs nothing. A call made with an approval always consumes it. The approval card runs the call after Approve and shows the outcome.
