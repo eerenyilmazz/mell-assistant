@@ -1,7 +1,8 @@
 import type { Pool } from 'pg';
 
 /**
- * First run: one owner, one `personal` profile with an active persona, and a local Ollama
+ * First run: one owner, the `personal` and `work` profiles (ADR 0019) with an active persona each,
+ * and a local Ollama
  * provider (data tier `local`) so the UI has something to pick. Idempotent; never overwrites.
  */
 export async function ensureDefaults(
@@ -18,6 +19,14 @@ export async function ensureDefaults(
       `INSERT INTO profiles (user_id, name)
        SELECT u.id, 'personal' FROM users u
         WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE user_id = u.id AND name = 'personal')
+        ORDER BY u.created_at LIMIT 1`,
+    );
+    // `work` keeps its own memory, conversations and packs; cloud models stay off for it unless a
+    // provider is allowed for work (ADR 0019, 0022).
+    await client.query(
+      `INSERT INTO profiles (user_id, name)
+       SELECT u.id, 'work' FROM users u
+        WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE user_id = u.id AND name = 'work')
         ORDER BY u.created_at LIMIT 1`,
     );
     await client.query(

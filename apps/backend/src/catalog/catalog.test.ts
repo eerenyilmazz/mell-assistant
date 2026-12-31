@@ -88,15 +88,16 @@ async function withApi(
 }
 
 test(
-  'first run creates an owner, a personal profile with a persona and a local provider',
+  'first run creates an owner, the personal and work profiles with a persona each, and a local provider',
   { skip },
   async () => {
     await withApi(async ({ get, pool }) => {
       const profiles = (await get('/api/profiles')).json<{ items: { name: string }[] }>().items;
-      assert.deepEqual(
-        profiles.map((p) => p.name),
-        ['personal'],
+      assert.deepEqual(profiles.map((p) => p.name).sort(), ['personal', 'work']);
+      const personas = await pool.query<{ n: string }>(
+        'SELECT count(DISTINCT profile_id) AS n FROM personas WHERE active',
       );
+      assert.equal(Number(personas.rows[0]?.n), 2, 'each profile has an active persona');
       const providers = (await get('/api/ai/providers')).json<{
         items: { dataTier: string; adapter: string }[];
       }>().items;

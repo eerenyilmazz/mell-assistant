@@ -11,6 +11,7 @@
   import { ApiProblem, MellApi } from '../lib/api.js';
   import ApprovalPanel from '../lib/ApprovalPanel.svelte';
   import { ChatState } from '../lib/chat.svelte.js';
+  import { pickProfile, storeProfileName, storedProfileName } from '../lib/profile.js';
 
   const api = new MellApi();
   const chat = new ChatState(api);
@@ -20,8 +21,19 @@
   let loginError = $state('');
 
   let profiles = $state<Profile[]>([]);
+  let profileName = $state(storedProfileName());
+  const profile = $derived(pickProfile(profiles, profileName));
+
+  /** ADR 0019: switching profile is explicit, and the open chat closes with it. */
+  function switchProfile(name: string): void {
+    profileName = name;
+    storeProfileName(name);
+    activeId = undefined;
+    chat.clear();
+  }
   let models = $state<ModelResponse[]>([]);
   let conversations = $state<ConversationResponse[]>([]);
+  const shown = $derived(conversations.filter((c) => c.profileId === profile?.id));
   let selectedModelId = $state('');
   let activeId = $state<string | undefined>();
 
@@ -102,7 +114,6 @@
   }
 
   async function newChat(): Promise<void> {
-    const profile = profiles[0];
     if (profile === undefined || selectedModelId === '') return;
     const created = await api.createConversation(profile.id, selectedModelId);
     conversations = [created, ...conversations];
@@ -246,6 +257,15 @@
       <button class="primary wide" onclick={newChat} disabled={selectedModelId === ''}>
         New chat
       </button>
+      <label class="profile">
+        Profile
+        <select value={profile?.name ?? ''} onchange={(e) => switchProfile(e.currentTarget.value)}>
+          {#each profiles as p (p.id)}<option value={p.name}>{p.name}</option>{/each}
+        </select>
+      </label>
+      {#if profile?.name === 'work'}
+        <p class="tool-state ok">Work: its own memory and chats; cloud models only if allowed for work.</p>
+      {/if}
       <a class="activity-link" href="/activity">Activity log</a>
       <a class="activity-link" href="/memory">Memory Center</a>
       <a class="activity-link" href="/settings">Model providers</a>
@@ -255,7 +275,7 @@
         <p class="tool-state ok">Device tools ready</p>
       {/if}
       <nav aria-label="Conversations">
-        {#each conversations as c (c.id)}
+        {#each shown as c (c.id)}
           <button class={['item', { current: c.id === activeId }]} onclick={() => open(c.id)}>
             <span class="title">{c.title || 'Untitled chat'}</span>
             <small>{new Date(c.updatedAt).toLocaleString()}</small>
@@ -531,6 +551,20 @@
   .mic-on {
     color: var(--blocked);
     font-weight: 600;
+  }
+  .profile {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0.5rem 0;
+    font-size: 0.8rem;
+    color: var(--text-2);
+  }
+  .profile select {
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
   }
   .tool-state {
     margin: 0.3rem 0 0;
