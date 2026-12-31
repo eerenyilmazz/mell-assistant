@@ -1,0 +1,31 @@
+[
+  {
+    "name": "filesystem.list",
+    "description": "List entries under a configured directory. At most 200 entries and depth 3; symlinks are not followed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "depth": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "pattern": { "type": "string" }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "filesystem.read",
+    "description": "Read a text file inside a configured directory. At most 65536 bytes; longer files are marked truncated.",
+    "parameters": {
+      "type": "object",
+      "properties": { "path": { "type": "string" } },
+      "required": ["path"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "system.status",
+    "description": "CPU load, core count and memory use of this computer.",
+    "parameters": { "type": "object", "properties": {}, "additionalProperties": false }
+  }
+]

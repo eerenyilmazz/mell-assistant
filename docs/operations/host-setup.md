@@ -16,6 +16,15 @@ scripts/host/check.sh --report docs/benchmarks/host-check-$(date +%F).md
 
 `check.sh` is read-only and exits 1 on any failure. It checks OS and session, GPU, disk encryption, both containers, loopback-only ports (SEC-08, SEC-09), models, schema, a secret-store round trip (the quick form of spike S5), the timers and the backup age. Its report is the evidence for the phase 2 gate review.
 
+### Spikes S1 and S2 (live model)
+
+```bash
+pnpm --filter @mell/eval eval:live "$PWD/eval/tools/cases.jsonl" --model qwen3:8b --tools "$PWD/eval/tools/tools.json" --out "$PWD/docs/benchmarks"
+pnpm --filter @mell/eval eval:live "$PWD/eval/chat-tr/cases.jsonl" --model qwen3:8b --out "$PWD/docs/benchmarks"
+```
+
+The runner talks only to a loopback Ollama. It records the answers next to the cases (`recorded-<model>.jsonl`) and reports tool choice, valid calls and TTFT P50/P95 against the S1 and S2 targets. The sets are seeds; grow them to the sizes in [evaluation.md](../testing/evaluation.md) before the numbers decide the model.
+
 ## 1. Backup
 
 | Item | Value |

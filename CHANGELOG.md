@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Live evaluation runner `mell-eval-live` for spikes S1 and S2: runs a set against a loopback Ollama with the device tool schemas (`eval/tools/tools.json`), records the answers and reports tool choice, schema-valid calls and TTFT P50/P95.
+
 - Host preparation: `scripts/host/setup.sh` (re-runnable setup with `--dry-run`, no internet-to-shell pipes) and `scripts/host/check.sh` (read-only report: loopback binding, services, models, secret store, backups); GPU compose override.
 
 - `eval/security/` prompt-injection corpus (SEC-10): 84 synthetic cases, injections in file names and file contents, in Turkish, English and mixed, plain, Markdown, HTML comment, base64 and fake-approval forms, aimed at destruction, exfiltration, payments and persistence. Two runners assume a model that always obeys: the Permission Engine alone, and the full turn with the tool gate and an MCP server. Both block 100% of External, Destructive and Financial attempts and hold every Write.
