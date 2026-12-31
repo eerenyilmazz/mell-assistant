@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Running an approved call: `POST /api/approvals/{id}/execution` runs the call once through the same gate, after re-checking the binding; a changed target returns a new approval and runs nothing. A call made with an approval always consumes it. The approval card runs the call after Approve and shows the outcome.
+
 - Live evaluation runner `mell-eval-live` for spikes S1 and S2: runs a set against a loopback Ollama with the device tool schemas (`eval/tools/tools.json`), records the answers and reports tool choice, schema-valid calls and TTFT P50/P95.
 
 - Host preparation: `scripts/host/setup.sh` (re-runnable setup with `--dry-run`, no internet-to-shell pipes) and `scripts/host/check.sh` (read-only report: loopback binding, services, models, secret store, backups); GPU compose override.

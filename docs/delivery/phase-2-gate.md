@@ -38,15 +38,16 @@ Review of the Phase 2 exit criteria ([PLAN.md 15](../PLAN.md#phase-2--memory-and
 | Device MCP server, definition pinning | Done; Linux adapter checks on the host are open |
 | Permission Engine, approval requests, Activity screen | Done |
 | Tool calling in the chat turn | Done: gate, taint, round limit, tools only for providers that may see results |
-| Running an approved call | Open: `approval.required` stops the turn, and nothing runs the call after approval yet. Needed for J4 step 3. No v0.1 device tool needs an approval today |
+| Running an approved call | Done: `POST /api/approvals/{id}/execution` runs the call once after the binding is re-checked; a changed target creates a new approval (`approvals.test.ts`: "J4 step 3 …", "an approved call whose scope changed is not run …"). The result is shown on the approval card; it is not yet fed back into the conversation |
 | Tool-call contract and security suites | Security done; contract set is a seed |
 | Backups: restic, retention, check, monthly restore test | Done and run locally (database mode); systemd units and the container restore mode need the host |
 
 ## 4. Open items to pass the gate
 
+Run `scripts/host/setup.sh` and `scripts/host/check.sh --report …` on the host first ([host setup](../operations/host-setup.md)); the report closes the host checks.
+
 1. Host: spikes S1–S10, KWallet or Secret Service (S5), systemd units, the restore test in container mode.
 2. Spike S4 and its ADR: embedding model, pgvector retrieval. Then build `eval/retrieval/` and measure recall@5.
 3. `eval/memory/`: deletion, scope and correction scenarios.
 4. Live local model: grow `eval/tools/` and measure valid calls; record TTFT P50.
-5. Run an approved call after approval, then test J4 step 3 end to end.
-6. Repeat this review with the results linked.
+5. Repeat this review with the results linked.

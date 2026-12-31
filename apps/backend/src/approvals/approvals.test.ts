@@ -198,3 +198,55 @@ test(
     });
   },
 );
+
+test(
+  'J4 step 3: an approved call runs once through the execution endpoint path; a replay is refused',
+  { skip },
+  async () => {
+    await withDb(async (pool) => {
+      const s = await setup(pool);
+      const first = approvalOf(
+        await s.catalog.call('filesystem.delete', { pattern: '*' }, signal, clean()),
+      );
+      await s.service.decide(first.id, 'approve');
+      const ran = await s.catalog.runApproved(first.id, signal);
+      assert.deepEqual(ran, { status: 'ok', tool: 'filesystem.delete', content: 'deleted' });
+      assert.deepEqual(s.deleted, [['a.txt', 'b.txt', 'c.txt']]);
+      await assert.rejects(s.catalog.runApproved(first.id, signal), /APPROVAL_CONSUMED/);
+      assert.equal(s.deleted.length, 1, 'ran exactly once');
+    });
+  },
+);
+
+test(
+  'an approved call whose scope changed is not run; a new approval is created instead',
+  { skip },
+  async () => {
+    await withDb(async (pool) => {
+      const s = await setup(pool);
+      const first = approvalOf(
+        await s.catalog.call('filesystem.delete', { pattern: '*' }, signal, clean()),
+      );
+      await s.service.decide(first.id, 'approve');
+      s.folder.add('d.txt');
+      const ran = await s.catalog.runApproved(first.id, signal);
+      if (ran.status !== 'approval_required') return assert.fail(`ran: ${ran.status}`);
+      assert.deepEqual(ran.changed, ['scopeHash']);
+      assert.notEqual(ran.approvalId, first.id);
+      assert.deepEqual(s.deleted, []);
+    });
+  },
+);
+
+test('a pending or rejected approval cannot be executed', { skip }, async () => {
+  await withDb(async (pool) => {
+    const s = await setup(pool);
+    const pending = approvalOf(
+      await s.catalog.call('filesystem.delete', { pattern: '*' }, signal, clean()),
+    );
+    await assert.rejects(s.catalog.runApproved(pending.id, signal), /APPROVAL_CONSUMED/);
+    await s.service.decide(pending.id, 'reject');
+    await assert.rejects(s.catalog.runApproved(pending.id, signal), /APPROVAL_CONSUMED/);
+    assert.deepEqual(s.deleted, []);
+  });
+});

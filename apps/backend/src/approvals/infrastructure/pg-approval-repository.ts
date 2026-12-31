@@ -91,6 +91,24 @@ export class PgApprovalRepository implements ApprovalRepository {
     return row === undefined ? undefined : toResponse(row);
   }
 
+  async approved(
+    id: string,
+  ): Promise<{ toolName: string; args: Record<string, unknown>; tainted: boolean } | undefined> {
+    const { rows } = await this.pool.query<{
+      tool_name: string;
+      args: Record<string, unknown>;
+      tainted: boolean;
+    }>(
+      `SELECT tool_name, args, tainted FROM approval_requests
+        WHERE id = $1 AND status = 'approved' AND expires_at > now()`,
+      [id],
+    );
+    const row = rows[0];
+    return row === undefined
+      ? undefined
+      : { toolName: row.tool_name, args: row.args, tainted: row.tainted };
+  }
+
   async consume(id: string, current: Binding): Promise<ConsumeResult> {
     // The single-use step: only one caller can move this row out of 'approved'.
     const { rows } = await this.pool.query<{

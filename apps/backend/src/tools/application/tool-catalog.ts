@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApprovalResponse, ToolResponse } from '@mell/contracts';
+import type { ApprovalResponse, ApprovedCallResponse, ToolResponse } from '@mell/contracts';
 import type { ActivityLog } from '../../activity/domain/activity.js';
 import { ApiError } from '../../common/api-error.js';
 import {
@@ -17,6 +17,7 @@ import {
 } from '../../policy/domain/permission-engine.js';
 import { definitionHash, nextStatus, type ToolDefinition } from '../domain/tool-definition.js';
 import type { ToolRepository } from '../domain/tool-repository.js';
+import { resultText } from './tool-result.js';
 
 /** A connected MCP server, as the catalog sees it. */
 export interface ToolServer {
@@ -33,6 +34,7 @@ export type ScopeResolver = (name: string, args: Record<string, unknown>) => Pro
 export interface ToolsApi {
   list(): Promise<ToolResponse[]>;
   approve(id: string, hash: string): Promise<ToolResponse>;
+  runApproved(approvalId: string, signal: AbortSignal): Promise<ApprovedCallResponse>;
 }
 
 export type CallOutcome =
@@ -162,10 +164,13 @@ export class ToolCatalog implements ToolsApi {
       await log('block', 'denied');
       throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
     }
-    if (decision.kind === 'ask') {
+    // A call made with an approval always consumes it, even if policy would now allow the call
+    // without one: an approval is single-use whatever happened in between (PLAN 9.4).
+    if (decision.kind === 'ask' || approvalId !== undefined) {
+      const reason = decision.kind === 'ask' ? decision.reason : 'approved call';
       const approvals = this.opts.approvals;
       if (approvals === undefined) {
-        throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
+        throw new ApiError(403, 'POLICY_DENIED', `${name}: ${reason}.`);
       }
       const scope = await (this.opts.resolveScope ?? ((_n, a) => Promise.resolve(a)))(name, args);
       const binding: Binding = {
@@ -183,7 +188,7 @@ export class ToolCatalog implements ToolsApi {
             actionClass,
             args,
             resolvedScope: scope,
-            reason: decision.reason,
+            reason,
             tainted: turn.tainted,
             binding,
             expiresAt: new Date(Date.now() + APPROVAL_TTL_MS),
@@ -238,5 +243,33 @@ export class ToolCatalog implements ToolsApi {
     await log(decision.kind, refused ? 'refused' : 'ok');
     taintAfter(name, turn, policies);
     return { kind: 'result', value };
+  }
+
+  /**
+   * Runs the call an approval was given for, once (PLAN 9.4). The same gate as in a turn runs
+   * again: pinning, policy, and the binding check against the scope as it is now. A change asks
+   * for a new approval instead of running.
+   */
+  async runApproved(approvalId: string, signal: AbortSignal): Promise<ApprovedCallResponse> {
+    const approved = await this.opts.approvals?.approved(approvalId);
+    if (approved === undefined) {
+      throw new ApiError(
+        409,
+        'APPROVAL_CONSUMED',
+        'The approval is not approved or no longer usable.',
+      );
+    }
+    const turn: TurnState = { tainted: approved.tainted, preApproved: new Set() };
+    const outcome = await this.call(approved.toolName, approved.args, signal, turn, approvalId);
+    if (outcome.kind === 'approval_required') {
+      return {
+        status: 'approval_required',
+        tool: approved.toolName,
+        approvalId: outcome.approval.id,
+        changed: [...(outcome.mismatch ?? [])],
+      };
+    }
+    const { content, refused } = resultText(outcome.value);
+    return { status: refused ? 'refused' : 'ok', tool: approved.toolName, content };
   }
 }

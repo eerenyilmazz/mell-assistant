@@ -33,17 +33,30 @@
   }
 
   async function decide(a: ApprovalResponse, decision: 'approve' | 'reject'): Promise<void> {
+    notice = '';
     try {
       await api.decideApproval(a.id, decision);
-      if (meter.record(a.actionClass, decision, shownAt[a.id] ?? Date.now(), Date.now())) {
+      if (decision === 'approve') {
+        const ran = await api.runApproval(a.id);
         notice =
+          ran.status === 'approval_required'
+            ? `Nothing ran: ${ran.tool} changed since you approved it (${ran.changed.join(', ')}). Review the new request.`
+            : ran.status === 'refused'
+              ? `${ran.tool} was refused by the device: ${ran.content.slice(0, 200)}`
+              : `${ran.tool} ran.`;
+      }
+      if (meter.record(a.actionClass, decision, shownAt[a.id] ?? Date.now(), Date.now())) {
+        notice +=
+          (notice === '' ? '' : ' ') +
           'Several risky actions were approved within two seconds. Consider narrowing pre-approvals instead.';
       }
     } catch (e) {
       error =
         e instanceof ApiProblem && e.problem?.code === 'APPROVAL_EXPIRED'
           ? 'That request expired; nothing ran. Ask again if you still want it.'
-          : 'The decision was not saved.';
+          : e instanceof ApiProblem && e.problem?.code === 'APPROVAL_CONSUMED'
+            ? 'That approval was already used; nothing ran again.'
+            : 'The decision was not saved, or the action did not run.';
     }
     await load();
   }

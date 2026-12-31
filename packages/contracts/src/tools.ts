@@ -13,6 +13,19 @@ export const ToolResponse = z.object({
 });
 export type ToolResponse = z.infer<typeof ToolResponse>;
 
+/** `POST /api/approvals/{id}/execution`: the approved call ran once, or needs a new approval. */
+export const ApprovedCallResponse = z.discriminatedUnion('status', [
+  z.object({ status: z.enum(['ok', 'refused']), tool: z.string(), content: z.string() }),
+  z.object({
+    status: z.literal('approval_required'),
+    tool: z.string(),
+    approvalId: z.uuid(),
+    /** What changed since the approval (PLAN 9.4). */
+    changed: z.array(z.string()),
+  }),
+]);
+export type ApprovedCallResponse = z.infer<typeof ApprovedCallResponse>;
+
 /** Approves exactly the definition the user saw: the hash must still be the pending one. */
 export const DefinitionApprovalRequest = z.object({ hash: z.string().regex(/^[0-9a-f]{64}$/) });
 export type DefinitionApprovalRequest = z.infer<typeof DefinitionApprovalRequest>;

@@ -26,6 +26,7 @@ Playbook basis: `skills/api-design`, `roles/backend/errors-and-logging.md` and `
   | --- | --- |
   | Cancel a turn | `POST /turns/{id}/cancellation` |
   | Decide on an approval | `POST /approvals/{id}/decision` with `{ "decision": "approve" \| "reject" }` |
+  | Run an approved call once | `POST /approvals/{id}/execution` (no body); answers `ok`, `refused` or `approval_required` with what changed |
   | Pin a tool definition | `POST /tools/{id}/definition-approval` |
   | Run a recipe | `POST /recipes/{id}/runs` |
 

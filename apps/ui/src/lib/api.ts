@@ -13,6 +13,7 @@ import type {
   ProblemDetails,
   SessionCreateResponse,
   StreamEvent,
+  ApprovedCallResponse,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -164,6 +165,11 @@ export class MellApi {
 
   decideApproval(id: string, decision: 'approve' | 'reject'): Promise<ApprovalResponse> {
     return this.post<ApprovalResponse>(`/api/approvals/${id}/decision`, { decision });
+  }
+
+  /** Runs the approved call once; a changed target returns a new approval instead (PLAN 9.4). */
+  runApproval(id: string): Promise<ApprovedCallResponse> {
+    return this.post<ApprovedCallResponse>(`/api/approvals/${id}/execution`, {});
   }
 
   async cancel(turnId: string): Promise<void> {
