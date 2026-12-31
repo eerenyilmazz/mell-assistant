@@ -9,6 +9,7 @@ const url = process.env['MELL_TEST_DATABASE_URL'];
 const dir = fileURLToPath(new URL('../../migrations', import.meta.url));
 
 const TABLES = [
+  'capabilities',
   'users',
   'profiles',
   'personas',
@@ -67,10 +68,12 @@ test(
         '0006_activity',
         '0007_memory_embeddings',
         '0008_spend_cap',
+        '0009_capabilities',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0009_capabilities');
       assert.equal(await migrateDown(client, dir), '0008_spend_cap');
       assert.equal(await migrateDown(client, dir), '0007_memory_embeddings');
       assert.equal(await migrateDown(client, dir), '0006_activity');
@@ -91,6 +94,7 @@ test(
         '0006_activity',
         '0007_memory_embeddings',
         '0008_spend_cap',
+        '0009_capabilities',
       ]);
     });
   },

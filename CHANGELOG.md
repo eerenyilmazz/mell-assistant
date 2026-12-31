@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Capability packs (P3-02, PLAN 6.3): migration `0009_capabilities`; pack manifests with a reviewed action class per tool (an unknown class fails validation, SEC-12); a pack starts off; only enabled packs add policies, so turning one off removes its tools from the next call of the same turn; per-pack pre-approval feeds the Permission Engine, which still limits it; a changed manifest turns the pack off. `GET /api/packs`, `PUT /api/packs/{name}/state`, and a packs section on the settings screen.
+
 - ADR 0029: development continues before the host exists. The phase 2 gate is split into a development gate (met) and a host gate (open until the Kubuntu SSD); later phases start now, with each work package tagged `portable` or `host`; no release and no real personal data before the host gate; security rules unchanged.
 
 - First interim host run under WSL 2 (`docs/benchmarks/host-check-wsl-2026-12-31.md`): setup, migrations, models on the GPU, loopback-only ports, backup, `restic check` and the restore test in container mode pass; findings on Docker Desktop and systemd are in `wsl-interim.md`. `check.sh` no longer prints the GPU's hardware UUID.

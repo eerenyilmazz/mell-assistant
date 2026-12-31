@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ProviderResponse, SpendSummary } from '@mell/contracts';
+  import type { PackResponse, ProviderResponse, SpendSummary } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { MellApi } from '../../lib/api.js';
   import {
@@ -24,6 +24,19 @@
   let prices = $state<Record<string, { input: string; output: string }>>({});
   let caps = $state<Record<string, string>>({});
   let spend = $state<Record<string, SpendSummary>>({});
+  let packs = $state<PackResponse[]>([]);
+
+  async function setPack(p: PackResponse, enabled: boolean, preApproved: boolean): Promise<void> {
+    try {
+      await api.setPackState(p.name, enabled, preApproved);
+      packs = await api.packs();
+      notice = enabled
+        ? `${p.name} is on${preApproved ? ' and pre-approved' : ''}.`
+        : `${p.name} is off; its tools are gone from the next call.`;
+    } catch {
+      notice = 'The pack was not changed.';
+    }
+  }
 
   const usd = (n: number): string => `${n.toFixed(2)}`;
   const price = (s: string | undefined): number | undefined => {
@@ -36,6 +49,7 @@
     try {
       providers = await api.providers();
       spend = Object.fromEntries((await api.spend()).map((s) => [s.providerId, s]));
+      packs = await api.packs();
       status = 'ready';
     } catch {
       status = 'error';
@@ -227,6 +241,43 @@
               <button onclick={() => addModel(p)}>Add</button>
             </td>
           </tr>
+        {/each}
+      </tbody>
+    </table>
+
+    <h2>Capability packs</h2>
+    <p class="muted">
+      A pack adds tools. Pre-approval lets its Launch and Control calls run without asking each time;
+      Write still asks in a turn that read untrusted content, and External, Destructive and Financial
+      calls always ask.
+    </p>
+    <table>
+      <thead><tr><th>Pack</th><th>Tools</th><th>On</th><th>Pre-approved</th></tr></thead>
+      <tbody>
+        {#each packs as p (p.name)}
+          <tr>
+            <td>{p.name}<br /><span class="muted">{p.description}</span></td>
+            <td class="mono">{p.tools.map((t) => `${t.name} (${t.actionClass})`).join(', ')}</td>
+            <td>
+              <input
+                type="checkbox"
+                aria-label="Turn {p.name} on"
+                checked={p.enabled}
+                onchange={(e) => setPack(p, e.currentTarget.checked, false)}
+              />
+            </td>
+            <td>
+              <input
+                type="checkbox"
+                aria-label="Pre-approve {p.name}"
+                checked={p.preApproved}
+                disabled={!p.enabled}
+                onchange={(e) => setPack(p, true, e.currentTarget.checked)}
+              />
+            </td>
+          </tr>
+        {:else}
+          <tr><td colspan="4" class="muted">No packs yet; they arrive with Phase 3.</td></tr>
         {/each}
       </tbody>
     </table>

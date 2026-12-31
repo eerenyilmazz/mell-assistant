@@ -16,6 +16,7 @@ import type {
   ApprovedCallResponse,
   CreateProviderRequest,
   SpendSummary,
+  PackResponse,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -95,6 +96,19 @@ export class MellApi {
     prices?: { inputUsdPerMTok: number; outputUsdPerMTok: number },
   ): Promise<ModelResponse> {
     return this.post<ModelResponse>('/api/ai/models', { providerId, name, ...prices });
+  }
+
+  /** Capability packs (PLAN 6.3). */
+  packs(): Promise<PackResponse[]> {
+    return this.list<PackResponse>('/api/packs');
+  }
+
+  async setPackState(name: string, enabled: boolean, preApproved: boolean): Promise<PackResponse> {
+    const res = await this.request(`/api/packs/${name}/state`, {
+      method: 'PUT',
+      body: { enabled, preApproved },
+    });
+    return (await res.json()) as PackResponse;
   }
 
   /** This month's cloud spend per provider (PLAN 12.7). */

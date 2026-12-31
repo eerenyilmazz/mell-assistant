@@ -4,7 +4,11 @@ import type { ToolCatalog } from './tool-catalog.js';
 import { resultText } from './tool-result.js';
 
 /** Adapts the tool gate to the port the turn pipeline uses. */
-export function turnTools(catalog: ToolCatalog): TurnToolsPort {
+export function turnTools(
+  catalog: ToolCatalog,
+  /** Tools of pre-approved packs (PLAN 6.3); the engine still limits what this allows. */
+  preApproved: () => ReadonlySet<string> = () => new Set(),
+): TurnToolsPort {
   return {
     async offered() {
       return (await catalog.activeDefinitions()).map((d) => ({
@@ -47,7 +51,7 @@ export function turnTools(catalog: ToolCatalog): TurnToolsPort {
       }
     },
     async call(call, signal, tainted): Promise<ToolCallOutcome> {
-      const turn = { tainted, preApproved: new Set<string>() };
+      const turn = { tainted, preApproved: preApproved() };
       try {
         const outcome = await catalog.call(call.name, call.args, signal, turn);
         if (outcome.kind === 'approval_required') {
