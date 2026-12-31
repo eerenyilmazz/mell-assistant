@@ -1,0 +1,76 @@
+{"id":"fact-001","content":"Mell projesinde PostgreSQL 18 kullanıyoruz."}
+{"id":"fact-002","content":"Yeni projelerimde Java 21 kullanmayı tercih ediyorum."}
+{"id":"fact-003","content":"Kedimin adı Duman, üç yaşında."}
+{"id":"fact-004","content":"Diş hekimim Dr. Aylin Kaya, Kadıköy’de muayenehanesi var."}
+{"id":"fact-005","content":"Pazartesi sabahları 09:30’da ekip toplantımız oluyor."}
+{"id":"fact-006","content":"Kahvemi sütlü ve şekersiz içiyorum."}
+{"id":"fact-007","content":"Annemin doğum günü 14 Mart."}
+{"id":"fact-008","content":"Arabamın plakası 34 ABC 123."}
+{"id":"fact-009","content":"Evde internet sağlayıcımız Superonline, fiber 100 Mbps."}
+{"id":"fact-010","content":"Wick API projesi Spring Boot 3 ile yazıldı."}
+{"id":"fact-011","content":"Laptopumda IntelliJ IDEA Ultimate kullanıyorum."}
+{"id":"fact-012","content":"Spor salonuna salı ve perşembe akşamları gidiyorum."}
+{"id":"fact-013","content":"Fıstığa alerjim var."}
+{"id":"fact-014","content":"Kardeşimin adı Can ve İzmir’de yaşıyor."}
+{"id":"fact-015","content":"Kira her ayın 5’inde ödeniyor."}
+{"id":"fact-016","content":"Sunucu yedekleri her gece 03:30’da alınıyor."}
+{"id":"fact-017","content":"Mell’in varsayılan modeli qwen3:8b."}
+{"id":"fact-018","content":"Ofis Maslak’ta, metroya beş dakika yürüme mesafesinde."}
+{"id":"fact-019","content":"Pasaportumun süresi 2029 Haziran’da doluyor."}
+{"id":"fact-020","content":"En sevdiğim yemek mantı."}
+{"id":"fact-021","content":"Sabah 7’de kalkıyorum, gece 23’te yatıyorum."}
+{"id":"fact-022","content":"Doktorum D vitamini takviyesi önerdi, günde 1000 IU."}
+{"id":"fact-023","content":"Test GitHub hesabımın adı mell-demo."}
+{"id":"fact-024","content":"Kubuntu 26.04 ana makinede Plasma Wayland ile çalışıyor."}
+{"id":"fact-025","content":"Ekran kartı RTX 4070, 12 GB VRAM."}
+{"id":"fact-026","content":"Çalışırken lo-fi müzik dinlemeyi seviyorum."}
+{"id":"fact-027","content":"Banka randevum 12 Ocak’ta saat 14:00’te."}
+{"id":"fact-028","content":"Kızımın okulu 08:15’te başlıyor."}
+{"id":"fact-029","content":"Spotify’da Türkçe rock çalma listem “Yol”."}
+{"id":"fact-030","content":"Mell repo’su GitHub’da public."}
+{"id":"fact-031","content":"İngilizce toplantılarda resmi dil kullanmayı tercih ederim."}
+{"id":"fact-032","content":"Arabanın sigortası Mart’ta yenilenecek."}
+{"id":"fact-033","content":"Su faturası otomatik ödemede."}
+{"id":"fact-034","content":"Elektrik şirketi abone numaram 123456789."}
+{"id":"fact-035","content":"Mell projesinde backend NestJS ile yazılıyor."}
+{"id":"fact-036","content":"Mell arayüzü Svelte 5 ile yapılıyor."}
+{"id":"fact-037","content":"Yazın Bodrum’a gitmeyi planlıyoruz."}
+{"id":"fact-038","content":"Babamın ilaçları her sabah kahvaltıdan sonra."}
+{"id":"fact-039","content":"Wi-Fi ağımızın adı Ev-5G."}
+{"id":"fact-040","content":"Çöpler salı ve cuma akşamları toplanıyor."}
+{"id":"fact-041","content":"Kullandığım klavye düzeni Türkçe Q."}
+{"id":"fact-042","content":"Kod incelemelerinde küçük PR’ları tercih ederim."}
+{"id":"fact-043","content":"Mell’de yedekler restic ile şifreleniyor."}
+{"id":"fact-044","content":"İş bilgisayarı ile kişisel bilgisayar ayrı tutuluyor."}
+{"id":"fact-045","content":"Saç kesimi randevum her ay ilk cumartesi."}
+{"id":"fact-046","content":"Komşumuz Ayşe Hanım yedek anahtarı saklıyor."}
+{"id":"fact-047","content":"Mell’de Telegram kanalı Phase 6’da gelecek."}
+{"id":"fact-048","content":"Günde iki litre su içmeye çalışıyorum."}
+{"id":"fact-049","content":"Arabam dizel, yakıt tüketimi 5,5 litre."}
+{"id":"fact-050","content":"Sevdiğim dizi The Expanse."}
+{"id":"fact-051","content":"Dosyaları ~/Documents/Mell altında tutuyorum."}
+{"id":"fact-052","content":"Kirayı Ahmet Bey’e IBAN ile gönderiyorum."}
+{"id":"fact-053","content":"Bisikletim kırmızı bir Bianchi."}
+{"id":"fact-054","content":"Yılda bir kez sağlık kontrolüne gidiyorum, Ekim’de."}
+{"id":"fact-055","content":"Mell projesinde commit mesajları İngilizce yazılıyor."}
+{"id":"fact-056","content":"Kayınvalidemin telefonu kayıtlı değil, sorulmalı."}
+{"id":"fact-057","content":"Çay demlerken iki kaşık kullanıyorum."}
+{"id":"fact-058","content":"Mell’in yerel portları yalnızca 127.0.0.1’e bağlı."}
+{"id":"fact-059","content":"Kızımın piyano dersi çarşamba 17:00’de."}
+{"id":"fact-060","content":"Hafta sonları kahvaltıyı geç yapıyoruz, 11 gibi."}
+{"id":"distractor-001","content":"Mell projesinde Redis kullanmıyoruz."}
+{"id":"distractor-002","content":"Eski projede Java 8 vardı."}
+{"id":"distractor-003","content":"Komşunun kedisinin adı Pamuk."}
+{"id":"distractor-004","content":"Göz doktorum Dr. Selim Arslan."}
+{"id":"distractor-005","content":"Cuma toplantısı iptal edildi."}
+{"id":"distractor-006","content":"Çayı şekerli içen babam."}
+{"id":"distractor-007","content":"Babamın doğum günü 2 Eylül."}
+{"id":"distractor-008","content":"İş yerinde internet 1 Gbps."}
+{"id":"distractor-009","content":"Sunucu logları 13 ay saklanıyor."}
+{"id":"distractor-010","content":"Eski ekran kartım GTX 1060 idi."}
+{"id":"distractor-011","content":"Kardeşim Can’ın kedisi yok."}
+{"id":"distractor-012","content":"Spor salonu üyeliği Ağustos’ta bitiyor."}
+{"id":"distractor-013","content":"Banka kartımın şifresi burada tutulmaz."}
+{"id":"distractor-014","content":"Bodrum’da geçen yıl kaldığımız otel pahalıydı."}
+{"id":"distractor-015","content":"Mell eski sürümde React kullanmayı düşünüyordu."}
+{"id":"distractor-016","content":"Okul servisi 07:50’de geliyor."}

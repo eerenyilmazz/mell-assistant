@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- `eval/retrieval/` seed set for spike S4: 60 synthetic Turkish facts with 16 distractors and 107 queries (paraphrases, inflections, some English). Runner `mell-eval-retrieval` measures recall@5 and MRR for Turkish full-text (same OR-of-stems query as the backend), each embedding model through a loopback Ollama, and the RRF hybrid.
+
 - Running an approved call: `POST /api/approvals/{id}/execution` runs the call once through the same gate, after re-checking the binding; a changed target returns a new approval and runs nothing. A call made with an approval always consumes it. The approval card runs the call after Approve and shows the outcome.
 
 - Live evaluation runner `mell-eval-live` for spikes S1 and S2: runs a set against a loopback Ollama with the device tool schemas (`eval/tools/tools.json`), records the answers and reports tool choice, schema-valid calls and TTFT P50/P95.

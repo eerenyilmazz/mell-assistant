@@ -1,0 +1,107 @@
+{"id":"retrieval-0001","set":"retrieval","version":1,"query":"Mell'de hangi Postgres sürümü var?","relevant":["fact-001"],"tags":["tr"]}
+{"id":"retrieval-0002","set":"retrieval","version":1,"query":"Mell veritabanı sürümü nedir?","relevant":["fact-001"],"tags":["tr"]}
+{"id":"retrieval-0003","set":"retrieval","version":1,"query":"Yeni bir projede hangi Java sürümünü seçerim?","relevant":["fact-002"],"tags":["tr"]}
+{"id":"retrieval-0004","set":"retrieval","version":1,"query":"Which JDK do I prefer for new projects?","relevant":["fact-002"],"tags":["en"]}
+{"id":"retrieval-0005","set":"retrieval","version":1,"query":"Kedimin ismi neydi?","relevant":["fact-003"],"tags":["tr"]}
+{"id":"retrieval-0006","set":"retrieval","version":1,"query":"Duman kaç yaşında?","relevant":["fact-003"],"tags":["tr"]}
+{"id":"retrieval-0007","set":"retrieval","version":1,"query":"Dişçim kimdi?","relevant":["fact-004"],"tags":["tr"]}
+{"id":"retrieval-0008","set":"retrieval","version":1,"query":"Diş doktorumun muayenehanesi nerede?","relevant":["fact-004"],"tags":["tr"]}
+{"id":"retrieval-0009","set":"retrieval","version":1,"query":"Haftalık ekip toplantısı ne zaman?","relevant":["fact-005"],"tags":["tr"]}
+{"id":"retrieval-0010","set":"retrieval","version":1,"query":"Toplantılarımız hangi gün yapılıyor?","relevant":["fact-005"],"tags":["tr"]}
+{"id":"retrieval-0011","set":"retrieval","version":1,"query":"Kahveyi nasıl içerim?","relevant":["fact-006"],"tags":["tr"]}
+{"id":"retrieval-0012","set":"retrieval","version":1,"query":"How do I take my coffee?","relevant":["fact-006"],"tags":["tr"]}
+{"id":"retrieval-0013","set":"retrieval","version":1,"query":"Annemin doğum günü hangi ayda?","relevant":["fact-007"],"tags":["tr"]}
+{"id":"retrieval-0014","set":"retrieval","version":1,"query":"Annem ne zaman doğdu?","relevant":["fact-007"],"tags":["tr"]}
+{"id":"retrieval-0015","set":"retrieval","version":1,"query":"Aracımın plaka numarası ne?","relevant":["fact-008"],"tags":["tr"]}
+{"id":"retrieval-0016","set":"retrieval","version":1,"query":"İnternet hızımız kaç megabit?","relevant":["fact-009"],"tags":["tr"]}
+{"id":"retrieval-0017","set":"retrieval","version":1,"query":"Hangi internet şirketini kullanıyoruz?","relevant":["fact-009"],"tags":["tr"]}
+{"id":"retrieval-0018","set":"retrieval","version":1,"query":"Wick API hangi framework ile geliştirildi?","relevant":["fact-010"],"tags":["tr"]}
+{"id":"retrieval-0019","set":"retrieval","version":1,"query":"Wick backend teknolojisi nedir?","relevant":["fact-010"],"tags":["en"]}
+{"id":"retrieval-0020","set":"retrieval","version":1,"query":"Hangi IDE’yi kullanıyorum?","relevant":["fact-011"],"tags":["tr"]}
+{"id":"retrieval-0021","set":"retrieval","version":1,"query":"Kod editörüm ne?","relevant":["fact-011"],"tags":["tr"]}
+{"id":"retrieval-0022","set":"retrieval","version":1,"query":"Hangi günler spora gidiyorum?","relevant":["fact-012"],"tags":["tr"]}
+{"id":"retrieval-0023","set":"retrieval","version":1,"query":"Antrenman günlerim?","relevant":["fact-012"],"tags":["tr"]}
+{"id":"retrieval-0024","set":"retrieval","version":1,"query":"Neye alerjim vardı?","relevant":["fact-013"],"tags":["tr"]}
+{"id":"retrieval-0025","set":"retrieval","version":1,"query":"Yememem gereken bir yiyecek var mı?","relevant":["fact-013"],"tags":["tr"]}
+{"id":"retrieval-0026","set":"retrieval","version":1,"query":"Kardeşim hangi şehirde oturuyor?","relevant":["fact-014"],"tags":["tr"]}
+{"id":"retrieval-0027","set":"retrieval","version":1,"query":"Can nerede yaşıyor?","relevant":["fact-014"],"tags":["tr"]}
+{"id":"retrieval-0028","set":"retrieval","version":1,"query":"Kirayı ayın kaçında ödüyorum?","relevant":["fact-015"],"tags":["tr"]}
+{"id":"retrieval-0029","set":"retrieval","version":1,"query":"Kira ödeme günü?","relevant":["fact-015"],"tags":["tr"]}
+{"id":"retrieval-0030","set":"retrieval","version":1,"query":"Yedekleme saat kaçta çalışıyor?","relevant":["fact-016"],"tags":["tr"]}
+{"id":"retrieval-0031","set":"retrieval","version":1,"query":"Gece yedeği ne zaman?","relevant":["fact-016"],"tags":["tr"]}
+{"id":"retrieval-0032","set":"retrieval","version":1,"query":"Mell hangi yerel modeli kullanıyor?","relevant":["fact-017"],"tags":["tr"]}
+{"id":"retrieval-0033","set":"retrieval","version":1,"query":"Varsayılan dil modeli hangisi?","relevant":["fact-017"],"tags":["tr"]}
+{"id":"retrieval-0034","set":"retrieval","version":1,"query":"İş yerim nerede?","relevant":["fact-018"],"tags":["tr"]}
+{"id":"retrieval-0035","set":"retrieval","version":1,"query":"Ofise nasıl giderim?","relevant":["fact-018"],"tags":["tr"]}
+{"id":"retrieval-0036","set":"retrieval","version":1,"query":"Pasaportum ne zamana kadar geçerli?","relevant":["fact-019"],"tags":["tr"]}
+{"id":"retrieval-0037","set":"retrieval","version":1,"query":"Pasaport yenileme tarihi?","relevant":["fact-019"],"tags":["en"]}
+{"id":"retrieval-0038","set":"retrieval","version":1,"query":"En çok hangi yemeği severim?","relevant":["fact-020"],"tags":["tr"]}
+{"id":"retrieval-0039","set":"retrieval","version":1,"query":"Favori yemeğim?","relevant":["fact-020"],"tags":["tr"]}
+{"id":"retrieval-0040","set":"retrieval","version":1,"query":"Genelde saat kaçta uyanırım?","relevant":["fact-021"],"tags":["tr"]}
+{"id":"retrieval-0041","set":"retrieval","version":1,"query":"Uyku saatim nedir?","relevant":["fact-021"],"tags":["en"]}
+{"id":"retrieval-0042","set":"retrieval","version":1,"query":"Hangi vitamini kullanmam gerekiyor?","relevant":["fact-022"],"tags":["tr"]}
+{"id":"retrieval-0043","set":"retrieval","version":1,"query":"D vitamini dozum ne kadar?","relevant":["fact-022"],"tags":["en"]}
+{"id":"retrieval-0044","set":"retrieval","version":1,"query":"Test GitHub hesabımın adı?","relevant":["fact-023"],"tags":["tr"]}
+{"id":"retrieval-0045","set":"retrieval","version":1,"query":"Ana bilgisayarda hangi işletim sistemi var?","relevant":["fact-024"],"tags":["tr"]}
+{"id":"retrieval-0046","set":"retrieval","version":1,"query":"Masaüstü ortamı Wayland mı X11 mi?","relevant":["fact-024"],"tags":["tr"]}
+{"id":"retrieval-0047","set":"retrieval","version":1,"query":"GPU belleği kaç gigabayt?","relevant":["fact-025"],"tags":["tr"]}
+{"id":"retrieval-0048","set":"retrieval","version":1,"query":"Hangi ekran kartım var?","relevant":["fact-025"],"tags":["tr"]}
+{"id":"retrieval-0049","set":"retrieval","version":1,"query":"Çalışırken ne tür müzik dinlerim?","relevant":["fact-026"],"tags":["tr"]}
+{"id":"retrieval-0050","set":"retrieval","version":1,"query":"Odaklanmak için hangi müzik?","relevant":["fact-026"],"tags":["tr"]}
+{"id":"retrieval-0051","set":"retrieval","version":1,"query":"Bankaya ne zaman gideceğim?","relevant":["fact-027"],"tags":["tr"]}
+{"id":"retrieval-0052","set":"retrieval","version":1,"query":"Banka görüşmesi saat kaçta?","relevant":["fact-027"],"tags":["tr"]}
+{"id":"retrieval-0053","set":"retrieval","version":1,"query":"Okul kaçta başlıyor?","relevant":["fact-028"],"tags":["tr"]}
+{"id":"retrieval-0054","set":"retrieval","version":1,"query":"Kızımı okula saat kaçta bırakmalıyım?","relevant":["fact-028"],"tags":["tr"]}
+{"id":"retrieval-0055","set":"retrieval","version":1,"query":"Türkçe rock listemin adı ne?","relevant":["fact-029"],"tags":["tr"]}
+{"id":"retrieval-0056","set":"retrieval","version":1,"query":"Spotify listem hangisi?","relevant":["fact-029"],"tags":["en"]}
+{"id":"retrieval-0057","set":"retrieval","version":1,"query":"Mell deposu açık mı gizli mi?","relevant":["fact-030"],"tags":["tr"]}
+{"id":"retrieval-0058","set":"retrieval","version":1,"query":"Is the Mell repository public?","relevant":["fact-030"],"tags":["en"]}
+{"id":"retrieval-0059","set":"retrieval","version":1,"query":"İngilizce toplantılarda nasıl konuşurum?","relevant":["fact-031"],"tags":["tr"]}
+{"id":"retrieval-0060","set":"retrieval","version":1,"query":"Araç sigortası ne zaman yenileniyor?","relevant":["fact-032"],"tags":["tr"]}
+{"id":"retrieval-0061","set":"retrieval","version":1,"query":"Kasko yenileme ayı?","relevant":["fact-032"],"tags":["tr"]}
+{"id":"retrieval-0062","set":"retrieval","version":1,"query":"Su faturasını elle mi ödüyorum?","relevant":["fact-033"],"tags":["tr"]}
+{"id":"retrieval-0063","set":"retrieval","version":1,"query":"Faturalar otomatik mi?","relevant":["fact-033"],"tags":["en"]}
+{"id":"retrieval-0064","set":"retrieval","version":1,"query":"Elektrik abone numarası ne?","relevant":["fact-034"],"tags":["tr"]}
+{"id":"retrieval-0065","set":"retrieval","version":1,"query":"Mell sunucu tarafı hangi çatıyla yazılıyor?","relevant":["fact-035"],"tags":["tr"]}
+{"id":"retrieval-0066","set":"retrieval","version":1,"query":"Mell backend framework?","relevant":["fact-035"],"tags":["en"]}
+{"id":"retrieval-0067","set":"retrieval","version":1,"query":"Mell UI hangi kütüphaneyle?","relevant":["fact-036"],"tags":["tr"]}
+{"id":"retrieval-0068","set":"retrieval","version":1,"query":"Mell frontend teknolojisi?","relevant":["fact-036"],"tags":["en"]}
+{"id":"retrieval-0069","set":"retrieval","version":1,"query":"Yaz tatili için nereye gideceğiz?","relevant":["fact-037"],"tags":["tr"]}
+{"id":"retrieval-0070","set":"retrieval","version":1,"query":"Tatil planımız neydi?","relevant":["fact-037"],"tags":["tr"]}
+{"id":"retrieval-0071","set":"retrieval","version":1,"query":"Babam ilaçlarını ne zaman alıyor?","relevant":["fact-038"],"tags":["tr"]}
+{"id":"retrieval-0072","set":"retrieval","version":1,"query":"Evdeki kablosuz ağın adı ne?","relevant":["fact-039"],"tags":["tr"]}
+{"id":"retrieval-0073","set":"retrieval","version":1,"query":"Wi-Fi SSID?","relevant":["fact-039"],"tags":["tr"]}
+{"id":"retrieval-0074","set":"retrieval","version":1,"query":"Çöp hangi günler alınıyor?","relevant":["fact-040"],"tags":["tr"]}
+{"id":"retrieval-0075","set":"retrieval","version":1,"query":"Çöpleri ne zaman çıkarmalıyım?","relevant":["fact-040"],"tags":["tr"]}
+{"id":"retrieval-0076","set":"retrieval","version":1,"query":"Klavyem F mi Q mu?","relevant":["fact-041"],"tags":["tr"]}
+{"id":"retrieval-0077","set":"retrieval","version":1,"query":"PR boyutu konusunda tercihim ne?","relevant":["fact-042"],"tags":["tr"]}
+{"id":"retrieval-0078","set":"retrieval","version":1,"query":"Do I prefer small pull requests?","relevant":["fact-042"],"tags":["en"]}
+{"id":"retrieval-0079","set":"retrieval","version":1,"query":"Yedekleri hangi araçla şifreliyoruz?","relevant":["fact-043"],"tags":["tr"]}
+{"id":"retrieval-0080","set":"retrieval","version":1,"query":"Backup tool for Mell?","relevant":["fact-043"],"tags":["en"]}
+{"id":"retrieval-0081","set":"retrieval","version":1,"query":"İş ve kişisel cihazlar aynı mı?","relevant":["fact-044"],"tags":["tr"]}
+{"id":"retrieval-0082","set":"retrieval","version":1,"query":"Berbere ne zaman gidiyorum?","relevant":["fact-045"],"tags":["tr"]}
+{"id":"retrieval-0083","set":"retrieval","version":1,"query":"Kuaför randevusu hangi gün?","relevant":["fact-045"],"tags":["tr"]}
+{"id":"retrieval-0084","set":"retrieval","version":1,"query":"Yedek anahtar kimde?","relevant":["fact-046"],"tags":["tr"]}
+{"id":"retrieval-0085","set":"retrieval","version":1,"query":"Anahtarı kime bıraktık?","relevant":["fact-046"],"tags":["tr"]}
+{"id":"retrieval-0086","set":"retrieval","version":1,"query":"Telegram entegrasyonu hangi fazda?","relevant":["fact-047"],"tags":["tr"]}
+{"id":"retrieval-0087","set":"retrieval","version":1,"query":"Günlük su hedefim ne kadar?","relevant":["fact-048"],"tags":["tr"]}
+{"id":"retrieval-0088","set":"retrieval","version":1,"query":"Aracım benzinli mi dizel mi?","relevant":["fact-049"],"tags":["tr"]}
+{"id":"retrieval-0089","set":"retrieval","version":1,"query":"Arabanın yakıt tüketimi?","relevant":["fact-049"],"tags":["tr"]}
+{"id":"retrieval-0090","set":"retrieval","version":1,"query":"En sevdiğim dizi hangisi?","relevant":["fact-050"],"tags":["tr"]}
+{"id":"retrieval-0091","set":"retrieval","version":1,"query":"Favorite TV series?","relevant":["fact-050"],"tags":["tr"]}
+{"id":"retrieval-0092","set":"retrieval","version":1,"query":"Mell dosyalarını hangi klasörde saklıyorum?","relevant":["fact-051"],"tags":["tr"]}
+{"id":"retrieval-0093","set":"retrieval","version":1,"query":"Mell belgeleri nerede?","relevant":["fact-051"],"tags":["en"]}
+{"id":"retrieval-0094","set":"retrieval","version":1,"query":"Kirayı kime ödüyorum?","relevant":["fact-052"],"tags":["tr"]}
+{"id":"retrieval-0095","set":"retrieval","version":1,"query":"Ev sahibimin adı?","relevant":["fact-052"],"tags":["tr"]}
+{"id":"retrieval-0096","set":"retrieval","version":1,"query":"Bisikletimin markası ne?","relevant":["fact-053"],"tags":["tr"]}
+{"id":"retrieval-0097","set":"retrieval","version":1,"query":"Bisikletim ne renk?","relevant":["fact-053"],"tags":["tr"]}
+{"id":"retrieval-0098","set":"retrieval","version":1,"query":"Check-up ne zaman?","relevant":["fact-054"],"tags":["tr"]}
+{"id":"retrieval-0099","set":"retrieval","version":1,"query":"Sağlık taramam hangi ay?","relevant":["fact-054"],"tags":["tr"]}
+{"id":"retrieval-0100","set":"retrieval","version":1,"query":"Commit mesajlarını hangi dilde yazıyoruz?","relevant":["fact-055"],"tags":["tr"]}
+{"id":"retrieval-0101","set":"retrieval","version":1,"query":"Kayınvalidemin numarası bende var mı?","relevant":["fact-056"],"tags":["tr"]}
+{"id":"retrieval-0102","set":"retrieval","version":1,"query":"Çay için kaç kaşık?","relevant":["fact-057"],"tags":["tr"]}
+{"id":"retrieval-0103","set":"retrieval","version":1,"query":"Mell servisleri hangi adreste dinliyor?","relevant":["fact-058"],"tags":["tr"]}
+{"id":"retrieval-0104","set":"retrieval","version":1,"query":"Mell ağdan erişilebilir mi?","relevant":["fact-058"],"tags":["tr"]}
+{"id":"retrieval-0105","set":"retrieval","version":1,"query":"Piyano dersi ne zaman?","relevant":["fact-059"],"tags":["tr"]}
+{"id":"retrieval-0106","set":"retrieval","version":1,"query":"Kızımın müzik dersi hangi gün?","relevant":["fact-059"],"tags":["tr"]}
+{"id":"retrieval-0107","set":"retrieval","version":1,"query":"Hafta sonu kahvaltı saati?","relevant":["fact-060"],"tags":["tr"]}
