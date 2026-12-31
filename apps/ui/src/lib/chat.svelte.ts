@@ -63,6 +63,8 @@ const pick = (d: { entryId: string; content: string; confirmed: boolean }) => ({
 /** State of the open conversation. Tokens are applied once per animation frame (PLAN 16.0 rule 2). */
 export class ChatState {
   exchanges = $state<Exchange[]>([]);
+  /** Bumped on every `approval.required` event, so the approval panel reloads at once. */
+  approvalSignal = $state(0);
   busy = $state(false);
 
   private controller: AbortController | undefined;
@@ -163,6 +165,7 @@ export class ChatState {
               receipt.status = event.event === 'approval.required' ? 'waiting' : event.data.status;
             }
             if (event.event === 'tool.completed') ex.tainted = event.data.tainted;
+            else this.approvalSignal += 1;
             break;
           }
           case 'message.delta':

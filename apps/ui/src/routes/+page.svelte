@@ -184,7 +184,7 @@
     </aside>
 
     <main class="main">
-      <ApprovalPanel {api} onApproved={continueAfterApproval} />
+      <ApprovalPanel {api} onApproved={continueAfterApproval} signal={chat.approvalSignal} />
       <header>
         {#if activeModel}
           <span class="muted">Model</span>
