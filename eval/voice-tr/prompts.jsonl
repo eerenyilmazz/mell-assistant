@@ -1,0 +1,50 @@
+{"id":"voice-0001","kind":"command","text":"IntelliJ'de Mell projesini aç."}
+{"id":"voice-0002","kind":"command","text":"Sesi yarıya indir."}
+{"id":"voice-0003","kind":"command","text":"Spotify'da çalma listemi başlat."}
+{"id":"voice-0004","kind":"command","text":"İndirilenler klasöründeki PDF dosyalarını listele."}
+{"id":"voice-0005","kind":"command","text":"Ekran parlaklığını biraz artır."}
+{"id":"voice-0006","kind":"command","text":"Firefox'ta YouTube'u aç."}
+{"id":"voice-0007","kind":"command","text":"Müziği durdur."}
+{"id":"voice-0008","kind":"command","text":"Bir sonraki şarkıya geç."}
+{"id":"voice-0009","kind":"command","text":"Sesi tamamen kapat."}
+{"id":"voice-0010","kind":"command","text":"Terminali aç."}
+{"id":"voice-0011","kind":"command","text":"Belgeler klasöründeki notlar dosyasını oku."}
+{"id":"voice-0012","kind":"command","text":"Visual Studio Code'u aç."}
+{"id":"voice-0013","kind":"command","text":"Bilgisayarın durumunu göster."}
+{"id":"voice-0014","kind":"command","text":"Sesi yüzde otuza ayarla."}
+{"id":"voice-0015","kind":"command","text":"Wick API projesini aç."}
+{"id":"voice-0016","kind":"command","text":"Takvim uygulamasını aç."}
+{"id":"voice-0017","kind":"command","text":"Masaüstündeki resimleri göster."}
+{"id":"voice-0018","kind":"command","text":"Docker Desktop'ı başlat."}
+{"id":"voice-0019","kind":"command","text":"Önceki şarkıya dön."}
+{"id":"voice-0020","kind":"command","text":"Mell, bunu hatırla: yarın saat onda toplantı var."}
+{"id":"voice-0021","kind":"question","text":"Bugün hava nasıl olacak?"}
+{"id":"voice-0022","kind":"question","text":"Mell projesinde hangi Postgres sürümünü kullanıyoruz?"}
+{"id":"voice-0023","kind":"question","text":"Pazartesi toplantısı saat kaçtaydı?"}
+{"id":"voice-0024","kind":"question","text":"Kedimin adı neydi?"}
+{"id":"voice-0025","kind":"question","text":"Bu hafta indirdiğim dosyalar neler?"}
+{"id":"voice-0026","kind":"question","text":"İşlemci şu an ne kadar yükte?"}
+{"id":"voice-0027","kind":"question","text":"Kiramı ayın kaçında ödüyordum?"}
+{"id":"voice-0028","kind":"question","text":"Yarın için bir yapılacaklar listesi hazırlar mısın?"}
+{"id":"voice-0029","kind":"question","text":"Bir yumurta kaç dakikada haşlanır?"}
+{"id":"voice-0030","kind":"question","text":"Annemin doğum günü ne zaman?"}
+{"id":"voice-0031","kind":"tech","text":"Bu pull request'i merge etmeden önce testleri çalıştır."}
+{"id":"voice-0032","kind":"tech","text":"Backend'deki timeout değerini otuz saniyeye çıkar."}
+{"id":"voice-0033","kind":"tech","text":"Docker compose dosyasında Postgres portunu kontrol et."}
+{"id":"voice-0034","kind":"tech","text":"Spring Boot uygulamasının loglarına bak."}
+{"id":"voice-0035","kind":"tech","text":"TypeScript derleyicisi hangi hatayı veriyor?"}
+{"id":"voice-0036","kind":"tech","text":"Git branch'ini main'e rebase et."}
+{"id":"voice-0037","kind":"tech","text":"Ollama'da qwen3 modeli yüklü mü?"}
+{"id":"voice-0038","kind":"tech","text":"NestJS controller'ına yeni bir endpoint ekle."}
+{"id":"voice-0039","kind":"tech","text":"Svelte bileşenindeki state değişmiyor, neden olabilir?"}
+{"id":"voice-0040","kind":"tech","text":"Kubernetes pod'u neden yeniden başlıyor?"}
+{"id":"voice-0041","kind":"chat","text":"Günaydın Mell, bugün neler yapacağız?"}
+{"id":"voice-0042","kind":"chat","text":"Teşekkürler, çok yardımcı oldun."}
+{"id":"voice-0043","kind":"chat","text":"Bana kısa bir fıkra anlatır mısın?"}
+{"id":"voice-0044","kind":"chat","text":"Bu cümleyi İngilizceye çevir: yarın toplantıya geç kalacağım."}
+{"id":"voice-0045","kind":"chat","text":"Akşam yemeği için ne pişirsem?"}
+{"id":"voice-0046","kind":"chat","text":"Biraz yorgunum, bana moral verir misin?"}
+{"id":"voice-0047","kind":"chat","text":"Hafta sonu Bodrum'a gitmeyi düşünüyoruz."}
+{"id":"voice-0048","kind":"chat","text":"Saat kaç oldu?"}
+{"id":"voice-0049","kind":"chat","text":"Bugün çok güzel bir gün."}
+{"id":"voice-0050","kind":"chat","text":"İyi geceler Mell."}

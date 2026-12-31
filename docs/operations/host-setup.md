@@ -47,6 +47,16 @@ pnpm --filter @mell/eval eval:judge "$PWD/eval/persona/cases.jsonl" "$PWD/eval/p
 
 `system.txt` is the persona layer Mell sends with the default persona; a backend test keeps it identical. Pass: at least 90% acceptable and no hard failure ([rubric](../../eval/persona/rubric.md)).
 
+### Spike S10 (Turkish speech)
+
+A venv with `faster-whisper`, `piper-tts` and the NVIDIA cuBLAS and cuDNN wheels (`pip install faster-whisper piper-tts nvidia-cublas-cu12 nvidia-cudnn-cu12`), the voice from `python -m piper.download_voices tr_TR-dfki-medium`, and the cuBLAS and cuDNN library folders of the venv on `LD_LIBRARY_PATH`. Then:
+
+```bash
+python scripts/voice/s10_spike.py --prompts eval/voice-tr/prompts.jsonl --voice <voices>/tr_TR-dfki-medium.onnx --vocab eval/voice-tr/vocabulary.txt [--recordings <folder>]
+```
+
+Recordings: open `scripts/voice/recorder.html` in a browser, choose `eval/voice-tr/prompts.jsonl` and read the 50 sentences; each one is saved as `voice-NNNN.wav`. Results: [spike-s10.md](../benchmarks/spike-s10.md).
+
 ### Spike S4 (embeddings)
 
 ```bash
