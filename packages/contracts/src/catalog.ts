@@ -19,6 +19,8 @@ export const ProviderResponse = z.object({
   enabled: z.boolean(),
   /** A key is stored; the key itself is never returned (secrets.md 1). */
   hasKey: z.boolean(),
+  /** Monthly cap in USD; a paid provider without one is refused (PLAN 12.7). */
+  monthlyCapUsd: z.number().nullable(),
 });
 export type ProviderResponse = z.infer<typeof ProviderResponse>;
 
@@ -47,6 +49,8 @@ export const ModelResponse = z.object({
   enabled: z.boolean(),
   costTier: CostTier,
   dataTier: DataTier,
+  inputUsdPerMTok: z.number().nullable(),
+  outputUsdPerMTok: z.number().nullable(),
 });
 export type ModelResponse = z.infer<typeof ModelResponse>;
 
@@ -55,8 +59,25 @@ export const CreateModelRequest = z.object({
   name: z.string().min(1).max(200),
   contextLength: z.number().int().positive().optional(),
   toolsSupported: z.boolean().default(false),
+  /** Prices per million tokens; required before a paid model is used. Re-adding updates them. */
+  inputUsdPerMTok: z.number().min(0).max(1000).optional(),
+  outputUsdPerMTok: z.number().min(0).max(1000).optional(),
 });
 export type CreateModelRequest = z.infer<typeof CreateModelRequest>;
+
+/** `PUT /api/ai/providers/{id}/cap`; null removes the cap (and so blocks a paid provider). */
+export const ProviderCapRequest = z.object({
+  monthlyCapUsd: z.number().min(0).max(100_000).nullable(),
+});
+export type ProviderCapRequest = z.infer<typeof ProviderCapRequest>;
+
+/** `GET /api/ai/spend`: this calendar month (UTC), per provider. */
+export const SpendSummary = z.object({
+  providerId: z.uuid(),
+  monthUsd: z.number(),
+  capUsd: z.number().nullable(),
+});
+export type SpendSummary = z.infer<typeof SpendSummary>;
 
 export const UsageSummary = z.object({
   modelId: z.uuid(),

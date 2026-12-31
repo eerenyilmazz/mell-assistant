@@ -66,10 +66,12 @@ test(
         '0005_approval_class',
         '0006_activity',
         '0007_memory_embeddings',
+        '0008_spend_cap',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0008_spend_cap');
       assert.equal(await migrateDown(client, dir), '0007_memory_embeddings');
       assert.equal(await migrateDown(client, dir), '0006_activity');
       assert.equal(await migrateDown(client, dir), '0005_approval_class');
@@ -88,6 +90,7 @@ test(
         '0005_approval_class',
         '0006_activity',
         '0007_memory_embeddings',
+        '0008_spend_cap',
       ]);
     });
   },

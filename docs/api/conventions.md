@@ -28,6 +28,7 @@ Playbook basis: `skills/api-design`, `roles/backend/errors-and-logging.md` and `
   | Decide on an approval | `POST /approvals/{id}/decision` with `{ "decision": "approve" \| "reject" }` |
   | Run an approved call once | `POST /approvals/{id}/execution` (no body); answers `ok`, `refused` or `approval_required` with what changed |
   | Store or replace a provider key (write-only) | `PUT /ai/providers/{id}/key` with `{ "key": "…" }`; `DELETE` removes it. The key goes to the secret store and is never returned |
+  | Set a provider's monthly spend cap | `PUT /ai/providers/{id}/cap` with `{ "monthlyCapUsd": 10 }` (`null` removes it, which blocks a paid provider); spend so far: `GET /ai/spend` |
   | Pin a tool definition | `POST /tools/{id}/definition-approval` |
   | Run a recipe | `POST /recipes/{id}/runs` |
 

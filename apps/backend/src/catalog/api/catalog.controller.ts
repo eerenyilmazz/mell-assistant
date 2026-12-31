@@ -13,7 +13,9 @@ import {
 import {
   CreateModelRequest,
   CreateProviderRequest,
+  ProviderCapRequest,
   ProviderKeyRequest,
+  type SpendSummary,
   type ModelResponse,
   type Profile,
   type ProviderResponse,
@@ -65,6 +67,23 @@ export class CatalogController {
   async deleteKey(@Param('id') id: string): Promise<void> {
     if (!UUID.test(id)) throw new ApiError(404, 'NOT_FOUND');
     await this.catalog.deleteProviderKey(id);
+  }
+
+  @Put('ai/providers/:id/cap')
+  @HttpCode(204)
+  async setCap(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ): Promise<void> {
+    requireIdempotencyKey(key);
+    if (!UUID.test(id)) throw new ApiError(404, 'NOT_FOUND');
+    await this.catalog.setProviderCap(id, parseBody(ProviderCapRequest, body).monthlyCapUsd);
+  }
+
+  @Get('ai/spend')
+  async spend(): Promise<{ items: SpendSummary[] }> {
+    return { items: await this.catalog.spend() };
   }
 
   @Get('ai/models')

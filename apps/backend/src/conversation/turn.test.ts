@@ -22,7 +22,8 @@ import {
   type TurnEvent,
   type TurnInput,
 } from './application/turn-orchestrator.js';
-import type { TurnMemoryPort, TurnToolsPort } from './domain/turn.js';
+import type { SpendGuard, TurnMemoryPort, TurnToolsPort } from './domain/turn.js';
+import { PgSpendGuard } from '../catalog/infrastructure/pg-spend-guard.js';
 import { MemoryService } from '../memory/application/memory.service.js';
 import { turnMemory } from '../memory/application/turn-memory.js';
 import { PgMemoryRepository } from '../memory/infrastructure/pg-memory-repository.js';
@@ -43,6 +44,7 @@ interface Fixture {
     timeoutMs?: number,
     memory?: TurnMemoryPort,
     tools?: TurnToolsPort,
+    spend?: SpendGuard,
   ) => TurnOrchestrator;
 }
 
@@ -92,6 +94,7 @@ async function fixture(
       timeoutMs = 5000,
       memory?: TurnMemoryPort,
       tools?: TurnToolsPort,
+      spend?: SpendGuard,
     ) => {
       const gateway = new ModelGateway({
         'openai-compatible': () => ({
@@ -110,7 +113,7 @@ async function fixture(
         workAllowed: false,
         enabled: true,
       });
-      return new TurnOrchestrator(repo, gateway, log, { timeoutMs }, memory, tools);
+      return new TurnOrchestrator(repo, gateway, log, { timeoutMs }, memory, tools, spend);
     };
     try {
       await run({ pool, repo, conversationId, providerId, seen, orchestrator });
@@ -656,6 +659,49 @@ test(
         await f.pool.query<{ n: string }>('SELECT count(*) AS n FROM turns WHERE tainted')
       ).rows[0]?.n;
       assert.equal(Number(tainted), corpus.length, 'every corpus turn is recorded as tainted');
+    });
+  },
+);
+
+test(
+  'spend cap (PLAN 12.7): a paid provider fails closed until capped and priced',
+  { skip },
+  async () => {
+    await fixture(async (f) => {
+      await f.pool.query("UPDATE ai_providers SET cost_tier = 'paid' WHERE id = $1", [
+        f.providerId,
+      ]);
+      const o = f.orchestrator(
+        'local',
+        reply('Tamam'),
+        5000,
+        undefined,
+        undefined,
+        new PgSpendGuard(f.pool),
+      );
+      const refused = (key: string) =>
+        assert.rejects(
+          collect(o.run(input(f, { idempotencyKey: key }), live)),
+          (e: unknown) => e instanceof ApiError && e.code === 'SPEND_CAP_REACHED',
+        );
+      await refused('k1');
+      assert.equal(await count(f, 'turns'), 0, 'nothing stored or sent');
+
+      await f.pool.query('UPDATE ai_providers SET monthly_cap_usd = 1 WHERE id = $1', [
+        f.providerId,
+      ]);
+      await refused('k2');
+      await f.pool.query(
+        'UPDATE ai_models SET input_usd_per_mtok = 100000, output_usd_per_mtok = 250000 WHERE provider_id = $1',
+        [f.providerId],
+      );
+      await collect(o.run(input(f, { idempotencyKey: 'k3' }), live));
+      // reply() reports 3 input and 2 output tokens: (3 × 100000 + 2 × 250000) / 1e6 = 0.8 USD.
+      const cost = (await f.pool.query<{ cost: string }>('SELECT cost FROM model_usage_logs'))
+        .rows[0]?.cost;
+      assert.equal(Number(cost), 0.8);
+      await collect(o.run(input(f, { idempotencyKey: 'k4', content: 'iki' }), live));
+      await refused('k5');
     });
   },
 );

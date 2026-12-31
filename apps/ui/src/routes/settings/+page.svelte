@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ProviderResponse } from '@mell/contracts';
+  import type { ProviderResponse, SpendSummary } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { MellApi } from '../../lib/api.js';
   import {
@@ -21,10 +21,21 @@
   let dataTier = $state<(typeof TIERS)[number]>('unknown');
   let keys = $state<Record<string, string>>({});
   let models = $state<Record<string, string>>({});
+  let prices = $state<Record<string, { input: string; output: string }>>({});
+  let caps = $state<Record<string, string>>({});
+  let spend = $state<Record<string, SpendSummary>>({});
+
+  const usd = (n: number): string => `${n.toFixed(2)}`;
+  const price = (s: string | undefined): number | undefined => {
+    if (s === undefined || s.trim() === '') return undefined;
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 0 ? n : undefined;
+  };
 
   async function load(): Promise<void> {
     try {
       providers = await api.providers();
+      spend = Object.fromEntries((await api.spend()).map((s) => [s.providerId, s]));
       status = 'ready';
     } catch {
       status = 'error';
@@ -73,11 +84,40 @@
     }
   }
 
+  async function saveCap(p: ProviderResponse): Promise<void> {
+    const raw = (caps[p.id] ?? '').trim();
+    const cap = raw === '' ? null : price(raw);
+    if (cap === undefined) {
+      notice = 'Enter the cap as a number of US dollars, or leave it empty to remove it.';
+      return;
+    }
+    try {
+      await api.setProviderCap(p.id, cap);
+      caps[p.id] = '';
+      notice = cap === null ? 'Cap removed: this paid provider is blocked.' : `Monthly cap set to ${usd(cap)}.`;
+      await load();
+    } catch {
+      notice = 'The cap was not saved.';
+    }
+  }
+
   async function addModel(p: ProviderResponse): Promise<void> {
     const name = (models[p.id] ?? '').trim();
     if (name === '') return;
+    const input = price(prices[p.id]?.input);
+    const output = price(prices[p.id]?.output);
+    if (p.costTier === 'paid' && (input === undefined || output === undefined)) {
+      notice = 'A paid model needs its input and output prices (USD per million tokens).';
+      return;
+    }
     try {
-      await api.createModel(p.id, name);
+      await api.createModel(
+        p.id,
+        name,
+        input === undefined || output === undefined
+          ? undefined
+          : { inputUsdPerMTok: input, outputUsdPerMTok: output },
+      );
       models[p.id] = '';
       notice = `Model ${name} added; pick it in the chat.`;
     } catch {
@@ -114,7 +154,11 @@
   {:else if status === 'ready'}
     <table>
       <thead>
-        <tr><th>Provider</th><th>Endpoint</th><th>Tiers</th><th>API key</th><th>Model</th></tr>
+        <tr
+          ><th>Provider</th><th>Endpoint</th><th>Tiers</th><th>This month</th><th>API key</th><th
+            >Model</th
+          ></tr
+        >
       </thead>
       <tbody>
         {#each providers as p (p.id)}
@@ -122,6 +166,25 @@
             <td>{ADAPTER_DEFAULTS[p.adapter].label}</td>
             <td class="mono">{p.baseUrl}</td>
             <td class="mono">{p.costTier} · {p.dataTier}</td>
+            <td>
+              {#if p.costTier === 'paid'}
+                <span class="mono"
+                  >{usd(spend[p.id]?.monthUsd ?? 0)} / {p.monthlyCapUsd === null
+                    ? 'no cap (blocked)'
+                    : usd(p.monthlyCapUsd)}</span
+                >
+                <input
+                  class="short"
+                  inputmode="decimal"
+                  aria-label="Monthly cap in US dollars"
+                  placeholder="cap $"
+                  bind:value={caps[p.id]}
+                />
+                <button onclick={() => saveCap(p)}>Set</button>
+              {:else}
+                <span class="muted">Free</span>
+              {/if}
+            </td>
             <td>
               {#if p.hasKey}
                 <span class="ok">Stored</span>
@@ -141,6 +204,26 @@
             </td>
             <td>
               <input aria-label="Model name" placeholder="model name" bind:value={models[p.id]} />
+              {#if p.costTier === 'paid'}
+                <input
+                  class="short"
+                  inputmode="decimal"
+                  aria-label="Input price, USD per million tokens"
+                  placeholder="in $/M"
+                  value={prices[p.id]?.input ?? ''}
+                  oninput={(e) =>
+                    (prices[p.id] = { input: e.currentTarget.value, output: prices[p.id]?.output ?? '' })}
+                />
+                <input
+                  class="short"
+                  inputmode="decimal"
+                  aria-label="Output price, USD per million tokens"
+                  placeholder="out $/M"
+                  value={prices[p.id]?.output ?? ''}
+                  oninput={(e) =>
+                    (prices[p.id] = { input: prices[p.id]?.input ?? '', output: e.currentTarget.value })}
+                />
+              {/if}
               <button onclick={() => addModel(p)}>Add</button>
             </td>
           </tr>
@@ -231,6 +314,9 @@
     border-radius: 6px;
     background: var(--bg);
     color: var(--text);
+  }
+  .short {
+    width: 5.5rem;
   }
   .add {
     display: flex;
