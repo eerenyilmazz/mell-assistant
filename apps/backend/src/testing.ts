@@ -46,6 +46,7 @@ export const idleDeps: AppDeps = {
   },
   approvals: { pending: unavailable, decide: unavailable },
   packs: { list: unavailable, setState: unavailable },
+  updates: { preflight: unavailable },
   voice: { available: () => false, transcribe: unavailable, speak: unavailable },
   activity: { record: unavailable, list: unavailable },
   memory: {

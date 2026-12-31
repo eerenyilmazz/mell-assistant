@@ -195,6 +195,12 @@ else
   done
   run systemctl --user daemon-reload
   run systemctl --user enable --now mell-backup.timer mell-backup-check.timer mell-restore-test.timer
+  # An update takes this snapshot first (ADR 0027); without the line every update is refused.
+  if [ "$DRY_RUN" = 1 ]; then
+    note "would add MELL_BACKUP_SCRIPT to $ENV_FILE"
+  elif [ -f "$ENV_FILE" ] && ! grep -q '^MELL_BACKUP_SCRIPT=' "$ENV_FILE"; then
+    echo "MELL_BACKUP_SCRIPT=$ROOT/scripts/backup/mell-backup.sh" >>"$ENV_FILE"
+  fi
 fi
 
 step 'Check'

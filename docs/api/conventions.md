@@ -33,6 +33,7 @@ Playbook basis: `skills/api-design`, `roles/backend/errors-and-logging.md` and `
   | Tool server health | `GET /tools/status`: `up`, `restarting` or `none`, with the restart count |
   | Push-to-talk speech to text | `POST /voice/transcriptions` with an `audio/wav` body (16-bit PCM, up to 30 s); the client sends the returned `text` as a normal message |
   | Read a reply aloud | `POST /voice/speech` with `{ "text": "…" }` -> `audio/wav`; `GET /voice/status` says whether voice is set up |
+  | Prepare an update (desktop shell) | `POST /updates/preflight`: waits for running turns, takes the backup snapshot; `409 NOT_READY` with the reason otherwise |
   | Pin a tool definition | `POST /tools/{id}/definition-approval` |
   | Run a recipe | `POST /recipes/{id}/runs` |
 

@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Update preflight (P3-10, part 3a): `POST /api/updates/preflight` waits until no turn runs, then takes the backup snapshot with the nightly job, and refuses the update (`409 NOT_READY`) without backups, with a turn still running or when the snapshot fails (ADR 0027). `setup.sh` adds `MELL_BACKUP_SCRIPT` once backups are set up.
+
 - App names from speech (S10 follow-up): when no name matches, the apps pack strips a Turkish case ending (`Firefox'ta`), reads `ks` as `x` (`firefoks`) and allows a small edit distance (1, or 2 from eight letters). A tie is still reported, never guessed; a real recognition miss such as "Videos de Kodaj" matches nothing.
 
 - Desktop packages and the release pipeline (P3-10, part 2, ADR 0027): `scripts/package-desktop.sh` builds an AppImage and a `.deb` with the backend, the device server, the UI and a pinned Node runtime inside; the packaged app starts its own backend with the `MELL_*` settings from `~/.config/mell/mell.env`. The release workflow builds them with `SHA256SUMS` and a CycloneDX SBOM as a trial on demand and on packaging pull requests; a tag on `main` adds the attestation and a draft release. Nothing is tagged before the host gate (ADR 0029).

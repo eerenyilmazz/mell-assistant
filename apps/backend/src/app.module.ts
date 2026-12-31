@@ -31,6 +31,9 @@ import { TOOLS } from './tools/tokens.js';
 import { PacksController } from './packs/api/packs.controller.js';
 import type { PacksApi } from './packs/application/pack.service.js';
 import { PACKS } from './packs/tokens.js';
+import { UpdatesController } from './updates/api/updates.controller.js';
+import type { UpdatesApi } from './updates/application/update-preflight.js';
+import { UPDATES } from './updates/tokens.js';
 import { VoiceController } from './voice/api/voice.controller.js';
 import type { VoiceApi } from './voice/application/voice.service.js';
 import { VOICE } from './voice/tokens.js';
@@ -53,6 +56,7 @@ export interface AppDeps {
   readonly memory: MemoryApi;
   readonly tools: ToolsApi;
   readonly packs: PacksApi;
+  readonly updates: UpdatesApi;
   readonly voice: VoiceApi;
   readonly approvals: ApprovalsApi;
   readonly activity: ActivityLog;
@@ -91,6 +95,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       ToolsController,
       ApprovedCallController,
       PacksController,
+      UpdatesController,
       VoiceController,
       ApprovalsController,
       ActivityController,
@@ -105,6 +110,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       { provide: MEMORY, useValue: deps.memory },
       { provide: TOOLS, useValue: deps.tools },
       { provide: PACKS, useValue: deps.packs },
+      { provide: UPDATES, useValue: deps.updates },
       { provide: VOICE, useValue: deps.voice },
       { provide: APPROVALS, useValue: deps.approvals },
       { provide: ACTIVITY, useValue: deps.activity },

@@ -64,6 +64,8 @@ sequenceDiagram
 
 The previous AppImage is kept until the next successful update.
 
+Steps 5 and 6 are the backend's preflight, `POST /api/updates/preflight`, which the shell calls after the user approves: it waits up to a minute for running turns to end, then runs the nightly backup job (`MELL_BACKUP_SCRIPT` with `~/.config/mell/backup.env`). It fails closed: with backups not set up, a turn still running or a failed snapshot, the update does not start.
+
 Schema checks (`apps/backend/dist/db/cli.js`, with `MELL_DATABASE_URL` set):
 
 | Command | What it does |
