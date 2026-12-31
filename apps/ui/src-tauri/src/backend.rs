@@ -30,7 +30,9 @@ pub fn parse_env(text: &str) -> Vec<(String, String)> {
         .filter_map(|l| l.split_once('='))
         .map(|(k, v)| (k.trim().to_string(), v.trim().trim_matches('"').to_string()))
         .filter(|(k, _)| {
-            k.starts_with("MELL_") && k.chars().all(|c| c.is_ascii_uppercase() || c == '_' || c.is_ascii_digit())
+            k.starts_with("MELL_")
+                && k.chars()
+                    .all(|c| c.is_ascii_uppercase() || c == '_' || c.is_ascii_digit())
         })
         .collect()
 }
@@ -54,7 +56,11 @@ pub fn plan(resources: Option<&Path>, exe_dir: Option<&Path>) -> Option<Plan> {
     }
     if let Ok(entry) = std::env::var("MELL_BACKEND_ENTRY") {
         let node = std::env::var("MELL_NODE").unwrap_or_else(|_| "node".into());
-        return Some(Plan { node: node.into(), entry: entry.into(), env });
+        return Some(Plan {
+            node: node.into(),
+            entry: entry.into(),
+            env,
+        });
     }
     let res = resources?;
     let entry = res.join("backend/dist/main.js");
@@ -150,7 +156,10 @@ mod tests {
         assert_eq!(
             parse_env(text),
             vec![
-                ("MELL_DATABASE_URL".into(), "postgres://x@127.0.0.1/x".into()),
+                (
+                    "MELL_DATABASE_URL".into(),
+                    "postgres://x@127.0.0.1/x".into()
+                ),
                 ("MELL_FS_ROOTS".into(), "/home/u/Projects".into()),
             ]
         );
@@ -164,7 +173,10 @@ mod tests {
         std::fs::create_dir_all(res.join("ui")).unwrap();
         std::fs::write(res.join("backend/dist/main.js"), "").unwrap();
         std::fs::write(res.join("ui/index.html"), "").unwrap();
-        assert!(plan(Some(&res), Some(&dir)).is_none(), "no Node runtime: nothing to start");
+        assert!(
+            plan(Some(&res), Some(&dir)).is_none(),
+            "no Node runtime: nothing to start"
+        );
         std::fs::write(dir.join("node"), "").unwrap();
         let p = plan(Some(&res), Some(&dir)).expect("packaged plan");
         assert_eq!(p.entry, res.join("backend/dist/main.js"));

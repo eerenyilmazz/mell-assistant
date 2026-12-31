@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Desktop packages and the release pipeline (P3-10, part 2, ADR 0027): `scripts/package-desktop.sh` builds an AppImage and a `.deb` with the backend, the device server, the UI and a pinned Node runtime inside; the packaged app starts its own backend with the `MELL_*` settings from `~/.config/mell/mell.env`. The release workflow builds them with `SHA256SUMS` and a CycloneDX SBOM as a trial on demand and on packaging pull requests; a tag on `main` adds the attestation and a draft release. Nothing is tagged before the host gate (ADR 0029).
+
 - Downgrade protection and the update migration check (P3-10, part 1, ADR 0027): the backend refuses to start against a schema newer than itself or with migrations pending, and says what to do. `db/cli.js status` shows applied, pending and unknown migrations; `db/cli.js check` applies the pending ones in one transaction and rolls them back.
 
 - Desktop shell (P3-09, ADR 0030): a Tauri 2 window on the UI that the backend now serves itself (`MELL_UI_DIR`), so the session cookie and CSRF rules are unchanged. The shell starts the backend, hands its launch token to the window once (the only command the page may call), keeps Mell in the tray when the window closes, brings it forward with Ctrl+Alt+M and stops the backend on Quit. CI builds, lints and tests it. Tried under WSLg; the NVIDIA and Wayland checks (spike S6) wait for the host.
