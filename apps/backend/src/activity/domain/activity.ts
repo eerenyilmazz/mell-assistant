@@ -13,6 +13,7 @@ export const EVENT_KEYS = {
   'memory.delete': ['entryId'],
   'memory.confirm': ['entryId'],
   'memory.export': ['format', 'entries'],
+  'pack.state': ['pack', 'enabled', 'preApproved'],
 } as const;
 
 export type EventType = keyof typeof EVENT_KEYS;

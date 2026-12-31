@@ -28,6 +28,9 @@ import { ApprovedCallController } from './tools/api/approved-call.controller.js'
 import { ToolsController } from './tools/api/tools.controller.js';
 import type { ToolsApi } from './tools/application/tool-catalog.js';
 import { TOOLS } from './tools/tokens.js';
+import { PacksController } from './packs/api/packs.controller.js';
+import type { PacksApi } from './packs/application/pack.service.js';
+import { PACKS } from './packs/tokens.js';
 import { ApprovalsController } from './approvals/api/approvals.controller.js';
 import type { ApprovalsApi } from './approvals/application/approval.service.js';
 import { APPROVALS } from './approvals/tokens.js';
@@ -46,6 +49,7 @@ export interface AppDeps {
   readonly catalog: CatalogApi;
   readonly memory: MemoryApi;
   readonly tools: ToolsApi;
+  readonly packs: PacksApi;
   readonly approvals: ApprovalsApi;
   readonly activity: ActivityLog;
   /** Extra readiness checks (database, model runtime, ...). */
@@ -82,6 +86,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       MemoryController,
       ToolsController,
       ApprovedCallController,
+      PacksController,
       ApprovalsController,
       ActivityController,
     ],
@@ -94,6 +99,7 @@ export function buildAppModule(config: AppConfig, logger: Logger, deps: AppDeps)
       { provide: CATALOG, useValue: deps.catalog },
       { provide: MEMORY, useValue: deps.memory },
       { provide: TOOLS, useValue: deps.tools },
+      { provide: PACKS, useValue: deps.packs },
       { provide: APPROVALS, useValue: deps.approvals },
       { provide: ACTIVITY, useValue: deps.activity },
       { provide: ACTIVE_TURNS, useValue: new ActiveTurns() },

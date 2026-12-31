@@ -50,7 +50,9 @@ export interface CatalogOptions {
   readonly deviceName?: string;
   readonly approvals?: ApprovalRepository;
   readonly resolveScope?: ScopeResolver;
-  readonly policies?: Readonly<Record<string, ToolPolicy>>;
+  /** The policies in force; a function so pack changes apply to the next call (PLAN 6.3). */
+  readonly policies?:
+    Readonly<Record<string, ToolPolicy>> | (() => Readonly<Record<string, ToolPolicy>>);
   readonly onMismatch?: (approvalId: string, fields: readonly (keyof Binding)[]) => void;
   readonly activity?: ActivityLog;
 }
@@ -95,11 +97,20 @@ export class ToolCatalog implements ToolsApi {
     this.deviceId = deviceId;
   }
 
-  /** Definitions the model may see: active, and exactly as approved (PLAN 9.6). */
+  private policies(): Readonly<Record<string, ToolPolicy>> {
+    const p = this.opts.policies ?? TOOL_POLICIES;
+    return typeof p === 'function' ? p() : p;
+  }
+
+  /** Definitions the model may see: active, exactly as approved (PLAN 9.6), and with a policy. */
   async activeDefinitions(): Promise<ToolDefinition[]> {
     if (this.deviceId === undefined) return [];
     const active = (await this.repo.stored(this.deviceId)).filter(
-      (t) => t.status === 'active' && t.definitionHash === this.offered.get(t.name),
+      (t) =>
+        t.status === 'active' &&
+        t.definitionHash === this.offered.get(t.name) &&
+        // A tool of a disabled pack has no policy and is not offered.
+        this.policies()[t.name] !== undefined,
     );
     return active.flatMap((t) => {
       const def = this.definitions.get(t.name);
@@ -149,7 +160,7 @@ export class ToolCatalog implements ToolsApi {
       throw new ApiError(403, 'POLICY_DENIED', `Tool ${name} is not approved.`);
     }
 
-    const policies = this.opts.policies ?? TOOL_POLICIES;
+    const policies = this.policies();
     const actionClass = policies[name]?.actionClass ?? 'Destructive';
     const log = (decisionKind: string, outcome: string) =>
       this.opts.activity?.record('tool.call', {

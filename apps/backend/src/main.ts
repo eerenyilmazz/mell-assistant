@@ -12,6 +12,9 @@ import { turnMemory } from './memory/application/turn-memory.js';
 import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
 import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
 import { turnTools } from './tools/application/turn-tools.js';
+import { PackService } from './packs/application/pack.service.js';
+import { SHIPPED_PACKS } from './packs/shipped.js';
+import { PgPackRepository } from './packs/infrastructure/pg-pack-repository.js';
 import { PgSpendGuard } from './catalog/infrastructure/pg-spend-guard.js';
 import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository.js';
 import { ToolCatalog } from './tools/application/tool-catalog.js';
@@ -68,7 +71,11 @@ const toolServer =
     : await McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? '');
 const activity = new PgActivityLog(pool);
 const approvalRepo = new PgApprovalRepository(pool);
+// Capability packs (PLAN 6.3): manifests ship with Mell; the user turns them on.
+const packs = new PackService(new PgPackRepository(pool), activity);
+await packs.register(SHIPPED_PACKS);
 const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
+  policies: () => packs.policies(),
   approvals: approvalRepo,
   activity,
   onMismatch: (approvalId, fields) => {
@@ -104,12 +111,13 @@ const app = await createApp(config, logger, {
     logger,
     {},
     turnMemory(memory),
-    turnTools(tools),
+    turnTools(tools, () => packs.preApproved()),
     new PgSpendGuard(pool),
   ),
   conversations: new ConversationService(new PgConversationRepository(pool)),
   tools,
   approvals: new ApprovalService(approvalRepo, activity),
+  packs,
   activity,
   memory,
   catalog: new CatalogService(
