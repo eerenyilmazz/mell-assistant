@@ -14,6 +14,8 @@ import { PgToolRepository } from '../tools/infrastructure/pg-tool-repository.js'
 import { PackService } from './application/pack.service.js';
 import { PackManifest, conflicts, policiesOf, preApprovedOf } from './domain/pack.js';
 import { PgPackRepository } from './infrastructure/pg-pack-repository.js';
+import { SHIPPED_PACKS } from './shipped.js';
+import { decide } from '../policy/domain/permission-engine.js';
 
 const skip = testDbUrl === undefined;
 const signal = new AbortController().signal;
@@ -172,3 +174,20 @@ test(
     });
   },
 );
+
+test('shipped packs are valid; a media query is free text and stops in a tainted turn (AB13)', () => {
+  const manifests = SHIPPED_PACKS.map((m) => PackManifest.parse(m));
+  for (const m of manifests) assert.deepEqual(conflicts(m, manifests), [], m.name);
+  const states = manifests.map((manifest) => ({ manifest, enabled: true, preApproved: true }));
+  const policies = policiesOf(states);
+  const preApproved = preApprovedOf(states);
+  const clean = { tainted: false, preApproved };
+  const tainted = { tainted: true, preApproved };
+  assert.equal(decide('media.spotify', { query: 'Duman' }, clean, policies).kind, 'allow');
+  assert.equal(decide('media.spotify', { query: 'Duman' }, tainted, policies).kind, 'block');
+  assert.equal(
+    decide('media.control', { action: 'pause' }, tainted, policies).kind,
+    'allow',
+    'structured Control',
+  );
+});
