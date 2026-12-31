@@ -59,7 +59,7 @@ Each package is one or more pull requests under 400 changed lines, with its own 
 | P2-06 | Activity log (content-free), Activity view | P2-04 | No content in rows (test) |
 | P2-07 | Memory Center UI: view, edit, export, delete | P2-01 | Journeys J2 and J3 pass end to end |
 | P2-08 | Backup restore test (monthly job) and SEC-21 | P0-07, P2-01 | Restored scratch database passes |
-| P2-09 | Phase 2 gate review | All above | Every exit criterion in PLAN.md 15 met, with evidence linked |
+| P2-09 | Phase 2 gate review | All above | Every exit criterion in PLAN.md 15 met, with evidence linked ([review](phase-2-gate.md)) |
 
 ## 3. Order and parallel work
 

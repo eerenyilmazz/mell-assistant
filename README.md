@@ -36,7 +36,7 @@
 ---
 
 > [!NOTE]
-> **Status: v0.1 (phases 0–2) mostly implemented.** Chat with streaming, the provider registry, explicit memory and the Memory Center, the device MCP server with pinned definitions, the Permission Engine, approvals, the activity log and backups are merged and tested. Open before the phase 2 gate: validation spikes that need the Linux host, vector retrieval, live evaluation runs and the prompt-injection set.
+> **Status: v0.1 (phases 0–2) mostly implemented.** Chat with streaming, the provider registry, explicit memory and the Memory Center, the device MCP server with pinned definitions, the Permission Engine, approvals, the activity log, backups, memory and tool calls inside the chat turn, and the prompt-injection corpus are merged and tested. The [phase 2 gate review](docs/delivery/phase-2-gate.md) lists what is still open: validation spikes that need the Linux host, vector retrieval, live evaluation runs and running an approved call.
 
 ## Overview
 
@@ -186,7 +186,7 @@ Threats, mitigations and the tests that verify them are in the [threat model](do
 | --- | --- | --- |
 | Planning | Plan, decision records, threat model, operations and evaluation specifications | Done |
 | 0 | Validation spikes (including Turkish voice), repository foundation, CI, Docker on loopback, host setup | Foundation done; spikes open (need the Linux host) |
-| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Implemented; vector retrieval, live evaluation and the phase 2 gate open |
+| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Implemented; [gate review](docs/delivery/phase-2-gate.md): vector retrieval, live evaluation and host spikes open |
 | 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | Next: phase-entry review and work breakdown |
 | 5–8 | Streaming voice, recipes and automation, Telegram, import, hardening | Planned |
 
