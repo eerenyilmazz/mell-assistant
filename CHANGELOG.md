@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Push-to-talk in the chat (P3-08, part 2): a Speak button and Ctrl+Space record one utterance (up to 30 s, 0.7 s kept after Stop), the transcript goes out as a normal message through the same permissions and on-screen approvals, and the reply is read aloud after a spoken question or when "Read replies aloud" is on. The microphone state and level are always shown; the button appears only when the host has the voice service.
+
 - Voice service and backend voice module (P3-08, part 1): `apps/voice/server.py` serves speech to text (faster-whisper `large-v3-turbo`) and text to speech (Piper) on 127.0.0.1 with a token; `POST /api/voice/transcriptions` (raw WAV, up to 30 s) and `POST /api/voice/speech`. Names Mell knows bias recognition and near misses are corrected ("Mel" -> Mell); the activity log records word counts and timings, never the words. Voice is off without `MELL_VOICE_TOKEN_FILE`.
 
 - Spike S10 on real recordings: faster-whisper `large-v3-turbo` with a vocabulary prompt reaches 16.9% word errors overall (passes) and 18.3% on commands (fails the 15% line narrowly, mostly English app names), transcripts in 0.16 s. The engine pair stays; the voice loop will match commands against known app and project names.

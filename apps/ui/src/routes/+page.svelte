@@ -6,6 +6,7 @@
     Profile,
   } from '@mell/contracts';
   import { onDestroy, onMount } from 'svelte';
+  import { PushToTalk, browserMicrophone } from '../lib/voice.svelte.js';
   import { ApiProblem, MellApi } from '../lib/api.js';
   import ApprovalPanel from '../lib/ApprovalPanel.svelte';
   import { ChatState } from '../lib/chat.svelte.js';
@@ -57,6 +58,7 @@
       signedIn = true;
       await refresh();
       await checkTools();
+      voice.enable(await api.voiceStatus().then((s) => s.available).catch(() => false));
     } catch (error) {
       loginError =
         error instanceof ApiProblem && error.status === 401
@@ -111,7 +113,49 @@
     await ask(text);
   }
 
-  async function ask(text: string): Promise<void> {
+  // Voice loop v0 (PLAN 11.1): the transcript goes out as a normal message, through the same
+  // permissions and on-screen approvals as typed text.
+  // While Mell is still answering, the transcript waits in the message box instead of being lost.
+  const voice = new PushToTalk(api, browserMicrophone(), (text) => {
+    if (chat.busy) draft = text;
+    else void ask(text, true);
+  });
+  let readAloud = $state(false);
+  try {
+    readAloud = localStorage.getItem('mell.readAloud') === '1';
+  } catch {
+    /* storage blocked: off */
+  }
+  function setReadAloud(on: boolean): void {
+    readAloud = on;
+    try {
+      localStorage.setItem('mell.readAloud', on ? '1' : '0');
+    } catch {
+      /* not kept; still applies now */
+    }
+  }
+  let player: HTMLAudioElement | undefined;
+  async function speakLast(): Promise<void> {
+    const last = chat.exchanges.at(-1);
+    if (last?.status !== 'completed' || last.answer.trim() === '') return;
+    try {
+      const audio = await api.speak(last.answer.slice(0, 4000));
+      player?.pause();
+      player = new Audio(URL.createObjectURL(audio));
+      await player.play();
+    } catch {
+      /* reading aloud is best effort; the answer is on screen */
+    }
+  }
+  function voiceKey(event: KeyboardEvent): void {
+    // Ctrl+Space starts and stops push-to-talk while Mell is in front.
+    if (event.ctrlKey && event.code === 'Space' && voice.state !== 'off' && !chat.busy) {
+      event.preventDefault();
+      void voice.toggle();
+    }
+  }
+
+  async function ask(text: string, spoken = false): Promise<void> {
     if (chat.busy) return;
     if (activeId === undefined) await newChat();
     if (activeId === undefined) return;
@@ -120,6 +164,7 @@
     scrollDown();
     await done;
     conversations = await api.conversations();
+    if (readAloud || spoken) await speakLast();
   }
 
   function onKey(event: KeyboardEvent): void {
@@ -162,6 +207,8 @@
     }
   });
 </script>
+
+<svelte:window onkeydown={voiceKey} />
 
 {#if !signedIn}
   <main class="login">
@@ -329,12 +376,48 @@
             placeholder="Write a message. Enter sends, Shift+Enter adds a line."
             aria-label="Message"
           ></textarea>
-          {#if chat.busy}
-            <button type="button" class="danger" onclick={() => chat.stop()}>Stop</button>
-          {:else}
-            <button class="primary" type="submit" disabled={draft.trim() === ''}>Send</button>
-          {/if}
+          <div class="actions">
+            {#if chat.busy}
+              <button type="button" class="danger" onclick={() => chat.stop()}>Stop</button>
+            {:else}
+              <button class="primary" type="submit" disabled={draft.trim() === ''}>Send</button>
+            {/if}
+            {#if voice.state !== 'off'}
+              <button
+                type="button"
+                class={voice.state === 'listening' ? 'mic listening' : 'mic'}
+                aria-pressed={voice.state === 'listening'}
+                disabled={voice.state === 'transcribing' || chat.busy}
+                onclick={() => voice.toggle()}
+              >
+                {voice.state === 'listening'
+                  ? 'Stop and send'
+                  : voice.state === 'transcribing'
+                    ? 'Understanding…'
+                    : 'Speak'}
+              </button>
+            {/if}
+          </div>
         </form>
+        {#if voice.state !== 'off'}
+          <div class="voice-bar" role="status">
+            {#if voice.state === 'listening'}
+              <span class="mic-on">● Microphone on</span>
+              <meter min="0" max="1" low="0.05" high="0.9" optimum="0.4" value={voice.level}></meter>
+            {:else}
+              <span class="muted">Microphone off · Ctrl+Space to speak</span>
+            {/if}
+            <label class="muted">
+              <input
+                type="checkbox"
+                checked={readAloud}
+                onchange={(e) => setReadAloud(e.currentTarget.checked)}
+              />
+              Read replies aloud
+            </label>
+            {#if voice.error}<span class="state blocked">{voice.error}</span>{/if}
+          </div>
+        {/if}
       {/if}
     </main>
   </div>
@@ -411,6 +494,28 @@
     flex-direction: column;
     gap: 0.75rem;
     overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .mic.listening {
+    background: var(--blocked);
+    border-color: var(--blocked);
+    color: #fff;
+  }
+  .voice-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 0 0 0.4rem;
+  }
+  .mic-on {
+    color: var(--blocked);
+    font-weight: 600;
   }
   .tool-state {
     margin: 0.3rem 0 0;

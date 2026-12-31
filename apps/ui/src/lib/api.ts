@@ -18,6 +18,8 @@ import type {
   SpendSummary,
   PackResponse,
   ToolServerStatusResponse,
+  TranscriptionResponse,
+  VoiceStatusResponse,
 } from '@mell/contracts';
 import { readEvents } from './sse.js';
 
@@ -97,6 +99,22 @@ export class MellApi {
     prices?: { inputUsdPerMTok: number; outputUsdPerMTok: number },
   ): Promise<ModelResponse> {
     return this.post<ModelResponse>('/api/ai/models', { providerId, name, ...prices });
+  }
+
+  /** Voice loop v0 (PLAN 11.1). */
+  async voiceStatus(): Promise<VoiceStatusResponse> {
+    const res = await this.request('/api/voice/status', { method: 'GET' });
+    return (await res.json()) as VoiceStatusResponse;
+  }
+
+  async transcribe(audio: Blob): Promise<TranscriptionResponse> {
+    const res = await this.request('/api/voice/transcriptions', { method: 'POST', raw: audio });
+    return (await res.json()) as TranscriptionResponse;
+  }
+
+  async speak(text: string): Promise<Blob> {
+    const res = await this.request('/api/voice/speech', { method: 'POST', body: { text } });
+    return res.blob();
   }
 
   /** Health of the device tool server (PLAN 15, Phase 3). */
@@ -241,12 +259,14 @@ export class MellApi {
     opts: {
       method: 'GET' | 'POST' | 'PUT' | 'DELETE';
       body?: unknown;
+      /** A binary body (push-to-talk WAV), sent as is with its own type. */
+      raw?: Blob;
       signal?: AbortSignal | undefined;
     },
   ): Promise<Response> {
     const headers: Record<string, string> = {};
     if (opts.method === 'POST' || opts.method === 'PUT') {
-      headers['content-type'] = 'application/json';
+      headers['content-type'] = opts.raw === undefined ? 'application/json' : opts.raw.type;
       headers['idempotency-key'] = crypto.randomUUID();
     }
     // Every mutating request carries the CSRF token (DELETE as well as POST).
@@ -255,7 +275,11 @@ export class MellApi {
       method: opts.method,
       credentials: 'include',
       headers,
-      ...(opts.body === undefined ? {} : { body: JSON.stringify(opts.body) }),
+      ...(opts.raw !== undefined
+        ? { body: opts.raw }
+        : opts.body === undefined
+          ? {}
+          : { body: JSON.stringify(opts.body) }),
       ...(opts.signal === undefined ? {} : { signal: opts.signal }),
     });
     if (!res.ok) throw await this.problem(res);
