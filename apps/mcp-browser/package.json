@@ -1,0 +1,21 @@
+{
+  "name": "@mell/mcp-browser",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "mell-mcp-browser": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
+    "test": "pnpm run build && node --test --test-timeout=60000 \"dist/**/*.test.js\"",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7",
+    "playwright-core": "1.66.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12"
+  }
+}

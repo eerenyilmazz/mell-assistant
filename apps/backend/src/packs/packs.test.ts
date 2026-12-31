@@ -15,7 +15,7 @@ import { PackService } from './application/pack.service.js';
 import { PackManifest, conflicts, policiesOf, preApprovedOf } from './domain/pack.js';
 import { PgPackRepository } from './infrastructure/pg-pack-repository.js';
 import { SHIPPED_PACKS } from './shipped.js';
-import { decide } from '../policy/domain/permission-engine.js';
+import { decide, taintAfter } from '../policy/domain/permission-engine.js';
 
 const skip = testDbUrl === undefined;
 const signal = new AbortController().signal;
@@ -234,4 +234,21 @@ test('shipped packs are valid; a media query is free text and stops in a tainted
     'allow',
     'structured Control',
   );
+});
+
+test('ADR 0015: browser results taint the turn, and a tainted turn cannot open a new address', () => {
+  const states = SHIPPED_PACKS.map((m) => ({
+    manifest: PackManifest.parse(m),
+    enabled: true,
+    preApproved: true,
+  }));
+  const policies = policiesOf(states);
+  const turn = { tainted: false, preApproved: preApprovedOf(states) };
+  const url = { url: 'https://tr.wikipedia.org/wiki/Ankara' };
+  assert.equal(decide('browser.open', url, turn, policies).kind, 'allow', 'pre-approved, clean');
+  taintAfter('browser.open', turn, policies);
+  assert.equal(turn.tainted, true, 'the page title is page content');
+  assert.equal(decide('browser.open', url, turn, policies).kind, 'block', 'AB13');
+  assert.equal(decide('browser.read', {}, turn, policies).kind, 'allow');
+  assert.equal(decide('browser.navigate', { url: '/wiki/X' }, turn, policies).kind, 'allow');
 });

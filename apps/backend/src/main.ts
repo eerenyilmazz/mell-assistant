@@ -28,6 +28,7 @@ import { PgMemoryRepository } from './memory/infrastructure/pg-memory-repository
 import { ToolCatalog } from './tools/application/tool-catalog.js';
 import { McpToolServer } from './tools/infrastructure/mcp-tool-server.js';
 import { SupervisedToolServer } from './tools/application/supervised-tool-server.js';
+import { CombinedToolServer } from './tools/application/combined-tool-server.js';
 import { PgToolRepository } from './tools/infrastructure/pg-tool-repository.js';
 import { ApprovalService } from './approvals/application/approval.service.js';
 import { PgApprovalRepository } from './approvals/infrastructure/pg-approval-repository.js';
@@ -83,23 +84,51 @@ for (const provider of await loadProviders(pool)) {
   if (secretsMode === 'normal' || provider.dataTier === 'local') gateway.register(provider);
 }
 
-// The device MCP server is optional: without MELL_DEVICE_MCP no tool is offered.
-const deviceScript = process.env['MELL_DEVICE_MCP'];
-// Supervised: a crash shows "restarting" and the server is restarted with backoff, its
+// The MCP servers are optional: without MELL_DEVICE_MCP and MELL_BROWSER_MCP no tool is offered.
+// Each is supervised: a crash shows "restarting" and the server is restarted with backoff, its
 // definitions pinned again before any call (PLAN 15, Phase 3).
 let resync: () => Promise<void> = () => Promise.resolve();
-const toolServer =
-  deviceScript === undefined
-    ? undefined
-    : new SupervisedToolServer(
-        () => McpToolServer.spawn(deviceScript, process.env['MELL_FS_ROOTS'] ?? ''),
-        {
-          onUp: () => resync(),
-          onStateChange: (s) => {
-            logger.warn({ state: s.state, restarts: s.restarts }, 'device tool server state');
-          },
-        },
-      );
+const pick = (...names: string[]): Record<string, string> =>
+  Object.fromEntries(
+    names.flatMap((n) => {
+      const v = process.env[n];
+      return v === undefined ? [] : [[n, v]];
+    }),
+  );
+const supervised = (label: string, script: string, env: Record<string, string>) =>
+  new SupervisedToolServer(() => McpToolServer.spawn(script, env), {
+    onUp: () => resync(),
+    onStateChange: (s) => {
+      logger.warn({ server: label, state: s.state, restarts: s.restarts }, 'tool server state');
+    },
+  });
+const servers: SupervisedToolServer[] = [];
+const deviceScript = process.env['MELL_DEVICE_MCP'];
+if (deviceScript !== undefined) {
+  servers.push(
+    supervised('device', deviceScript, { MELL_FS_ROOTS: process.env['MELL_FS_ROOTS'] ?? '' }),
+  );
+}
+// ADR 0015: Mell's own Chromium profile; the display variables let its window show.
+const browserScript = process.env['MELL_BROWSER_MCP'];
+if (browserScript !== undefined) {
+  servers.push(
+    supervised(
+      'browser',
+      browserScript,
+      pick(
+        'MELL_BROWSER_SITES',
+        'MELL_BROWSER_PROFILE_DIR',
+        'MELL_BROWSER_HEADLESS',
+        'PLAYWRIGHT_BROWSERS_PATH',
+        'DISPLAY',
+        'WAYLAND_DISPLAY',
+        'XDG_RUNTIME_DIR',
+      ),
+    ),
+  );
+}
+const toolServer = servers.length === 0 ? undefined : new CombinedToolServer(servers);
 const activity = new PgActivityLog(pool);
 const approvalRepo = new PgApprovalRepository(pool);
 // Capability packs (PLAN 6.3): manifests ship with Mell; the user turns them on.
@@ -117,8 +146,8 @@ const tools = new ToolCatalog(new PgToolRepository(pool), toolServer, {
   },
 });
 resync = () => tools.sync();
-if (toolServer === undefined) await tools.sync();
-else await toolServer.start();
+if (servers.length === 0) await tools.sync();
+else for (const s of servers) await s.start();
 
 // Vector retrieval with a local embedding model (spike S4); entries written while it was down are
 // indexed in the background at start. Without it, retrieval is full-text only.
