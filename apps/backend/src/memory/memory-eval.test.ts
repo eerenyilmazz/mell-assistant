@@ -7,7 +7,9 @@ import { ensureDefaults } from '../db/defaults.js';
 import { migrateUp } from '../db/migrate.js';
 import { migrationsDir, testDbUrl, withScratchDb } from '../db/test-db.js';
 import { MemoryService } from './application/memory.service.js';
+import { ollamaEmbedder } from '../ai/infrastructure/ollama-embedder.js';
 import { PgMemoryRepository } from './infrastructure/pg-memory-repository.js';
+import { PgVectorIndex } from './infrastructure/pg-vector-index.js';
 
 const skip = testDbUrl === undefined;
 
@@ -47,7 +49,14 @@ test(
       await migrateUp(client, migrationsDir);
       const pool = new pg.Pool({ connectionString });
       await ensureDefaults(pool);
-      const memory = new MemoryService(new PgMemoryRepository(pool));
+      // With a local Ollama (MELL_TEST_OLLAMA_URL) the set also runs with bge-m3 vectors.
+      const ollama = process.env['MELL_TEST_OLLAMA_URL'];
+      const memory = new MemoryService(
+        new PgMemoryRepository(pool),
+        ollama === undefined
+          ? undefined
+          : new PgVectorIndex(pool, ollamaEmbedder(ollama, 'bge-m3')),
+      );
       const user = (await pool.query<{ id: string }>('SELECT id FROM users LIMIT 1')).rows[0]?.id;
       const misses: string[] = [];
       const leaked: string[] = [];
@@ -135,7 +144,7 @@ test(
       // misses are Turkish stemming gaps, reported here and measured properly by eval/retrieval.
       const recall = 1 - misses.length / presentChecks;
       console.log(
-        `eval/memory recall ${recall.toFixed(3)}; misses: ${misses.join(', ') || 'none'}`,
+        `eval/memory (${ollama === undefined ? 'full-text' : 'hybrid bge-m3'}) recall ${recall.toFixed(3)}; misses: ${misses.join(', ') || 'none'}`,
       );
       assert.ok(recall >= 0.9, `recall ${recall.toFixed(3)} below 0.90`);
     });

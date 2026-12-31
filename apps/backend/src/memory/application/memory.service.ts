@@ -28,17 +28,23 @@ export interface MemoryApi {
   ): Promise<MemoryEntryResponse[]>;
 }
 
-/** Optional semantic retriever; absent until the embedding model is chosen (spike S4). */
-export interface VectorRetriever {
+/** Optional semantic retriever and its index (spike S4); absent without a local embedding model. */
+export interface VectorIndex {
   search(
     profileId: string,
     scopeId: string | undefined,
     query: string,
     limit: number,
   ): Promise<MemoryEntryResponse[]>;
+  index(entries: readonly { id: string; content: string }[]): Promise<void>;
 }
 
 const TOP = 20;
+/**
+ * Full-text weight in the fusion (vector 1). Preliminary S4: equal weights scored recall@5 0.944,
+ * 0.25 scored 0.963 against 0.972 for vectors alone; full-text stays for exact terms.
+ */
+const TEXT_WEIGHT = 0.25;
 const MEMORY_TOKEN_BUDGET = 1000;
 
 const notStorable = (): ApiError =>
@@ -52,9 +58,18 @@ const notStorable = (): ApiError =>
 export class MemoryService implements MemoryApi {
   constructor(
     private readonly repo: MemoryRepository,
-    private readonly vector?: VectorRetriever,
+    private readonly vector?: VectorIndex,
     private readonly activity?: ActivityLog,
   ) {}
+
+  /**
+   * Index a written entry. A failure (model down) never fails the write: the entry is found by
+   * full-text until the startup backfill indexes it.
+   */
+  private async indexed<T extends { id: string; content: string }>(entry: T): Promise<T> {
+    await this.vector?.index([entry]).catch(() => undefined);
+    return entry;
+  }
 
   scopes(profileId: string): Promise<MemoryScopeResponse[]> {
     return this.repo.scopes(profileId);
@@ -82,7 +97,7 @@ export class MemoryService implements MemoryApi {
       memoryType: entry.memoryType,
       confirmed: true,
     });
-    return entry;
+    return this.indexed(entry);
   }
 
   /**
@@ -107,7 +122,7 @@ export class MemoryService implements MemoryApi {
       memoryType: entry.memoryType,
       confirmed: !turn.tainted,
     });
-    return entry;
+    return this.indexed(entry);
   }
 
   async supersede(id: string, content: string): Promise<MemoryEntryResponse> {
@@ -115,7 +130,7 @@ export class MemoryService implements MemoryApi {
     const entry = await this.repo.supersede(id, content);
     if (entry === undefined) throw new ApiError(404, 'NOT_FOUND', 'No current entry with this id.');
     await this.activity?.record('memory.supersede', { entryId: entry.id, previousId: id });
-    return entry;
+    return this.indexed(entry);
   }
 
   /** Hybrid retrieval: Turkish full-text plus, when configured, vectors; fused by RRF, then budgeted. */
@@ -126,8 +141,9 @@ export class MemoryService implements MemoryApi {
   ): Promise<MemoryEntryResponse[]> {
     const lists = [await this.repo.searchText(profileId, scopeId, query, TOP)];
     if (this.vector !== undefined)
-      lists.push(await this.vector.search(profileId, scopeId, query, TOP));
-    return withinBudget(fuseRanks(lists), MEMORY_TOKEN_BUDGET);
+      // The embedding model being down degrades to full-text, never to a failed turn.
+      lists.push(await this.vector.search(profileId, scopeId, query, TOP).catch(() => []));
+    return withinBudget(fuseRanks(lists, [TEXT_WEIGHT, 1]), MEMORY_TOKEN_BUDGET);
   }
 
   byStatus(profileId: string, status: 'candidate' | 'superseded'): Promise<MemoryEntryResponse[]> {

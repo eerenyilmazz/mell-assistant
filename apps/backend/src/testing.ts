@@ -15,6 +15,7 @@ export const config = {
   databaseUrl: 'postgresql://unused@127.0.0.1:1/unused',
   ollamaUrl: 'http://127.0.0.1:1',
   logLevel: 'error' as const,
+  embedModel: null,
   uiOrigins: [UI_ORIGIN],
 };
 

@@ -10,12 +10,12 @@ import { MANUAL, type MemoryOrigin, type MemoryRepository } from '../domain/memo
 
 const TS = `'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'`;
 const ts = (c: string): string => `to_char(${c} AT TIME ZONE 'UTC', ${TS})`;
-const ENTRY_COLUMNS = `id, profile_id, scope_id, memory_type, content, sensitivity,
+export const ENTRY_COLUMNS = `id, profile_id, scope_id, memory_type, content, sensitivity,
   is_confirmed, origin_tainted,
   ${ts('valid_from')} AS valid_from, ${ts('valid_until')} AS valid_until,
   superseded_by, ${ts('created_at')} AS created_at`;
 
-interface EntryRow {
+export interface EntryRow {
   id: string;
   profile_id: string;
   scope_id: string | null;
@@ -30,7 +30,7 @@ interface EntryRow {
   created_at: string;
 }
 
-const toEntry = (r: EntryRow): MemoryEntryResponse => ({
+export const toEntry = (r: EntryRow): MemoryEntryResponse => ({
   id: r.id,
   profileId: r.profile_id,
   scopeId: r.scope_id,
@@ -46,7 +46,7 @@ const toEntry = (r: EntryRow): MemoryEntryResponse => ({
 });
 
 // Only confirmed facts are listed or retrieved; candidates wait for review (PLAN 10.3).
-const CURRENT =
+export const CURRENT =
   'is_confirmed AND superseded_by IS NULL AND (valid_until IS NULL OR valid_until > now())';
 
 export class PgMemoryRepository implements MemoryRepository {

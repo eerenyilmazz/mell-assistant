@@ -23,6 +23,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Vector memory retrieval: migration `0007_memory_embeddings` (pgvector, 1024 dimensions, HNSW cosine index, deleted with its entry), a loopback-only Ollama embedder (`MELL_EMBED_MODEL`, default `bge-m3`, `off` for full-text only), indexing on every write, a background backfill at start, and weighted fusion with full-text at 0.25. If the embedding model is down, writes still succeed and search falls back to full-text. `eval/memory/` with `bge-m3`: recall 1.000, 0 leaks.
+
 - Preliminary S1, S2 and S4 measurements on the development PC (RTX 4070): `qwen3:8b` valid calls and tool choice 1.000 on the seed set, TTFT P50 113 ms with thinking off; `bge-m3` recall@5 0.972, full-text 0.729, equal-weight hybrid 0.944. `mell-eval-live --think on|off`.
 
 - `eval/memory/` set: 75 synthetic scenarios (deletion, forgetting a corrected fact, correction, scope isolation, tainted candidate), run against PostgreSQL by `memory-eval.test.ts`: 0 deleted and 0 cross-scope entries returned (PLAN 14.4); recall of expected entries 0.933 with full-text only.

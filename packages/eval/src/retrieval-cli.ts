@@ -84,8 +84,13 @@ for (const model of models) {
   const v = await recall(cases, vector);
   rows.push(`| vector ${model} | ${fmt(v)} |`);
   if (text !== undefined) {
-    const h = await recall(cases, hybrid([text.retrieve, vector]));
-    rows.push(`| hybrid ${model} + full-text (RRF) | ${fmt(h)} |`);
+    // Full-text weights to compare; the best one goes into the backend (S4).
+    let h = await recall(cases, hybrid([text.retrieve, vector]));
+    for (const w of [1, 0.5, 0.25]) {
+      const r = await recall(cases, hybrid([text.retrieve, vector], [w, 1]));
+      rows.push(`| hybrid ${model} + full-text × ${String(w)} (RRF) | ${fmt(r)} |`);
+      if (w === 1) h = r;
+    }
     allMisses.push(`- ${model} hybrid misses: ${h.misses.join(', ') || 'none'}`);
   }
   allMisses.push(`- ${model} vector misses: ${v.misses.join(', ') || 'none'}`);
