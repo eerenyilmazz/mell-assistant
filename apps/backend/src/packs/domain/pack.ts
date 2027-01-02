@@ -21,6 +21,7 @@ export const PackManifest = z.object({
         actionClass: z.enum(ACTION_CLASSES),
         structuredOnly: z.boolean(),
         freeTextArgs: z.array(z.string()).optional(),
+        boundTarget: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -50,6 +51,7 @@ export function policiesOf(packs: readonly PackState[]): Record<string, ToolPoli
         actionClass: t.actionClass,
         structuredOnly: t.structuredOnly,
         ...(t.freeTextArgs === undefined ? {} : { freeTextArgs: t.freeTextArgs }),
+        ...(t.boundTarget === undefined ? {} : { boundTarget: t.boundTarget }),
       };
     }
   }

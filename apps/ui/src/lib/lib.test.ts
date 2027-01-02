@@ -135,6 +135,18 @@ describe('approval rules (PLAN 9.12)', async () => {
     expect(secondsLeft('2026-01-01T00:00:00Z', Date.parse('2026-01-01T00:01:00Z'))).toBe(0);
   });
 
+  it('shows a file write as path, new text and removed lines; anything else stays raw', async () => {
+    const { fileChange } = await import('./approvals.js');
+    const target = { path: '/h/a.md', change: 'replace', removed: 'old', removedLines: 1 };
+    expect(fileChange({ args: { content: 'new' }, resolvedScope: target })).toEqual({
+      ...target,
+      content: 'new',
+    });
+    expect(fileChange({ args: {}, resolvedScope: target })).toBeUndefined();
+    expect(fileChange({ args: { content: 'x' }, resolvedScope: ['a.txt'] })).toBeUndefined();
+    expect(fileChange({ args: { content: 'x' }, resolvedScope: null })).toBeUndefined();
+  });
+
   it('notes fast risky approvals once, after the third', () => {
     const m = new DecisionMeter();
     expect(m.record('Destructive', 'approve', 0, 500)).toBe(false);

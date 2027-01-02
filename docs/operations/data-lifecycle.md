@@ -12,7 +12,7 @@ Design specification for [ADR 0025](../adr/0025-data-lifecycle-backup-and-deleti
 | Raw tool results (file text, page text, agent output) | `messages` (tool role) | 30 days | Replaced by size and hash |
 | Activity log (content-free) | `activity_logs` | 13 months | Hard delete, oldest first |
 | Model usage log | `model_usage_logs` | 13 months | Aggregated per month, rows deleted |
-| Approvals | `approval_requests` | 13 months | Hard delete |
+| Approvals, with the text of an asked file write and up to 4,000 characters it removes | `approval_requests` | 13 months | Hard delete |
 | Application logs (content-free) | journald | 14 days | Vacuumed |
 | Delegation worktrees | Mell data directory | Until the diff is applied or rejected, at most 7 days | Removed |
 | Mell browser profile | Mell data directory | Until the user clears it, per site | — |

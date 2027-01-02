@@ -24,6 +24,15 @@ import { definitionHash, nextStatus, type ToolDefinition } from '../domain/tool-
 import type { ToolRepository } from '../domain/tool-repository.js';
 import { resultText } from './tool-result.js';
 
+/**
+ * What the gate tells a server about a call, outside the arguments the model wrote: ask for the
+ * exact target without acting, or act on the target the call is bound to (PLAN 9.4).
+ */
+export interface ToolCallMeta {
+  readonly 'mell/target'?: true;
+  readonly 'mell/approved'?: Readonly<Record<string, unknown>>;
+}
+
 /** A connected MCP server, as the catalog sees it. */
 export interface ToolServer {
   listDefinitions(): Promise<ToolDefinition[]>;
@@ -33,6 +42,7 @@ export interface ToolServer {
     args: Record<string, unknown>,
     signal: AbortSignal,
     profileId?: string,
+    meta?: ToolCallMeta,
   ): Promise<unknown>;
   /** The server's health when it is supervised. */
   status?(): ToolServerStatusResponse | undefined;
@@ -71,6 +81,14 @@ export interface CatalogOptions {
   readonly onMismatch?: (approvalId: string, fields: readonly (keyof Binding)[]) => void;
   readonly activity?: ActivityLog;
 }
+
+const isRefusal = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && (value as { isError?: unknown }).isError === true;
+
+const targetOf = (value: unknown): Record<string, unknown> | undefined => {
+  const t = (value as { structuredContent?: unknown } | null | undefined)?.structuredContent;
+  return typeof t === 'object' && t !== null ? (t as Record<string, unknown>) : undefined;
+};
 
 /** MCP client integration, definition pinning (PLAN 9.6) and the gate every tool call passes. */
 export class ToolCatalog implements ToolsApi {
@@ -196,6 +214,27 @@ export class ToolCatalog implements ToolsApi {
       await log('block', 'denied');
       throw new ApiError(403, 'POLICY_DENIED', `${name}: ${decision.reason}.`);
     }
+    // A bound tool first says what it would touch; that is what the user sees and approves, and
+    // the device compares it once more as it acts. A refusal here needs no approval.
+    let target: Readonly<Record<string, unknown>> | undefined;
+    if (policies[name]?.boundTarget === true) {
+      const resolved = await server
+        .call(name, args, signal, turn.profileId, { 'mell/target': true })
+        .catch(async (e: unknown) => {
+          await log(decision.kind, 'error');
+          throw e;
+        });
+      if (isRefusal(resolved)) {
+        await log(decision.kind, 'refused');
+        taintAfter(name, turn, policies);
+        return { kind: 'result', value: resolved };
+      }
+      target = targetOf(resolved);
+      if (target === undefined) {
+        await log(decision.kind, 'error');
+        throw new ApiError(403, 'POLICY_DENIED', `${name}: its target is unknown.`);
+      }
+    }
     // A call made with an approval always consumes it, even if policy would now allow the call
     // without one: an approval is single-use whatever happened in between (PLAN 9.4).
     if (decision.kind === 'ask' || approvalId !== undefined) {
@@ -204,7 +243,8 @@ export class ToolCatalog implements ToolsApi {
       if (approvals === undefined) {
         throw new ApiError(403, 'POLICY_DENIED', `${name}: ${reason}.`);
       }
-      const scope = await (this.opts.resolveScope ?? ((_n, a) => Promise.resolve(a)))(name, args);
+      const scope =
+        target ?? (await (this.opts.resolveScope ?? ((_n, a) => Promise.resolve(a)))(name, args));
       const binding: Binding = {
         toolDefinitionHash: offeredHash,
         canonicalArgsHash: sha256(args),
@@ -263,17 +303,19 @@ export class ToolCatalog implements ToolsApi {
 
     let value: unknown;
     try {
-      value = await server.call(name, args, signal, turn.profileId);
+      value = await server.call(
+        name,
+        args,
+        signal,
+        turn.profileId,
+        target === undefined ? undefined : { 'mell/approved': target },
+      );
     } catch (e) {
       await log(decision.kind, 'error');
       throw e;
     }
     // The server refused (e.g. a path outside the allowed roots): logged as refused, not ok.
-    const refused =
-      typeof value === 'object' &&
-      value !== null &&
-      (value as { isError?: unknown }).isError === true;
-    await log(decision.kind, refused ? 'refused' : 'ok');
+    await log(decision.kind, isRefusal(value) ? 'refused' : 'ok');
     taintAfter(name, turn, policies);
     return { kind: 'result', value };
   }

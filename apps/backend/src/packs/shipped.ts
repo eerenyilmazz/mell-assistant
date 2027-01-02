@@ -40,6 +40,16 @@ export const SHIPPED_PACKS: readonly unknown[] = [
     ],
   },
   {
+    name: 'files',
+    version: 1,
+    description:
+      'Create text files or replace their text inside the allowed folders. Every write asks, pre-approved or not.',
+    tools: [
+      // The result is the kind of change and a size, both first-party: no taint.
+      { name: 'filesystem.write', actionClass: 'Write', structuredOnly: true, boundTarget: true },
+    ],
+  },
+  {
     name: 'browser',
     version: 1,
     description:

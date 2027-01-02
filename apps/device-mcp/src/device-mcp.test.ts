@@ -66,7 +66,7 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   return { error: r.isError === true, data: r.structuredContent as Record<string, unknown>, r };
 };
 
-test('the server exposes the core tools and the apps and media packs; only launchers and media keys change anything', async () => {
+test('the server exposes the core tools and the packs; only launchers, media keys and the file write change anything', async () => {
   const client = await connect();
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), [
@@ -74,6 +74,7 @@ test('the server exposes the core tools and the apps and media packs; only launc
     'apps.list',
     'filesystem.list',
     'filesystem.read',
+    'filesystem.write',
     'media.control',
     'media.spotify',
     'media.youtube',
@@ -81,15 +82,20 @@ test('the server exposes the core tools and the apps and media packs; only launc
     'urls.open',
   ]);
   const writers = tools.filter((t) => t.annotations?.readOnlyHint !== true).map((t) => t.name);
-  // None deletes or writes files; the backend's pack policies class these as Launch or Control.
+  // None deletes files; the backend's pack policies class these as Launch, Control or Write.
   assert.deepEqual(writers.sort(), [
     'apps.launch',
+    'filesystem.write',
     'media.control',
     'media.spotify',
     'media.youtube',
     'urls.open',
   ]);
-  assert.ok(tools.every((t) => t.annotations?.destructiveHint !== true));
+  // Replacing a file loses its old text, so the write says so.
+  assert.deepEqual(
+    tools.filter((t) => t.annotations?.destructiveHint === true).map((t) => t.name),
+    ['filesystem.write'],
+  );
   await client.close();
 });
 

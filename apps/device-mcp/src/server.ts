@@ -11,6 +11,7 @@ import {
   resolveApp,
 } from './apps.js';
 import { LIMITS, OutsideRootsError, listDir, readFileCapped, resolveInside } from './fs-tools.js';
+import { MAX_WRITE_BYTES, WriteRefused, resolveWrite, writeApproved } from './fs-write.js';
 import { MEDIA_ACTIONS, type MediaControl, playerctl, spotifyLink, youtubeLink } from './media.js';
 
 const json = (value: unknown) => ({
@@ -18,18 +19,25 @@ const json = (value: unknown) => ({
   structuredContent: value as Record<string, unknown>,
 });
 
-const failure = (e: unknown) => {
+const failure = (e: unknown, otherwise = 'Could not read the path.') => {
   // Never echo paths or OS error text from outside the roots back to the model.
   const message =
-    e instanceof OutsideRootsError
+    e instanceof OutsideRootsError || e instanceof WriteRefused
       ? e.message
       : (e as { code?: string }).code === 'ENOENT'
         ? 'Not found.'
-        : 'Could not read the path.';
+        : otherwise;
   return { content: [{ type: 'text' as const, text: message }], isError: true };
 };
 
-/** The device MCP server (PLAN 9.7). Reads only inside `roots`; no network, no port. */
+/**
+ * Request metadata set by the backend, never by the model: `target` asks for the exact target and
+ * writes nothing; `approved` carries the target the call is bound to (PLAN 9.4).
+ */
+const TARGET_META = 'mell/target';
+const APPROVED_META = 'mell/approved';
+
+/** The device MCP server (PLAN 9.7). Works only inside `roots`; no network, no port. */
 export interface ServerOptions {
   readonly launcher?: Launcher;
   readonly appDirs?: readonly string[];
@@ -71,6 +79,36 @@ export function buildServer(roots: readonly string[], opts: ServerOptions = {}):
         return json(await readFileCapped(roots, path));
       } catch (e) {
         return failure(e);
+      }
+    },
+  );
+
+  // Files pack (P4-08). Without the approved target in the request nothing is written, so a caller
+  // that skips the gate gets a refusal.
+  server.registerTool(
+    'filesystem.write',
+    {
+      description: `Create a text file, or replace the whole text of one, inside a configured directory. The folder must exist. At most ${String(MAX_WRITE_BYTES)} bytes. The user sees the path and the text and approves each write.`,
+      inputSchema: {
+        path: z.string().min(1).max(1024).describe('File path with its name, e.g. notes/todo.md'),
+        content: z.string().max(MAX_WRITE_BYTES).describe('The complete new text of the file'),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+    },
+    async ({ path, content }, { _meta: meta }) => {
+      try {
+        if (meta?.[TARGET_META] === true) {
+          return json(await resolveWrite(roots, path, content));
+        }
+        const approved = meta?.[APPROVED_META];
+        if (typeof approved !== 'object' || approved === null) {
+          throw new WriteRefused('The write was not approved.');
+        }
+        const done = await writeApproved(roots, path, content, approved as Record<string, unknown>);
+        // No path or old text: the result is first-party fields only and does not taint (9.3).
+        return json({ written: done.change, bytes: done.bytes });
+      } catch (e) {
+        return failure(e, 'The file was not written.');
       }
     },
   );
