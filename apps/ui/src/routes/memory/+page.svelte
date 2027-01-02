@@ -223,7 +223,7 @@
                   <button type="button" onclick={() => (editing = null)}>Cancel</button>
                 </form>
               {:else}
-                <p class="content">{#if !e.confirmed}<strong>Candidate:</strong> {/if}{e.content}</p>
+                <p class="content">{#if !e.confirmed}<strong>Candidate:</strong>{' '}{/if}{e.content}</p>
               {/if}
               <p class="meta">
                 {e.memoryType} · {scopeName(scopes, e.scopeId)} · {new Date(e.createdAt).toLocaleString()}
@@ -300,6 +300,8 @@
   }
   nav {
     display: grid;
+    /* The column stays as wide as the sidebar; a long input or scope name must not widen it. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
     align-content: start;
   }
@@ -319,6 +321,10 @@
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
+  }
+  .new-scope input {
+    flex: 1 1 8rem;
+    min-width: 0;
   }
   .tabs {
     display: flex;

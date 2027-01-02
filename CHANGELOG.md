@@ -128,6 +128,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Memory Center: the scope sidebar no longer covers the tabs and entries, and "Candidate:" has a space after it.
 - A page that did not answer (no DNS, offline) or sent a malformed redirect ended the browser server and Mell's browser window with it; the call now fails with "The page did not load."
 - `GET /api/tools/status` reported `up` while a tool server was down, since the device and browser servers were combined (P4-04, part 1). It now shows `restarting` while any server is, with the restarts of all.
 - After a page reload the UI skipped the tool-server status and the voice check, so the Speak button stayed hidden until the next sign-in.
