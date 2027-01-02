@@ -34,6 +34,8 @@ export interface ToolServer {
     signal: AbortSignal,
     profileId?: string,
   ): Promise<unknown>;
+  /** The server's health when it is supervised. */
+  status?(): ToolServerStatusResponse | undefined;
 }
 
 /**
@@ -137,13 +139,8 @@ export class ToolCatalog implements ToolsApi {
 
   /** The server's health when it is supervised; `none` without a tool server. */
   serverStatus(): ToolServerStatusResponse {
-    const s = (
-      this.server as
-        | { status?: () => { state: 'up' | 'restarting'; restarts: number; since: string } }
-        | undefined
-    )?.status?.();
     if (this.server === undefined) return { state: 'none', restarts: 0, since: null };
-    return s ?? { state: 'up', restarts: 0, since: null };
+    return this.server.status?.() ?? { state: 'up', restarts: 0, since: null };
   }
 
   async approve(id: string, hash: string): Promise<ToolResponse> {

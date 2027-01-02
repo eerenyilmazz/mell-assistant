@@ -7,6 +7,8 @@ import { ApiError } from '../common/api-error.js';
 import { ensureDefaults } from '../db/defaults.js';
 import { migrateUp } from '../db/migrate.js';
 import { migrationsDir, testDbUrl, withScratchDb } from '../db/test-db.js';
+import { CombinedToolServer } from './application/combined-tool-server.js';
+import { ProfileToolServer } from './application/profile-tool-server.js';
 import { ToolCatalog } from './application/tool-catalog.js';
 import {
   SupervisedToolServer,
@@ -18,7 +20,12 @@ import { PgToolRepository } from './infrastructure/pg-tool-repository.js';
 
 const skip = testDbUrl === undefined;
 const signal = new AbortController().signal;
-const clean = () => ({ tainted: false, preApproved: new Set<string>() });
+const PROFILE = '00000000-0000-7000-8000-000000000000';
+const clean = () => ({
+  tainted: false,
+  preApproved: new Set<string>(),
+  profileId: PROFILE,
+});
 
 /** A device server per connection; `crash` closes the current one as an exit would. */
 function fakeDevice() {
@@ -73,7 +80,11 @@ async function withSupervisor(
       onUp: () => resync(),
       onStateChange: (s) => states.push(s.state),
     });
-    const catalog = new ToolCatalog(new PgToolRepository(pool), supervisor);
+    const catalog = new ToolCatalog(
+      new PgToolRepository(pool),
+      // Wired as in main.ts, so the status has to come through both wrappers.
+      new CombinedToolServer([new ProfileToolServer(new Map([[PROFILE, supervisor]]))]),
+    );
     resync = () => catalog.sync();
     await supervisor.start();
     for (const t of await catalog.list()) await catalog.approve(t.id, t.pendingHash);
@@ -95,6 +106,7 @@ test(
       assert.equal(catalog.serverStatus().state, 'up');
       await device.crash();
       await until(() => supervisor.status().state === 'restarting');
+      assert.equal(catalog.serverStatus().state, 'restarting');
       await assert.rejects(
         catalog.call('system.status', {}, signal, clean()),
         (e: unknown) => e instanceof ApiError && e.code === 'NOT_READY',
@@ -103,7 +115,7 @@ test(
         { name: 'system.status', args: {} },
         signal,
         false,
-        '00000000-0000-7000-8000-000000000000',
+        PROFILE,
       );
       assert.deepEqual(outcome, {
         kind: 'error',
@@ -111,6 +123,7 @@ test(
       });
       await until(() => supervisor.status().state === 'up');
       assert.equal(supervisor.status().restarts, 1);
+      assert.deepEqual(catalog.serverStatus(), supervisor.status());
       assert.equal(device.connections(), 2);
       const ran = await catalog.call('system.status', {}, signal, clean());
       assert.equal(ran.kind, 'result');

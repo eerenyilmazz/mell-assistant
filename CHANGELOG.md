@@ -121,6 +121,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `GET /api/tools/status` reported `up` while a tool server was down, since the device and browser servers were combined (P4-04, part 1). It now shows `restarting` while any server is, with the restarts of all.
 - After a page reload the UI skipped the tool-server status and the voice check, so the Speak button stayed hidden until the next sign-in.
 
 - The Permission Engine applied the free-text rule (PLAN 9.8) to Control calls only. Launch calls now follow it too, so a URL carrying data cannot be opened in a tainted turn even when the pack is pre-approved (threat AB13), and a URL over 120 characters asks.

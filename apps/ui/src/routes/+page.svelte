@@ -270,7 +270,7 @@
       <a class="activity-link" href="/memory">Memory Center</a>
       <a class="activity-link" href="/settings">Model providers</a>
       {#if toolState === 'restarting'}
-        <p class="tool-state" role="status">Device tools are restarting; file tools wait.</p>
+        <p class="tool-state" role="status">A tool server is restarting; its tools wait.</p>
       {:else if toolState === 'up'}
         <p class="tool-state ok">Device tools ready</p>
       {/if}

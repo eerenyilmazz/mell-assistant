@@ -32,7 +32,7 @@ export const ApprovedCallResponse = z.discriminatedUnion('status', [
 ]);
 export type ApprovedCallResponse = z.infer<typeof ApprovedCallResponse>;
 
-/** `GET /api/tools/status`: the device tool server (PLAN 15, Phase 3 exit). */
+/** `GET /api/tools/status`: the tool servers as one; `restarting` while any is (PLAN 15, Phase 3 exit). */
 export const ToolServerStatusResponse = z.object({
   state: z.enum(['up', 'restarting', 'none']),
   restarts: z.number().int(),
