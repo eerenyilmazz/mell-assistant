@@ -36,7 +36,7 @@
 ---
 
 > [!NOTE]
-> **Status: v0.1 (phases 0–2) mostly implemented.** Chat with streaming, the provider registry, explicit memory and the Memory Center, the device MCP server with pinned definitions, the Permission Engine, approvals, the activity log, backups, memory and tool calls inside the chat turn, and the prompt-injection corpus are merged and tested. The [phase 2 gate review](docs/delivery/phase-2-gate.md) lists what is still open: validation spikes that need the Linux host, vector retrieval, live evaluation runs and running an approved call.
+> **Status: v0.1 (phases 0–2) is implemented; phases 3 and 4 are in progress.** v0.1 passes the development gate of the [phase 2 gate review](docs/delivery/phase-2-gate.md); its host gate stays open until the Kubuntu host exists ([ADR 0029](docs/adr/0029-development-before-the-host.md)), and nothing is released before it passes. Merged since: capability packs, the apps and media packs, push-to-talk voice, the Tauri shell, the release pipeline, the `work` profile and the first part of the browser server. Open packages are in the [work breakdown](docs/delivery/work-breakdown.md).
 
 ## Overview
 
@@ -186,8 +186,8 @@ Threats, mitigations and the tests that verify them are in the [threat model](do
 | --- | --- | --- |
 | Planning | Plan, decision records, threat model, operations and evaluation specifications | Done |
 | 0 | Validation spikes (including Turkish voice), repository foundation, CI, Docker on loopback, host setup | Foundation done; spikes open (need the Linux host) |
-| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Implemented; [gate review](docs/delivery/phase-2-gate.md): vector retrieval, live evaluation and host spikes open |
-| 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | Next: phase-entry review and work breakdown |
+| 1–2 | v0.1: Turkish chat, persona, provider registry, explicit memory, read-only device tools, Permission Engine | Implemented; [gate review](docs/delivery/phase-2-gate.md): development gate met, host gate and live evaluation on the host open |
+| 3–4 | Desktop shell, push-to-talk voice loop, capability packs, browser, delegation to coding agents | In progress ([work breakdown](docs/delivery/work-breakdown.md)); system and window control and host checks wait for the Linux host |
 | 5–8 | Streaming voice, recipes and automation, Telegram, import, hardening | Planned |
 
 <details>
@@ -214,8 +214,8 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 | [Evaluation sets](docs/testing/evaluation.md) | Turkish chat, tool calls, memory, prompt injection, data tiers, plans, delegation |
 | [User journeys](docs/product/user-journeys.md) | Eleven day-to-day journeys, what you see, and how each fails safely |
 | [API conventions](docs/api/conventions.md) | Authentication, errors, pagination, idempotency, SSE event catalogue |
-| [Validation spikes](docs/testing/spikes.md) | Nine experiments that test the riskiest assumptions before product code |
-| [Work breakdown](docs/delivery/work-breakdown.md) | Phase 0–2 work packages, order, roles and the phase-entry review |
+| [Validation spikes](docs/testing/spikes.md) | Ten experiments that test the riskiest assumptions before product code |
+| [Work breakdown](docs/delivery/work-breakdown.md) | Phase 0–4 work packages, order, roles and the phase-entry review |
 | [Glossary](docs/GLOSSARY.md) | Taint, approval binding, quarantined reader, data tier and other terms |
 | [Documentation index](docs/README.md) | Everything, organised by what you need |
 
@@ -224,7 +224,7 @@ Exit criteria for each phase are in [plan section 15](docs/PLAN.md#15-delivery-p
 
 ```text
 mell-assistant/
-├── apps/                 backend, ui, device-mcp (mcp-browser from Phase 4)
+├── apps/                 backend, ui, device-mcp, mcp-browser, voice
 ├── packages/             contracts (Zod schemas), eval (evaluation harness)
 ├── eval/                 evaluation sets
 ├── infrastructure/       Docker Compose (loopback-only), systemd units
