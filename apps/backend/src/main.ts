@@ -13,6 +13,7 @@ import type { ToolServer } from './tools/application/tool-catalog.js';
 import { CatalogService } from './catalog/application/catalog.service.js';
 import { PgCatalogRepository } from './catalog/infrastructure/pg-catalog-repository.js';
 import { MemoryService } from './memory/application/memory.service.js';
+import { MemoryLearner } from './memory/application/memory-learner.js';
 import { turnMemory } from './memory/application/turn-memory.js';
 import { PgVectorIndex } from './memory/infrastructure/pg-vector-index.js';
 import { ollamaEmbedder } from './ai/infrastructure/ollama-embedder.js';
@@ -203,6 +204,26 @@ if (vectorIndex !== undefined) {
     });
 }
 const memory = new MemoryService(new PgMemoryRepository(pool), vectorIndex, activity);
+// Assisted memory (P4-10) reads messages with a local model only, whatever model the chat uses.
+const learner =
+  config.memoryModel === null
+    ? undefined
+    : new MemoryLearner(
+        {
+          name: config.memoryModel,
+          port: ollamaAdapter({
+            id: 'memory',
+            adapter: 'ollama',
+            baseUrl: config.ollamaUrl,
+            costTier: 'free',
+            dataTier: 'local',
+            workAllowed: true,
+            enabled: true,
+          }),
+        },
+        memory,
+        logger,
+      );
 const app = await createApp(config, logger, {
   runner: new TurnOrchestrator(
     repo,
@@ -212,6 +233,7 @@ const app = await createApp(config, logger, {
     turnMemory(memory),
     turnTools(tools, (profileId) => packs.preApproved(profileId)),
     new PgSpendGuard(pool),
+    learner,
   ),
   conversations: new ConversationService(new PgConversationRepository(pool)),
   tools,

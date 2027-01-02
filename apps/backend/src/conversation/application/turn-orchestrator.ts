@@ -9,6 +9,7 @@ import type {
   ConversationContext,
   HistoryMessage,
   RecalledFact,
+  TurnLearningPort,
   TurnMemoryPort,
   TurnRepository,
   SpendGuard,
@@ -104,6 +105,7 @@ export class TurnOrchestrator {
     private readonly memory?: TurnMemoryPort,
     private readonly tools?: TurnToolsPort,
     private readonly spend?: SpendGuard,
+    private readonly learning?: TurnLearningPort,
   ) {
     this.options = { ...DEFAULTS, ...options };
   }
@@ -405,6 +407,18 @@ export class TurnOrchestrator {
       });
       finished = true;
       log.info({ stage: 'record', outputTokens: usage.outputTokens }, 'turn completed');
+      // An explicit "remember" or "forget" was handled above, and the text of an approval turn is
+      // the UI's, not the user's.
+      if (intent === undefined && input.approvalId === undefined) {
+        this.learning?.observe({
+          profileId: conversation.profileId,
+          profile: conversation.profile,
+          scopeId: conversation.scopeId,
+          messageId: opened.messageId,
+          content: input.content,
+          tainted: turnTainted,
+        });
+      }
       yield {
         type: 'turn.completed',
         turnId,

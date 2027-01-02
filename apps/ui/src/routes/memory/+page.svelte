@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MemoryEntryResponse, MemoryScopeResponse } from '@mell/contracts';
+  import type { MemoryEntryResponse, MemoryScopeResponse, MemoryType } from '@mell/contracts';
   import { onMount } from 'svelte';
   import { ApiProblem, MellApi } from '../../lib/api.js';
   import { pickProfile, storedProfileName } from '../../lib/profile.js';
@@ -8,6 +8,7 @@
     deleteWarning,
     download,
     inScope,
+    MEMORY_TYPES,
     scopeName,
     type ScopeFilter,
     type Tab,
@@ -26,6 +27,7 @@
   let scope = $state<ScopeFilter>(undefined);
   let scopes = $state<MemoryScopeResponse[]>([]);
   let current = $state<MemoryEntryResponse[]>([]);
+  let candidates = $state(0);
   let shown = $state<MemoryEntryResponse[]>([]);
   let query = $state('');
   let editing = $state<string | null>(null);
@@ -33,7 +35,7 @@
   let confirmingDelete = $state<string | null>(null);
   let message = $state('');
   let newContent = $state('');
-  let newType = $state<'semantic' | 'preference' | 'project'>('semantic');
+  let newType = $state<MemoryType>('semantic');
   let newScope = $state<string>('');
   let newScopeName = $state('');
 
@@ -47,10 +49,14 @@
 
   async function load(): Promise<void> {
     try {
-      [scopes, current] = await Promise.all([
+      const [allScopes, confirmed, waiting] = await Promise.all([
         api.memoryScopes(profileId),
         api.memoryEntries(profileId, 'current'),
+        api.memoryEntries(profileId, 'candidate'),
       ]);
+      scopes = allScopes;
+      current = confirmed;
+      candidates = waiting.length;
       shown =
         query.trim() !== '' && tab === 'current'
           ? await api.searchMemory(profileId, query.trim())
@@ -175,7 +181,7 @@
                 tab = t.id;
                 query = '';
                 void load();
-              }}>{t.label}</button
+              }}>{t.label}{t.id === 'candidate' && candidates > 0 ? ` (${candidates})` : ''}</button
             >
           {/each}
         </div>
@@ -191,9 +197,7 @@
               maxlength="2000"
             />
             <select bind:value={newType} aria-label="Type">
-              <option value="semantic">semantic</option>
-              <option value="preference">preference</option>
-              <option value="project">project</option>
+              {#each MEMORY_TYPES as type (type)}<option value={type}>{type}</option>{/each}
             </select>
             <select bind:value={newScope} aria-label="Scope">
               <option value="">global</option>

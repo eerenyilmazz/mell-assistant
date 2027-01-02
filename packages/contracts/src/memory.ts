@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const MemoryType = z.enum(['semantic', 'preference', 'project']);
+export const MemoryType = z.enum(['semantic', 'preference', 'project', 'episodic', 'procedural']);
 export type MemoryType = z.infer<typeof MemoryType>;
 
 export const MemoryScopeResponse = z.object({

@@ -30,6 +30,7 @@
     storeProfileName(name);
     activeId = undefined;
     chat.clear();
+    void checkReview();
   }
   let models = $state<ModelResponse[]>([]);
   let conversations = $state<ConversationResponse[]>([]);
@@ -66,6 +67,7 @@
     signedIn = true;
     await refresh();
     await checkTools();
+    await checkReview();
     voice.enable(await api.voiceStatus().then((s) => s.available).catch(() => false));
   }
 
@@ -204,6 +206,15 @@
   onDestroy(() => {
     clearInterval(toolTimer);
   });
+  /** Facts Mell noticed that wait for a decision (P4-10). */
+  let toReview = $state(0);
+  async function checkReview(): Promise<void> {
+    if (profile === undefined) return;
+    toReview = await api
+      .memoryEntries(profile.id, 'candidate')
+      .then((c) => c.length)
+      .catch(() => 0);
+  }
   async function checkTools(): Promise<void> {
     toolState = await api
       .toolStatus()
@@ -214,7 +225,9 @@
   onMount(async () => {
     document.title = 'Mell';
     toolTimer = setInterval(() => {
-      if (signedIn) void checkTools();
+      if (!signedIn) return;
+      void checkTools();
+      void checkReview();
     }, 15_000);
     // The launch token works once; a reload must not lock the user out.
     if (await api.resume().catch(() => false)) {
@@ -267,7 +280,9 @@
         <p class="tool-state ok">Work: its own memory and chats; cloud models only if allowed for work.</p>
       {/if}
       <a class="activity-link" href="/activity">Activity log</a>
-      <a class="activity-link" href="/memory">Memory Center</a>
+      <a class="activity-link" href="/memory"
+        >Memory Center{toReview > 0 ? ` (${toReview} to review)` : ''}</a
+      >
       <a class="activity-link" href="/settings">Model providers</a>
       {#if toolState === 'restarting'}
         <p class="tool-state" role="status">A tool server is restarting; its tools wait.</p>

@@ -102,6 +102,24 @@ export interface TurnMemoryPort {
   }): Promise<{ readonly id: string; readonly confirmed: boolean }>;
 }
 
+/** The user's own message of a completed turn. */
+export interface ObservedMessage {
+  readonly profileId: string;
+  /** The profile's name, as the data-tier check wants it. */
+  readonly profile: string;
+  readonly scopeId: string | null;
+  readonly messageId: string;
+  readonly content: string;
+  /** The turn read untrusted content; what it proposes is marked (PLAN 10.6). */
+  readonly tainted: boolean;
+}
+
+/** Assisted memory (P4-10): told about a message, it may propose candidates later, on its own. */
+export interface TurnLearningPort {
+  /** Returns at once and never throws; the turn does not wait for it. */
+  observe(message: ObservedMessage): void;
+}
+
 /** What a tool call in a turn came to, as the turn pipeline needs it. */
 export type ToolCallOutcome =
   | {

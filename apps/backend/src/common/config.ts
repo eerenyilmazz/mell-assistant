@@ -23,6 +23,8 @@ const schema = z.object({
   MELL_LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
   /** Local embedding model for memory retrieval (spike S4); 'off' keeps full-text only. */
   MELL_EMBED_MODEL: z.string().min(1).default('bge-m3'),
+  /** Local Ollama model that proposes memory candidates (P4-10); 'off' proposes nothing. */
+  MELL_MEMORY_MODEL: z.string().min(1).default('off'),
   /** Local voice service (apps/voice); voice is off without a token file. */
   MELL_VOICE_URL: z.url().default('http://127.0.0.1:7701'),
   MELL_VOICE_TOKEN_FILE: z.string().min(1).optional(),
@@ -43,6 +45,7 @@ export interface AppConfig {
   ollamaUrl: string;
   logLevel: 'error' | 'warn' | 'info' | 'debug';
   embedModel: string | null;
+  memoryModel: string | null;
   voice: { url: string; tokenFile: string } | null;
   uiDir: string | null;
   uiOrigins: string[];
@@ -58,6 +61,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     ollamaUrl: parsed.MELL_OLLAMA_URL,
     logLevel: parsed.MELL_LOG_LEVEL,
     embedModel: parsed.MELL_EMBED_MODEL === 'off' ? null : parsed.MELL_EMBED_MODEL,
+    memoryModel: parsed.MELL_MEMORY_MODEL === 'off' ? null : parsed.MELL_MEMORY_MODEL,
     voice:
       parsed.MELL_VOICE_TOKEN_FILE === undefined
         ? null
