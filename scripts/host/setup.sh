@@ -159,6 +159,8 @@ else
     echo "MELL_DATABASE_URL=$DB_URL"
     echo 'MELL_OLLAMA_URL=http://127.0.0.1:11434'
     echo 'MELL_EMBED_MODEL=bge-m3'
+    # P4-10: proposes memory candidates for review; off turns it off.
+    echo 'MELL_MEMORY_MODEL=qwen3:8b'
     echo "MELL_DEVICE_MCP=$ROOT/apps/device-mcp/dist/main.js"
     # A path list (":"), as the device server splits it with path.delimiter.
     echo "MELL_FS_ROOTS=$HOME/Downloads:$HOME/Documents:$HOME/Desktop"

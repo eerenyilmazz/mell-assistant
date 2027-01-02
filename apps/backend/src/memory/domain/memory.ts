@@ -41,6 +41,8 @@ export interface MemoryRepository {
   ): Promise<MemoryEntryResponse[]>;
   /** Candidates waiting for review, or the superseded history. */
   byStatus(profileId: string, status: 'candidate' | 'superseded'): Promise<MemoryEntryResponse[]>;
+  /** The same text, whatever its case, spacing or punctuation, is in the profile in any state. */
+  known(profileId: string, content: string): Promise<boolean>;
   /** Candidate -> confirmed. Undefined: not a current candidate. */
   confirm(id: string): Promise<MemoryEntryResponse | undefined>;
   /** Every entry of the profile, with scope names and sources. */

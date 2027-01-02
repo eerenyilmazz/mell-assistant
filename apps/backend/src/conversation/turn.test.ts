@@ -24,7 +24,13 @@ import {
   type TurnEvent,
   type TurnInput,
 } from './application/turn-orchestrator.js';
-import type { SpendGuard, TurnMemoryPort, TurnToolsPort } from './domain/turn.js';
+import type {
+  ObservedMessage,
+  SpendGuard,
+  TurnLearningPort,
+  TurnMemoryPort,
+  TurnToolsPort,
+} from './domain/turn.js';
 import { PgSpendGuard } from '../catalog/infrastructure/pg-spend-guard.js';
 import { MemoryService } from '../memory/application/memory.service.js';
 import { turnMemory } from '../memory/application/turn-memory.js';
@@ -47,6 +53,7 @@ interface Fixture {
     memory?: TurnMemoryPort,
     tools?: TurnToolsPort,
     spend?: SpendGuard,
+    learning?: TurnLearningPort,
   ) => TurnOrchestrator;
 }
 
@@ -97,6 +104,7 @@ async function fixture(
       memory?: TurnMemoryPort,
       tools?: TurnToolsPort,
       spend?: SpendGuard,
+      learning?: TurnLearningPort,
     ) => {
       const gateway = new ModelGateway({
         'openai-compatible': () => ({
@@ -115,7 +123,16 @@ async function fixture(
         workAllowed: false,
         enabled: true,
       });
-      return new TurnOrchestrator(repo, gateway, log, { timeoutMs }, memory, tools, spend);
+      return new TurnOrchestrator(
+        repo,
+        gateway,
+        log,
+        { timeoutMs },
+        memory,
+        tools,
+        spend,
+        learning,
+      );
     };
     try {
       await run({ pool, repo, conversationId, providerId, seen, orchestrator });
@@ -854,6 +871,46 @@ test(
         o.run(input(f, { idempotencyKey: 'p2', content: 'İş sunucusu hangisi?' }), live),
       );
       assert.doesNotMatch(systemText(f.seen.at(-1)), /prod-7/, 'work memory stays out of personal');
+    });
+  },
+);
+
+test(
+  'P4-10: only a completed turn with an ordinary message of the user is offered for learning',
+  { skip },
+  async () => {
+    await fixture(async (f) => {
+      const seen: ObservedMessage[] = [];
+      const learning: TurnLearningPort = {
+        observe: (m) => {
+          seen.push(m);
+        },
+      };
+      const memory = turnMemory(new MemoryService(new PgMemoryRepository(f.pool)));
+      const run = (over: Partial<TurnInput>, port?: ChatModelPort) =>
+        collect(
+          f
+            .orchestrator('local', port, undefined, memory, undefined, undefined, learning)
+            .run(input(f, over), live),
+        );
+      await run({ content: 'Ankara’da çalışıyorum' });
+      await run({ content: 'Ankara’da çalışıyorum' }); // the same key: a replay
+      await run({ content: 'hatırla: kahve severim', idempotencyKey: 'k2' });
+      await run({
+        content: 'Approved: apps.launch',
+        idempotencyKey: 'k3',
+        approvalId: '00000000-0000-7000-8000-000000000000',
+      });
+      const down: ChatModelPort = {
+        chat: () => {
+          throw new Error('down');
+        },
+      };
+      await assert.rejects(run({ content: 'İzmir’e taşındım', idempotencyKey: 'k4' }, down));
+      assert.deepEqual(
+        seen.map((m) => [m.content, m.profile, m.tainted]),
+        [['Ankara’da çalışıyorum', 'personal', false]],
+      );
     });
   },
 );

@@ -235,6 +235,17 @@ export class PgMemoryRepository implements MemoryRepository {
     return rows.map(toEntry);
   }
 
+  async known(profileId: string, content: string): Promise<boolean> {
+    const plain = (c: string): string =>
+      `btrim(lower(regexp_replace(${c}, '[[:space:][:punct:]]+', ' ', 'g')))`;
+    const { rowCount } = await this.pool.query(
+      `SELECT 1 FROM memory_entries
+        WHERE profile_id = $1 AND ${plain('content')} = ${plain('$2')} LIMIT 1`,
+      [profileId, content],
+    );
+    return (rowCount ?? 0) > 0;
+  }
+
   async confirm(id: string): Promise<MemoryEntryResponse | undefined> {
     const { rows } = await this.pool.query<EntryRow>(
       `UPDATE memory_entries SET is_confirmed = true, updated_at = now()

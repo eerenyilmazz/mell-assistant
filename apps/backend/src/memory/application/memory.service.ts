@@ -46,6 +46,8 @@ const TOP = 20;
  */
 const TEXT_WEIGHT = 0.25;
 const MEMORY_TOKEN_BUDGET = 1000;
+/** Candidates waiting per profile; past it nothing is proposed until some are reviewed (ADR 0024). */
+const MAX_CANDIDATES = 50;
 
 const notStorable = (): ApiError =>
   new ApiError(
@@ -121,6 +123,33 @@ export class MemoryService implements MemoryApi {
       entryId: entry.id,
       memoryType: entry.memoryType,
       confirmed: !turn.tainted,
+    });
+    return this.indexed(entry);
+  }
+
+  /**
+   * A fact Mell noticed by itself (P4-10): always an unconfirmed candidate, whatever the turn.
+   * Undefined: nothing was stored, because it is known, not storable, or the queue is full.
+   */
+  async proposeCandidate(
+    input: CreateMemoryEntryRequest,
+    origin: { readonly tainted: boolean; readonly messageId: string },
+  ): Promise<MemoryEntryResponse | undefined> {
+    if (isPolicyLike(input.content)) return undefined;
+    if (await this.repo.known(input.profileId, input.content)) return undefined;
+    const waiting = await this.repo.byStatus(input.profileId, 'candidate');
+    if (waiting.length >= MAX_CANDIDATES) return undefined;
+    const entry = await this.repo.create(input, {
+      confirmed: false,
+      tainted: origin.tainted,
+      sourceType: 'message',
+      sourceRef: origin.messageId,
+    });
+    if (entry === undefined) return undefined;
+    await this.activity?.record('memory.add', {
+      entryId: entry.id,
+      memoryType: entry.memoryType,
+      confirmed: false,
     });
     return this.indexed(entry);
   }

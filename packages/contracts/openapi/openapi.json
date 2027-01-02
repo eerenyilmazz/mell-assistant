@@ -2494,7 +2494,9 @@
             "enum": [
               "semantic",
               "preference",
-              "project"
+              "project",
+              "episodic",
+              "procedural"
             ]
           },
           "content": {
@@ -2580,7 +2582,9 @@
             "enum": [
               "semantic",
               "preference",
-              "project"
+              "project",
+              "episodic",
+              "procedural"
             ]
           },
           "content": {

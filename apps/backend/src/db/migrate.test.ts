@@ -71,10 +71,12 @@ test(
         '0008_spend_cap',
         '0009_capabilities',
         '0010_profile_capabilities',
+        '0011_memory_types',
       ]);
       assert.deepEqual(await tableNames(client), [...TABLES].sort());
       assert.deepEqual(await migrateUp(client, dir), [], 'second run applies nothing');
 
+      assert.equal(await migrateDown(client, dir), '0011_memory_types');
       assert.equal(await migrateDown(client, dir), '0010_profile_capabilities');
       assert.equal(await migrateDown(client, dir), '0009_capabilities');
       assert.equal(await migrateDown(client, dir), '0008_spend_cap');
@@ -99,6 +101,7 @@ test(
         '0008_spend_cap',
         '0009_capabilities',
         '0010_profile_capabilities',
+        '0011_memory_types',
       ]);
     });
   },

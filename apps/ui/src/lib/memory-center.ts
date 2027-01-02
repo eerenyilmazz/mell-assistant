@@ -1,6 +1,15 @@
-import type { MemoryEntryResponse, MemoryScopeResponse } from '@mell/contracts';
+import type { MemoryEntryResponse, MemoryScopeResponse, MemoryType } from '@mell/contracts';
 
 export type Tab = 'current' | 'candidate' | 'superseded';
+
+/** What the user can choose when adding an entry by hand (PLAN 10.1). */
+export const MEMORY_TYPES: readonly MemoryType[] = [
+  'semantic',
+  'preference',
+  'project',
+  'episodic',
+  'procedural',
+];
 
 /** Scope id or null for global; `undefined` means every scope. */
 export type ScopeFilter = string | null | undefined;

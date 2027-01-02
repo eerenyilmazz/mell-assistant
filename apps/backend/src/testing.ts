@@ -16,6 +16,7 @@ export const config = {
   ollamaUrl: 'http://127.0.0.1:1',
   logLevel: 'error' as const,
   embedModel: null,
+  memoryModel: null,
   voice: null,
   uiDir: null,
   uiOrigins: [UI_ORIGIN],
