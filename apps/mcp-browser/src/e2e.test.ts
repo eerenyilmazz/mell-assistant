@@ -22,6 +22,10 @@ test(
     const site = createServer((req, res) => {
       hits.push(`${req.headers.host ?? ''}${req.url ?? ''}`);
       const port = (site.address() as AddressInfo).port;
+      if (req.url === '/bad-redirect') {
+        res.writeHead(302, { location: 'http://[bad' }).end();
+        return;
+      }
       if (req.url === '/broken') {
         req.socket.destroy();
         return;
@@ -63,13 +67,15 @@ test(
       assert.equal(opened.isError, undefined);
       assert.match(text(opened), /"title":"One"/);
 
-      // A site that does not answer is refused; it must not end the server.
-      const broken = await client.callTool({
-        name: 'browser.open',
-        arguments: { url: `${base}/broken` },
-      });
-      assert.equal(broken.isError, true);
-      assert.equal(text(broken), 'The page did not load.');
+      // A site that does not answer or answers nonsense is refused; it must not end the server.
+      for (const path of ['/broken', '/bad-redirect']) {
+        const failed = await client.callTool({
+          name: 'browser.open',
+          arguments: { url: `${base}${path}` },
+        });
+        assert.equal(failed.isError, true, path);
+        assert.equal(text(failed), 'The page did not load.', path);
+      }
       await client.callTool({ name: 'browser.open', arguments: { url: `${base}/` } });
 
       const read = await client.callTool({ name: 'browser.read', arguments: {} });
