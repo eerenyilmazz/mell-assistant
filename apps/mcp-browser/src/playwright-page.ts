@@ -1,4 +1,4 @@
-import type { BrowserContext, Route } from 'playwright-core';
+import type { APIResponse, BrowserContext, Route } from 'playwright-core';
 import { type BrowserPage, Refused, type SiteList, checkTarget } from './browser.js';
 
 /**
@@ -24,7 +24,13 @@ export async function playwrightPage(
     } catch {
       return route.abort('blockedbyclient');
     }
-    const res = await route.fetch({ maxRedirects: 0 });
+    let res: APIResponse;
+    try {
+      res = await route.fetch({ maxRedirects: 0 });
+    } catch {
+      // No DNS, no answer, offline: the navigation fails; an unhandled error would end the server.
+      return route.abort('failed');
+    }
     const location = res.headers()['location'];
     if (res.status() >= 300 && res.status() < 400 && location !== undefined) {
       redirect = new URL(location, req.url()).href;

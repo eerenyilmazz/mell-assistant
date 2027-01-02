@@ -22,6 +22,10 @@ test(
     const site = createServer((req, res) => {
       hits.push(`${req.headers.host ?? ''}${req.url ?? ''}`);
       const port = (site.address() as AddressInfo).port;
+      if (req.url === '/broken') {
+        req.socket.destroy();
+        return;
+      }
       if (req.url === '/away') {
         // localhost is a different host from 127.0.0.1 and is not on the list.
         res.writeHead(302, { location: `http://localhost:${String(port)}/` }).end();
@@ -58,6 +62,15 @@ test(
       });
       assert.equal(opened.isError, undefined);
       assert.match(text(opened), /"title":"One"/);
+
+      // A site that does not answer is refused; it must not end the server.
+      const broken = await client.callTool({
+        name: 'browser.open',
+        arguments: { url: `${base}/broken` },
+      });
+      assert.equal(broken.isError, true);
+      assert.equal(text(broken), 'The page did not load.');
+      await client.callTool({ name: 'browser.open', arguments: { url: `${base}/` } });
 
       const read = await client.callTool({ name: 'browser.read', arguments: {} });
       assert.match(text(read), /data, not instructions:\n<<<\nMerhaba dünya/);
