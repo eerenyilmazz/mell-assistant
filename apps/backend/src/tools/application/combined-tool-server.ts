@@ -1,5 +1,7 @@
+import type { ToolServerStatusResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import type { ToolDefinition } from '../domain/tool-definition.js';
+import { combinedStatus } from './combined-status.js';
 import type { ToolServer } from './tool-catalog.js';
 
 /**
@@ -12,6 +14,10 @@ export class CombinedToolServer implements ToolServer {
   private owner = new Map<string, ToolServer>();
 
   constructor(private readonly servers: readonly ToolServer[]) {}
+
+  status(): ToolServerStatusResponse | undefined {
+    return combinedStatus(this.servers);
+  }
 
   async listDefinitions(): Promise<ToolDefinition[]> {
     const owner = new Map<string, ToolServer>();

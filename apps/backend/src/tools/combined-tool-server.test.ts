@@ -46,3 +46,20 @@ test('two servers offering the same tool name fail closed', async () => {
   const combined = new CombinedToolServer([server(['x.y']), server(['x.y'])]);
   await assert.rejects(combined.listDefinitions(), /Two tool servers offer x\.y/);
 });
+
+test('the status is restarting while any server is, and up once all are', () => {
+  const at = (state: 'up' | 'restarting', restarts: number, since: string): ToolServer => ({
+    ...server([]),
+    status: () => ({ state, restarts, since }),
+  });
+  const up = at('up', 1, '2027-01-01T10:00:00.000Z');
+  assert.deepEqual(
+    new CombinedToolServer([up, at('restarting', 2, '2027-01-01T09:00:00.000Z')]).status(),
+    { state: 'restarting', restarts: 3, since: '2027-01-01T09:00:00.000Z' },
+  );
+  assert.deepEqual(
+    new CombinedToolServer([up, at('up', 0, '2027-01-01T08:00:00.000Z'), server([])]).status(),
+    { state: 'up', restarts: 1, since: '2027-01-01T10:00:00.000Z' },
+  );
+  assert.equal(new CombinedToolServer([server([])]).status(), undefined, 'nothing supervised');
+});

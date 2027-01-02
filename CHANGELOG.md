@@ -21,6 +21,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - README redesigned: capability cards, UI concept mockup, architecture, turn pipeline, security model and roadmap graphics (SVG), technology badges and a collapsible request-flow diagram.
 - Plan v0.5.2: frontend decided as Svelte 5 (ADR 0011, OD-5 closed); streaming-rendering rules for the chat UI (Section 16.0).
 
+### Fixed
+
+- `GET /api/tools/status` reported `up` while a tool server was down, since the device and browser servers were combined (P4-04, part 1). It now shows `restarting` while any server is, with the restarts of all.
+
 ### Added
 
 - Folders per profile (P4-03, part 3, ADR 0019): each profile has its own device server process, started with that profile's folders only, so a `work` turn cannot list, read or open a `personal` folder and the other way round; an approved call runs in the profile it was asked in. `MELL_FS_ROOTS` stays the list for `personal`; `work` reads `MELL_FS_ROOTS_WORK` and, without it, no folder (until now it shared the `personal` ones). Mell refuses to start when the two lists overlap. Repositories are covered as folders; per-repository consent comes with delegation (P4-09).

@@ -1,5 +1,7 @@
+import type { ToolServerStatusResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import { definitionHash, type ToolDefinition } from '../domain/tool-definition.js';
+import { combinedStatus } from './combined-status.js';
 import type { ToolServer } from './tool-catalog.js';
 
 /**
@@ -9,6 +11,10 @@ import type { ToolServer } from './tool-catalog.js';
  */
 export class ProfileToolServer implements ToolServer {
   constructor(private readonly servers: ReadonlyMap<string, ToolServer>) {}
+
+  status(): ToolServerStatusResponse | undefined {
+    return combinedStatus([...this.servers.values()]);
+  }
 
   async listDefinitions(): Promise<ToolDefinition[]> {
     let first: { defs: ToolDefinition[]; hashes: string } | undefined;
