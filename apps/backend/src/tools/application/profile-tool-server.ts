@@ -2,7 +2,7 @@ import type { ToolServerStatusResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import { definitionHash, type ToolDefinition } from '../domain/tool-definition.js';
 import { combinedStatus } from './combined-status.js';
-import type { ToolServer } from './tool-catalog.js';
+import type { ToolCallMeta, ToolServer } from './tool-catalog.js';
 
 /**
  * One server per profile, seen as one by the catalog (ADR 0019). All run the same program with
@@ -42,11 +42,12 @@ export class ProfileToolServer implements ToolServer {
     args: Record<string, unknown>,
     signal: AbortSignal,
     profileId?: string,
+    meta?: ToolCallMeta,
   ): Promise<unknown> {
     const server = profileId === undefined ? undefined : this.servers.get(profileId);
     if (server === undefined) {
       throw new ApiError(403, 'POLICY_DENIED', `${name}: no profile to run it in.`);
     }
-    return server.call(name, args, signal, profileId);
+    return server.call(name, args, signal, profileId, meta);
   }
 }

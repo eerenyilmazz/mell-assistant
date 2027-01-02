@@ -1,6 +1,6 @@
 import { ApiError } from '../../common/api-error.js';
 import type { ToolDefinition } from '../domain/tool-definition.js';
-import type { ToolServer } from './tool-catalog.js';
+import type { ToolCallMeta, ToolServer } from './tool-catalog.js';
 
 /** A connection to one tool server that reports when it closes (a crash or an exit). */
 export interface ClosableToolServer extends ToolServer {
@@ -70,8 +70,14 @@ export class SupervisedToolServer implements ToolServer {
     return this.up(false).listDefinitions();
   }
 
-  call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
-    return this.up(true).call(name, args, signal);
+  call(
+    name: string,
+    args: Record<string, unknown>,
+    signal: AbortSignal,
+    profileId?: string,
+    meta?: ToolCallMeta,
+  ): Promise<unknown> {
+    return this.up(true).call(name, args, signal, profileId, meta);
   }
 
   /** Calls need the definitions pinned again; listing them is what pinning itself does. */

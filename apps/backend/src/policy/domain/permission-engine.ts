@@ -20,6 +20,11 @@ export interface ToolPolicy {
   readonly structuredOnly: boolean;
   /** Argument names that carry free text to a third party (9.8). */
   readonly freeTextArgs?: readonly string[];
+  /**
+   * The server names the exact target before acting, and the approval is bound to it (9.4). Such a
+   * call is asked every time: pre-approving a pack does not pre-approve a target.
+   */
+  readonly boundTarget?: boolean;
 }
 
 /** Every tool must be registered here, with its class, in the PR that adds it (PLAN 19, rule 4). */
@@ -77,7 +82,7 @@ export function decide(
     }
     case 'Write':
       if (turn.tainted) return ask('write in a tainted turn');
-      return pre ? allow : ask('write needs approval');
+      return pre && policy.boundTarget !== true ? allow : ask('write needs approval');
     case 'External':
     case 'Destructive':
     case 'Financial':

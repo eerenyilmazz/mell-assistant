@@ -6,6 +6,7 @@
     DecisionMeter,
     canConfirm,
     confirmPhrase,
+    fileChange,
     frictionOf,
     scopeLines,
     secondsLeft,
@@ -101,6 +102,7 @@
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#each pending as a (a.id)}
+      {@const file = fileChange(a)}
       <article class="card" data-class={a.actionClass}>
         <header>
           <span class="class">{a.actionClass}</span>
@@ -114,6 +116,18 @@
             what you asked for.
           </p>
         {/if}
+        {#if file}
+          <dl>
+            <dt>{file.change === 'create' ? 'New file' : 'Replaces the text of'}</dt>
+            <dd><code>{file.path}</code></dd>
+            {#if file.removedLines > 0}
+              <dt>Lines it removes or changes ({file.removedLines})</dt>
+              <dd><pre class="text removed">{file.removed}</pre></dd>
+            {/if}
+            <dt>Complete new text</dt>
+            <dd><pre class="text">{file.content === '' ? '(empty)' : file.content}</pre></dd>
+          </dl>
+        {:else}
         <dl>
           <dt>Arguments</dt>
           <dd><pre>{JSON.stringify(a.args, null, 2)}</pre></dd>
@@ -124,6 +138,7 @@
             </ul>
           </dd>
         </dl>
+        {/if}
         {#if frictionOf(a.actionClass) === 'typed'}
           <label for={`confirm-${a.id}`}>
             Type <code>{confirmPhrase(a)}</code> to confirm
@@ -214,6 +229,17 @@
     font-family: var(--mono);
     font-size: 0.85rem;
     overflow-x: auto;
+  }
+  .text {
+    max-height: 16rem;
+    overflow: auto;
+    padding: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .removed {
+    border-color: var(--blocked);
   }
   ul {
     padding-left: 1.1rem;

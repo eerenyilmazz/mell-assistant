@@ -2,6 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import type { ClosableToolServer } from '../application/supervised-tool-server.js';
+import type { ToolCallMeta } from '../application/tool-catalog.js';
 import type { ToolDefinition } from '../domain/tool-definition.js';
 
 const CALL_TIMEOUT_MS = 15_000;
@@ -42,11 +43,18 @@ export class McpToolServer implements ClosableToolServer {
     }));
   }
 
-  async call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
-    return this.client.callTool({ name, arguments: args }, undefined, {
-      signal,
-      timeout: CALL_TIMEOUT_MS,
-    });
+  async call(
+    name: string,
+    args: Record<string, unknown>,
+    signal: AbortSignal,
+    _profileId?: string,
+    meta?: ToolCallMeta,
+  ): Promise<unknown> {
+    return this.client.callTool(
+      { name, arguments: args, ...(meta === undefined ? {} : { _meta: { ...meta } }) },
+      undefined,
+      { signal, timeout: CALL_TIMEOUT_MS },
+    );
   }
 
   /** Called when the connection ends: the server exited or crashed. */

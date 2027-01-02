@@ -18,6 +18,28 @@ export const confirmPhrase = (a: Pick<ApprovalResponse, 'toolName'>): string => 
 export const canConfirm = (a: ApprovalResponse, typed: string): boolean =>
   frictionOf(a.actionClass) === 'click' || typed.trim() === confirmPhrase(a);
 
+/** A file write as its target says it (P4-08): what the dialog shows instead of raw JSON. */
+export interface FileChange {
+  readonly path: string;
+  readonly change: 'create' | 'replace';
+  readonly content: string;
+  readonly removed: string;
+  readonly removedLines: number;
+}
+
+/** Undefined for anything that is not a complete file write; the dialog then shows the JSON. */
+export function fileChange(
+  a: Pick<ApprovalResponse, 'args' | 'resolvedScope'>,
+): FileChange | undefined {
+  const t = a.resolvedScope as Partial<Record<keyof FileChange, unknown>> | null | undefined;
+  const content = a.args['content'];
+  if (typeof t !== 'object' || t === null || typeof content !== 'string') return undefined;
+  const { path, change, removed, removedLines } = t;
+  if (typeof path !== 'string' || (change !== 'create' && change !== 'replace')) return undefined;
+  if (typeof removed !== 'string' || typeof removedLines !== 'number') return undefined;
+  return { path, change, content, removed, removedLines };
+}
+
 /** The concrete targets as a list of lines; the dialog is built from the binding, never model text. */
 export function scopeLines(scope: unknown): string[] {
   if (Array.isArray(scope))

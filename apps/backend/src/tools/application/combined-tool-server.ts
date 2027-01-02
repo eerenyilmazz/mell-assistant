@@ -2,7 +2,7 @@ import type { ToolServerStatusResponse } from '@mell/contracts';
 import { ApiError } from '../../common/api-error.js';
 import type { ToolDefinition } from '../domain/tool-definition.js';
 import { combinedStatus } from './combined-status.js';
-import type { ToolServer } from './tool-catalog.js';
+import type { ToolCallMeta, ToolServer } from './tool-catalog.js';
 
 /**
  * Several first-party MCP servers (device, browser) seen as one by the catalog. Each is
@@ -45,6 +45,7 @@ export class CombinedToolServer implements ToolServer {
     args: Record<string, unknown>,
     signal: AbortSignal,
     profileId?: string,
+    meta?: ToolCallMeta,
   ): Promise<unknown> {
     const server = this.owner.get(name);
     if (server === undefined) {
@@ -52,6 +53,6 @@ export class CombinedToolServer implements ToolServer {
         new ApiError(503, 'NOT_READY', 'The tool server is restarting; try again shortly.'),
       );
     }
-    return server.call(name, args, signal, profileId);
+    return server.call(name, args, signal, profileId, meta);
   }
 }
