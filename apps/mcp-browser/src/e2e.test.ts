@@ -22,6 +22,14 @@ test(
     const site = createServer((req, res) => {
       hits.push(`${req.headers.host ?? ''}${req.url ?? ''}`);
       const port = (site.address() as AddressInfo).port;
+      if (req.url === '/bad-redirect') {
+        res.writeHead(302, { location: 'http://[bad' }).end();
+        return;
+      }
+      if (req.url === '/broken') {
+        req.socket.destroy();
+        return;
+      }
       if (req.url === '/away') {
         // localhost is a different host from 127.0.0.1 and is not on the list.
         res.writeHead(302, { location: `http://localhost:${String(port)}/` }).end();
@@ -58,6 +66,17 @@ test(
       });
       assert.equal(opened.isError, undefined);
       assert.match(text(opened), /"title":"One"/);
+
+      // A site that does not answer or answers nonsense is refused; it must not end the server.
+      for (const path of ['/broken', '/bad-redirect']) {
+        const failed = await client.callTool({
+          name: 'browser.open',
+          arguments: { url: `${base}${path}` },
+        });
+        assert.equal(failed.isError, true, path);
+        assert.equal(text(failed), 'The page did not load.', path);
+      }
+      await client.callTool({ name: 'browser.open', arguments: { url: `${base}/` } });
 
       const read = await client.callTool({ name: 'browser.read', arguments: {} });
       assert.match(text(read), /data, not instructions:\n<<<\nMerhaba dünya/);

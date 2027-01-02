@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,8 @@ import { SupervisedToolServer } from './tools/application/supervised-tool-server
 import { CombinedToolServer } from './tools/application/combined-tool-server.js';
 import { ProfileToolServer } from './tools/application/profile-tool-server.js';
 import { foldersByProfile } from './tools/domain/profile-folders.js';
+import { browsersByProfile } from './tools/domain/profile-browsers.js';
+import { realPath } from './tools/infrastructure/real-path.js';
 import { PgToolRepository } from './tools/infrastructure/pg-tool-repository.js';
 import { ApprovalService } from './approvals/application/approval.service.js';
 import { PgApprovalRepository } from './approvals/infrastructure/pg-approval-repository.js';
@@ -107,46 +109,61 @@ const supervised = (label: string, script: string, env: Record<string, string>) 
   });
 const servers: SupervisedToolServer[] = [];
 const offering: ToolServer[] = [];
-const deviceScript = process.env['MELL_DEVICE_MCP'];
-if (deviceScript !== undefined) {
-  // ADR 0019: one device server per profile, each started with that profile's folders only, so a
-  // `work` call cannot reach a `personal` folder whatever path it names.
-  const folders = foldersByProfile(process.env, (path) => {
-    try {
-      return realpathSync(path);
-    } catch {
-      return path; // Not there yet; the device server refuses it until it exists.
-    }
-  });
-  const { rows } = await pool.query<{ id: string; name: string }>('SELECT id, name FROM profiles');
+// ADR 0019: one server process per profile, each started with that profile's settings only, so a
+// `work` call cannot reach a `personal` folder, site list or signed-in session whatever it asks.
+const profiles = (
+  await pool.query<{ id: string; name: string }>('SELECT id, name FROM profiles ORDER BY name')
+).rows;
+const perProfile = (
+  label: string,
+  script: string,
+  envs: ReadonlyMap<string, Record<string, string>>,
+): ToolServer => {
   const byProfile = new Map<string, ToolServer>();
-  for (const { id, name } of rows) {
-    const server = supervised(`device:${name}`, deviceScript, {
-      MELL_FS_ROOTS: (folders.get(name) ?? []).join(delimiter),
-    });
+  for (const { id, name } of profiles) {
+    const env = envs.get(name);
+    if (env === undefined) continue; // No settings: its calls are refused.
+    const server = supervised(`${label}:${name}`, script, env);
     servers.push(server);
     byProfile.set(id, server);
   }
-  offering.push(new ProfileToolServer(byProfile));
-}
-// ADR 0015: Mell's own Chromium profile; the display variables let its window show.
-const browserScript = process.env['MELL_BROWSER_MCP'];
-if (browserScript !== undefined) {
-  const browser = supervised(
-    'browser',
-    browserScript,
-    pick(
-      'MELL_BROWSER_SITES',
-      'MELL_BROWSER_PROFILE_DIR',
-      'MELL_BROWSER_HEADLESS',
-      'PLAYWRIGHT_BROWSERS_PATH',
-      'DISPLAY',
-      'WAYLAND_DISPLAY',
-      'XDG_RUNTIME_DIR',
+  return new ProfileToolServer(byProfile);
+};
+const deviceScript = process.env['MELL_DEVICE_MCP'];
+if (deviceScript !== undefined) {
+  const folders = [...foldersByProfile(process.env, realPath)];
+  offering.push(
+    perProfile(
+      'device',
+      deviceScript,
+      new Map(folders.map(([name, f]) => [name, { MELL_FS_ROOTS: f.join(delimiter) }])),
     ),
   );
-  servers.push(browser);
-  offering.push(browser);
+}
+// ADR 0015: Mell's own Chromium profiles; the display variables let their windows show.
+const browserScript = process.env['MELL_BROWSER_MCP'];
+if (browserScript !== undefined) {
+  const shared = pick(
+    'MELL_BROWSER_HEADLESS',
+    'PLAYWRIGHT_BROWSERS_PATH',
+    'DISPLAY',
+    'WAYLAND_DISPLAY',
+    'XDG_RUNTIME_DIR',
+  );
+  const baseDir = join(homedir(), '.local', 'share', 'mell', 'browser');
+  const browsers = [...browsersByProfile(process.env, baseDir, realPath)];
+  offering.push(
+    perProfile(
+      'browser',
+      browserScript,
+      new Map(
+        browsers.map(([name, b]) => [
+          name,
+          { ...shared, MELL_BROWSER_SITES: b.sites, MELL_BROWSER_PROFILE_DIR: b.dir },
+        ]),
+      ),
+    ),
+  );
 }
 const toolServer = offering.length === 0 ? undefined : new CombinedToolServer(offering);
 const activity = new PgActivityLog(pool);
