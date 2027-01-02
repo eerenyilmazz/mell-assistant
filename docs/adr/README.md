@@ -41,3 +41,4 @@ Rules: files are named `NNNN-short-title.md`, numbered sequentially and never re
 | 0028 | [Persona engine separate from memory](0028-persona-engine.md) | accepted |
 | 0029 | [Development continues before the host exists](0029-development-before-the-host.md) | accepted |
 | 0030 | [The desktop window loads the UI from the backend's origin](0030-desktop-shell-loads-the-backend-origin.md) | accepted |
+| 0031 | [Mell proposes improvements to itself; the owner approves each one](0031-reviewed-self-improvement.md) | accepted |
