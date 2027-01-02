@@ -2,10 +2,11 @@
 
 | Field         | Value                                                |
 | ------------- | ---------------------------------------------------- |
-| Status        | Draft v0.9 — for review                              |
+| Status        | Draft v0.10 — for review                             |
 | Owner         | Eren                                                 |
-| Last updated  | 2026-11-29                                           |
+| Last updated  | 2027-01-02                                           |
 | Document type | Plan (no implementation in this phase)               |
+| Changes v0.10 | Reviewed self-improvement: Mell proposes changes to its memory, recipes, models, settings and code, and the owner approves each one; protected parts are never proposed (6.14, ADR 0031) |
 | Changes v0.9  | Persona engine separate from memory: versioned persona per profile, rendered as a fixed layer, never changed by memory, checked by a persona evaluation set (6.13, ADR 0028, `personas` table); voice brought forward: spike S10 on Turkish STT/TTS in Phase 0 and a push-to-talk voice loop v0 in Phase 3, full streaming voice stays in Phase 5 (11.1) |
 | Changes v0.8.5 | UI and documentation graphics move to a formal technical style: light neutral surfaces, one blue accent, IBM Plex Sans and Mono; all graphic text in English (16) |
 | Changes v0.8.4 | Editorial: product name written as "Mell" throughout; UI sketch path and alignment fixed |
@@ -476,6 +477,20 @@ flowchart LR
     SET["Persona settings"] -->|"new version"| PER
     MEM -.->|"never writes"| PER
 ```
+
+### 6.14 Reviewed Self-Improvement
+
+Mell proposes improvements to itself and the owner approves each one (ADR 0031). Nothing changes before that approval.
+
+| Kind | Path | Phase |
+| --- | --- | --- |
+| Fact, preference, procedure | Memory candidate, reviewed in the Memory Center (10.3) | 4 |
+| Repeated task | Recipe draft (9.10) | 6 |
+| Model | Candidate against current on the evaluation sets (14); dropped if a set gets worse | 6 |
+| Setting, theme, layout | Settings diff; the old version is kept | 6 |
+| Code, interface code | Pull request by a delegated agent (6.10); CI passes, the owner merges | 6 |
+
+Mell never proposes changes to the Permission Engine, approvals, taint, data tiers, secrets, the audit log, security tests and thresholds, the persona's hard limits or this loop. A path check in code enforces the list. Tool and page content can never start or shape a proposal.
 
 ## 7. Model Strategy
 
@@ -1620,9 +1635,10 @@ Phases 0–2 (highlighted) make up v0.1. No phase after Phase 2 starts until the
 - Reminders, schedules and heartbeat under reduced permissions (6.12).
 - Telegram channel with remote approvals (6.12).
 - Agent profiles (prompt + allowed tool set) if a single orchestrator proves insufficient.
+- Reviewed self-improvement (6.14): proposal list, model trials on the evaluation sets, settings diffs; code proposals as pull requests through delegation.
 - First External-class tools, gated by the trifecta rule and per-action approval.
 
-**Exit:** a pinned recipe replays without model calls; a failed precondition produces a new draft, never a silent change; a heartbeat with nothing to report sends nothing; a message from another Telegram chat id is ignored and logged; a Destructive approval cannot be given from Telegram.
+**Exit:** a pinned recipe replays without model calls; a failed precondition produces a new draft, never a silent change; a heartbeat with nothing to report sends nothing; a message from another Telegram chat id is ignored and logged; a Destructive approval cannot be given from Telegram; a proposal that touches a protected part (6.14) is dropped.
 
 ### Phase 7 — Import
 
@@ -1945,6 +1961,7 @@ Recorded in `docs/adr/` using the playbook ADR format. Accepted ADRs are immutab
 | [0028](adr/0028-persona-engine.md) | Persona engine separate from memory |
 | [0029](adr/0029-development-before-the-host.md) | Development continues before the host exists |
 | [0030](adr/0030-desktop-shell-loads-the-backend-origin.md) | The desktop window loads the UI from the backend's origin |
+| [0031](adr/0031-reviewed-self-improvement.md) | Mell proposes improvements to itself; the owner approves each one |
 
 ## Appendix A. References
 
