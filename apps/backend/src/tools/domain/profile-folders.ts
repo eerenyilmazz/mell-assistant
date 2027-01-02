@@ -1,14 +1,10 @@
-import { delimiter, isAbsolute, relative, sep } from 'node:path';
+import { delimiter } from 'node:path';
+import { assertSeparate } from './separate-paths.js';
 
 /** The setting that lists each profile's folders (ADR 0019); any other profile has none. */
 const SETTINGS: Readonly<Record<string, string>> = {
   personal: 'MELL_FS_ROOTS',
   work: 'MELL_FS_ROOTS_WORK',
-};
-
-const inside = (parent: string, path: string): boolean => {
-  const r = relative(parent, path);
-  return r !== '..' && !r.startsWith(`..${sep}`) && !isAbsolute(r);
 };
 
 /**
@@ -26,16 +22,14 @@ export function foldersByProfile(
       (env[setting] ?? '').split(delimiter).filter((p) => p !== ''),
     ]),
   );
-  const all = [...folders].flatMap(([profile, paths]) =>
-    paths.map((path) => ({ profile, real: resolve(path) })),
+  assertSeparate(
+    [...folders].flatMap(([profile, paths]) =>
+      paths.map((path) => ({
+        profile,
+        setting: SETTINGS[profile] ?? '',
+        real: resolve(path),
+      })),
+    ),
   );
-  for (const a of all) {
-    const b = all.find((o) => o.profile !== a.profile && inside(a.real, o.real));
-    if (b !== undefined) {
-      throw new Error(
-        `The ${a.profile} and ${b.profile} profiles share a folder: ${SETTINGS[a.profile] ?? ''} and ${SETTINGS[b.profile] ?? ''} must not overlap.`,
-      );
-    }
-  }
   return folders;
 }

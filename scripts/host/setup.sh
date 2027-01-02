@@ -168,6 +168,7 @@ else
     # Chromium: pnpm --filter @mell/mcp-browser exec playwright-core install chromium
     echo "MELL_BROWSER_MCP=$ROOT/apps/mcp-browser/dist/main.js"
     echo 'MELL_BROWSER_SITES='
+    echo 'MELL_BROWSER_SITES_WORK='
   } >"$ENV_FILE"
   chmod 600 "$ENV_FILE"
 fi
