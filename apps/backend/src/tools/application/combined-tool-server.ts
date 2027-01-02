@@ -34,13 +34,18 @@ export class CombinedToolServer implements ToolServer {
     return all;
   }
 
-  call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
+  call(
+    name: string,
+    args: Record<string, unknown>,
+    signal: AbortSignal,
+    profileId?: string,
+  ): Promise<unknown> {
     const server = this.owner.get(name);
     if (server === undefined) {
       return Promise.reject(
         new ApiError(503, 'NOT_READY', 'The tool server is restarting; try again shortly.'),
       );
     }
-    return server.call(name, args, signal);
+    return server.call(name, args, signal, profileId);
   }
 }

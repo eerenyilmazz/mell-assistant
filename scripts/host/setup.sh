@@ -162,6 +162,8 @@ else
     echo "MELL_DEVICE_MCP=$ROOT/apps/device-mcp/dist/main.js"
     # A path list (":"), as the device server splits it with path.delimiter.
     echo "MELL_FS_ROOTS=$HOME/Downloads:$HOME/Documents:$HOME/Desktop"
+    # ADR 0019: the work profile has its own folders, outside the ones above; empty reads nothing.
+    echo 'MELL_FS_ROOTS_WORK='
     # ADR 0015: Mell's own browser. Sites are comma separated; an empty list opens nothing.
     # Chromium: pnpm --filter @mell/mcp-browser exec playwright-core install chromium
     echo "MELL_BROWSER_MCP=$ROOT/apps/mcp-browser/dist/main.js"
