@@ -27,7 +27,13 @@ import { resultText } from './tool-result.js';
 /** A connected MCP server, as the catalog sees it. */
 export interface ToolServer {
   listDefinitions(): Promise<ToolDefinition[]>;
-  call(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<unknown>;
+  /** `profileId` picks the profile's own server where there is one (ADR 0019). */
+  call(
+    name: string,
+    args: Record<string, unknown>,
+    signal: AbortSignal,
+    profileId?: string,
+  ): Promise<unknown>;
 }
 
 /**
@@ -260,7 +266,7 @@ export class ToolCatalog implements ToolsApi {
 
     let value: unknown;
     try {
-      value = await server.call(name, args, signal);
+      value = await server.call(name, args, signal, turn.profileId);
     } catch (e) {
       await log(decision.kind, 'error');
       throw e;
